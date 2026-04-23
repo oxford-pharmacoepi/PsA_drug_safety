@@ -1,4 +1,4 @@
-"X6851_methotrexate.concept_id","X6851_methotrexate.concept_name","X6851_methotrexate.domain_id","X6851_methotrexate.vocabulary_id","X6851_methotrexate.standard_concept"
+"concept_id","concept_name","domain_id","vocabulary_id","standard_concept"
 587747,"Methotrexate 10 MG/ML Injection","Drug","RxNorm Extension","standard"
 587768,"Methotrexate Injection [Metoject]","Drug","RxNorm Extension","standard"
 588109,"Methotrexate 25 MG/ML Injection by Pfizer","Drug","RxNorm Extension","standard"

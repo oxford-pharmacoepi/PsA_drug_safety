@@ -5,37 +5,28 @@ validateCdmArgument(cdm = cdm, requiredTables = c(
 ))
 assertNumeric(minCellCount, length = 1)
 
+study_period <- as.Date(c("2000-01-01", NA))
+
 # Create a log file ----
 createLogFile(logFile = here("Results", "log_{date}_{time}"))
 logMessage("LOG CREATED")
 
-# Source functions -----
-source(here("Analyses", "functions.R"))
-
-# Initialise list to store results as we go -----
-results <- list()
-
-# CDM summary -----
-logMessage("Extract snapshot")
-results[["snapshot"]] <- summariseOmopSnapshot(cdm)
-
-logMessage("Summarise observation period")
-results[["obs_period"]] <- summariseObservationPeriod(cdm)
 
 # Instantiate study cohorts ----
 logMessage("Instantiating study cohorts")
 source(here("Cohorts", "instantiate_cohorts.R"))
+results <- list()
+logMessage("Run PhenotypeR")
 
-# Run analyses ----
-logMessage("START ANALYSES")
+results$phenotyper <- phenotypeDiagnostics(
+  cdm$study_cohorts,
+  databaseDiagnostics = NULL,
+  populationDiagnostics = NULL,
+  stagingDirectory = here("Results", "IncrementalResults")
+)
 
-
-logMessage("ANALYSES FINISHED")
-
-# Finish ----
-logMessage("Bind results")
-results <- bind(results)
-
+results <- results |>
+  bind()
 exportSummarisedResult(
   results,
   minCellCount = minCellCount,

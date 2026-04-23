@@ -1,4 +1,4 @@
-"X9524_sulfasalazine.concept_id","X9524_sulfasalazine.concept_name","X9524_sulfasalazine.domain_id","X9524_sulfasalazine.vocabulary_id","X9524_sulfasalazine.standard_concept"
+"concept_id","concept_name","domain_id","vocabulary_id","standard_concept"
 964339,"sulfasalazine","Drug","RxNorm","standard"
 964362,"sulfasalazine 500 MG Oral Tablet","Drug","RxNorm","standard"
 964369,"sulfasalazine 500 MG Delayed Release Oral Tablet","Drug","RxNorm","standard"
