@@ -14,7 +14,7 @@ logMessage("LOG CREATED")
 
 # Instantiate study cohorts ----
 logMessage("Instantiating study cohorts")
-source(here("Cohorts", "instantiate_cohorts.R"))
+source(here("Cohorts", "instanstiateCohorts.R"))
 results <- list()
 logMessage("Run PhenotypeR")
 

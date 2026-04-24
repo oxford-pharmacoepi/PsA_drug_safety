@@ -37,3 +37,7 @@ vignettes/*.pdf
 
 # R Environment Variables
 .Renviron
+
+studyCode/Results/**/*.txt
+studyCode/Results/**/*.csv
+

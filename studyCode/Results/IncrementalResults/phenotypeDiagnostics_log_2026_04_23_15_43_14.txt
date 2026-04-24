@@ -1,3 +1,7 @@
 [2026-04-23 15:43:14] - Log file created
 [2026-04-23 15:43:16] - Codelist diagnostics - index event breakdown
 [2026-04-23 15:49:34] - Codelist diagnostics - drug diagnostics
+[2026-04-23 15:55:35] - Codelist diagnostics - achilles code counts
+[2026-04-23 15:56:46] - Codelist diagnostics - orphan concepts
+[2026-04-23 16:00:13] - Exporting log file
+[2026-04-23 16:00:15] - Cohort diagnostics - cohort attrition

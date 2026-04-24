@@ -1,5 +1,5 @@
-# renv::activate()
-# renv::restore()
+renv::activate()
+renv::restore()
 
 library(DBI)
 library(dplyr)
@@ -16,7 +16,6 @@ library(PhenotypeR)
 library(odbc)
 library(RPostgres)
 library(clock)
-
 library(tidyr)
 library(purrr)
 library(broom)
@@ -33,7 +32,7 @@ password<- Sys.getenv("DB_PASSWORD")
 port<- Sys.getenv("DB_PORT")
 host<- Sys.getenv("DB_HOST")
 
-dbName <- "cprd_100k"
+dbName <- "cprd"
 
 db <- dbConnect(RPostgres::Postgres(),
                 dbname = "cdm_gold_202507",
@@ -46,7 +45,7 @@ db <- dbConnect(RPostgres::Postgres(),
 # create cdm reference ----
 cdm <- CDMConnector::cdmFromCon(con = db,
                                 cdmName = dbName,
-                                cdmSchema = "public_100k",
+                                cdmSchema = "public",
                                 writeSchema = "results",
                                 writePrefix = "av_", 
                                 achillesSchema = "results"
