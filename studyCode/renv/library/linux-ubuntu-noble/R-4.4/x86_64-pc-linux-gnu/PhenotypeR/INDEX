@@ -1,0 +1,23 @@
+addCodelistAttribute    Adds the cohort_codelist attribute to a cohort
+codelistDiagnostics     Run codelist-level diagnostics
+cohortDiagnostics       Run cohort-level diagnostics
+databaseDiagnostics     Database diagnostics
+downloadClinicalDescriptionTemplate
+                        Download a Clinical Description Template
+downloadDatabaseDescriptionTemplate
+                        Download a Clinical Description Template
+getClinicalDescription
+                        Get clinical descriptions using an LLM
+getCohortExpectations   Get cohort expectations using an LLM
+importClinicalDescription
+                        Import clinical descriptions
+importDatabaseDescription
+                        Import database descriptions
+phenotypeDiagnostics    Phenotype a cohort
+populationDiagnostics   Population-level diagnostics
+shinyDescriptions       Shiny app to create descriptions for
+                        contextualising diagnostic results
+shinyDiagnostics        Create a shiny app summarising your phenotyping
+                        results
+tableCohortExpectations
+                        Create a table summarising cohort expectations
