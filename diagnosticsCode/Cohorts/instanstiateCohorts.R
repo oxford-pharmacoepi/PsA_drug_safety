@@ -36,7 +36,8 @@ cdm$hydroxychloroquine <- cdm$csdmards |>
                          intersections = c(1, Inf),
                          name = "hydroxychloroquine") |>
   requireInDateRange(dateRange = study_period,
-                     name = "hydroxychloroquine")
+                     name = "hydroxychloroquine") |>
+  requirePriorObservation(365)
 
 logMessage(message = " -- leflunomide cohort")
 cdm$leflunomide <- cdm$csdmards |>
@@ -55,7 +56,8 @@ cdm$leflunomide <- cdm$csdmards |>
                          intersections = c(1, Inf),
                          name = "leflunomide") |>
   requireInDateRange(dateRange = study_period,
-                     name = "leflunomide")
+                     name = "leflunomide") |>
+  requirePriorObservation(365)
 
 logMessage(message = " -- methotrexate cohort")
 cdm$methotrexate <- cdm$csdmards |>
@@ -74,7 +76,8 @@ cdm$methotrexate <- cdm$csdmards |>
                          intersections = c(1, Inf),
                          name = "methotrexate") |>
   requireInDateRange(dateRange = study_period,
-                     name = "methotrexate")
+                     name = "methotrexate") |>
+  requirePriorObservation(365)
 
 logMessage(message = " -- sulfasalazine cohort")
 cdm$sulfasalazine <- cdm$csdmards |>
@@ -93,7 +96,8 @@ cdm$sulfasalazine <- cdm$csdmards |>
                          intersections = c(1, Inf),
                          name = "sulfasalazine") |>
   requireInDateRange(dateRange = study_period,
-                     name = "sulfasalazine")
+                     name = "sulfasalazine") |>
+  requirePriorObservation(365)
 
 logMessage(message = " -- bind csdmard cohorts")
 cdm <- bind(cdm$hydroxychloroquine,
