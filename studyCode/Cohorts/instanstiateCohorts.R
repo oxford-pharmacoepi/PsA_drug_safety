@@ -32,7 +32,9 @@ cdm$hydroxychloroquine <- cdm$csdmards |>
   requireCohortIntersect(targetCohortTable = "psa", 
                          window = c(-180, 0), 
                          intersections = c(1, Inf), 
-                         name = "hydroxychloroquine")
+                         name = "hydroxychloroquine") |> 
+  requireInDateRange(dateRange = study_period, 
+                     name = "hydroxychloroquine")
 
 cdm$leflunomide <- cdm$csdmards |> 
   subsetCohorts(cohortId = "leflunomide", 
@@ -48,7 +50,9 @@ cdm$leflunomide <- cdm$csdmards |>
   requireCohortIntersect(targetCohortTable = "psa", 
                          window = c(-180, 0), 
                          intersections = c(1, Inf), 
-                         name = "leflunomide")
+                         name = "leflunomide") |> 
+  requireInDateRange(dateRange = study_period, 
+                     name = "leflunomide")
 
 cdm$methotrexate <- cdm$csdmards |> 
   subsetCohorts(cohortId = "methotrexate", 
@@ -64,7 +68,9 @@ cdm$methotrexate <- cdm$csdmards |>
   requireCohortIntersect(targetCohortTable = "psa", 
                          window = c(-180, 0), 
                          intersections = c(1, Inf), 
-                         name = "methotrexate")
+                         name = "methotrexate") |> 
+  requireInDateRange(dateRange = study_period, 
+                     name = "methotrexate")
 
 cdm$sulfasalazine <- cdm$csdmards |> 
   subsetCohorts(cohortId = "sulfasalazine", 
@@ -80,7 +86,9 @@ cdm$sulfasalazine <- cdm$csdmards |>
   requireCohortIntersect(targetCohortTable = "psa", 
                          window = c(-180, 0), 
                          intersections = c(1, Inf), 
-                         name = "sulfasalazine")
+                         name = "sulfasalazine") |> 
+  requireInDateRange(dateRange = study_period, 
+                     name = "sulfasalazine")
 
 cdm <- bind(cdm$hydroxychloroquine,
             cdm$leflunomide,
@@ -94,7 +102,19 @@ cdm$csdmard_study <- cdm$csdmard_study |>
                keepOriginalCohorts = TRUE, 
                name = "csdmard_study")
 
+# psa_csdmard  -----
+# patients in psa who are in one of the dmard cohorts
+cdm$psa_csdmard <- cdm$psa |> 
+  requireCohortIntersect(targetCohortTable = "csdmard_study", 
+                         targetCohortId = "any_csdmard",
+                         window = c(-Inf, Inf), 
+                         intersections = c(1, Inf), 
+                         name = "psa_csdmard") |> 
+  renameCohort("psa_csdmard")
+
+
 # single study cohort table -----
 cdm <- bind(cdm$csdmard_study, 
             cdm$psa, 
+            cdm$psa_csdmard, 
             name = "study_cohorts")
