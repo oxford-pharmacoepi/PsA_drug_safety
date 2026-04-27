@@ -45,3 +45,5 @@ diagnosticsCode/Results/*.txt
 diagnosticsCode/Results/IncrementalResults/*.txt
 diagnosticsCode/Results/IncrementalResults/*.csv
 
+diagnosticsShiny/data/appData.qs
+diagnosticsShiny/data/raw/result.csv
