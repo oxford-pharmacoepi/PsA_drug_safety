@@ -1,60 +1,108 @@
 logMessage(message = "Instantiate cohorts")
 
 codelist <- importCodelist(type="csv", path=here("Codelist"))
-
+# concept cohorts -----
+cdm$csdmards <- conceptCohort(cdm=cdm, 
+                              conceptSet = codelist[c("hydroxychloroquine", 
+                                                      "leflunomide", 
+                                                      "methotrexate", 
+                                                      "sulfasalazine")], 
+                              exit = "event_start_date",
+                              name = "csdmards")
 
 cdm$psa <- conceptCohort(cdm=cdm,
                          conceptSet = codelist["psa_specific"], 
-                         name = "psa"
-                         ) |>
-  requireIsFirstEntry()
+                         name = "psa") |>
+  requireIsFirstEntry(name = "psa") |> 
+  exitAtObservationEnd()
 
 
-
-cdm$csdmards <- conceptCohort(cdm=cdm, 
-                              conceptSet = codelist[c("hydroxychloroquine", "leflunomide", "methotrexate", "sulfasalazine")], 
-                              name = "csdmards") |>
-  requireIsFirstEntry() |>
-  requireInDateRange(dateRange = study_period) |>
+# csdmard specific cohorts -----
+cdm$hydroxychloroquine <- cdm$csdmards |> 
+  subsetCohorts(cohortId = "hydroxychloroquine", 
+                name = "hydroxychloroquine") |>
+  requireIsFirstEntry(name = "hydroxychloroquine")  |>
+  requireCohortIntersect(targetCohortTable = "csdmards", 
+                         window = c(-Inf, 0), 
+                         intersections = c(0,0),
+                         targetCohortId = c("leflunomide", 
+                                            "methotrexate", 
+                                            "sulfasalazine"), 
+                         name = "hydroxychloroquine") |> 
   requireCohortIntersect(targetCohortTable = "psa", 
                          window = c(-180, 0), 
-                         intersections = c(1, Inf))
-  
+                         intersections = c(1, Inf), 
+                         name = "hydroxychloroquine") |> 
+  requireInDateRange(dateRange = study_period, 
+                     name = "hydroxychloroquine")
 
-cdm$hydroxychloroquine <- copyCohorts(cdm$csdmards, name = "hydroxychloroquine", n=1, cohortId = "hydroxychloroquine") |>
+cdm$leflunomide <- cdm$csdmards |> 
+  subsetCohorts(cohortId = "leflunomide", 
+                name = "leflunomide") |>
+  requireIsFirstEntry(name = "leflunomide")  |>
   requireCohortIntersect(targetCohortTable = "csdmards", 
-                         targetCohortId = c("leflunomide", "methotrexate", "sulfasalazine"),
                          window = c(-Inf, 0), 
-                         intersections = 0L)
-  
-  
-cdm$leflunomide <- copyCohorts(cdm$csdmards, name = "leflunomide", n=1, cohortId = "leflunomide") |>
+                         intersections = c(0,0),
+                         targetCohortId = c("hydroxychloroquine", 
+                                            "methotrexate", 
+                                            "sulfasalazine"), 
+                         name = "leflunomide") |> 
+  requireCohortIntersect(targetCohortTable = "psa", 
+                         window = c(-180, 0), 
+                         intersections = c(1, Inf), 
+                         name = "leflunomide") |> 
+  requireInDateRange(dateRange = study_period, 
+                     name = "leflunomide")
+
+cdm$methotrexate <- cdm$csdmards |> 
+  subsetCohorts(cohortId = "methotrexate", 
+                name = "methotrexate") |>
+  requireIsFirstEntry(name = "methotrexate")  |>
   requireCohortIntersect(targetCohortTable = "csdmards", 
-                         targetCohortId = c("hydroxychloroquine", "methotrexate", "sulfasalazine"),
                          window = c(-Inf, 0), 
-                         intersections = 0L)
+                         intersections = c(0,0),
+                         targetCohortId = c("hydroxychloroquine", 
+                                            "leflunomide", 
+                                            "sulfasalazine"), 
+                         name = "methotrexate") |> 
+  requireCohortIntersect(targetCohortTable = "psa", 
+                         window = c(-180, 0), 
+                         intersections = c(1, Inf), 
+                         name = "methotrexate") |> 
+  requireInDateRange(dateRange = study_period, 
+                     name = "methotrexate")
 
-cdm$methotrexate <- copyCohorts(cdm$csdmards, name = "methotrexate", n=1, cohortId = "methotrexate") |>
+cdm$sulfasalazine <- cdm$csdmards |> 
+  subsetCohorts(cohortId = "sulfasalazine", 
+                name = "sulfasalazine") |>
+  requireIsFirstEntry(name = "sulfasalazine")  |>
   requireCohortIntersect(targetCohortTable = "csdmards", 
-                         targetCohortId = c("hydroxychloroquine", "leflunomide", "sulfasalazine"),
                          window = c(-Inf, 0), 
-                         intersections = 0L)
+                         intersections = c(0,0),
+                         targetCohortId = c("hydroxychloroquine", 
+                                            "leflunomide", 
+                                            "methotrexate"), 
+                         name = "sulfasalazine") |> 
+  requireCohortIntersect(targetCohortTable = "psa", 
+                         window = c(-180, 0), 
+                         intersections = c(1, Inf), 
+                         name = "sulfasalazine") |> 
+  requireInDateRange(dateRange = study_period, 
+                     name = "sulfasalazine")
 
+cdm <- bind(cdm$hydroxychloroquine,
+            cdm$leflunomide,
+            cdm$methotrexate, 
+            cdm$sulfasalazine, 
+            name = "csdmard_study")
 
+# any csdmard cohort -----
+cdm$csdmard_study <- cdm$csdmard_study |> 
+  unionCohorts(cohortName = "any_csdmard",
+               keepOriginalCohorts = TRUE, 
+               name = "csdmard_study")
 
-cdm$sulfasalazine <- copyCohorts(cdm$csdmards, name = "sulfasalazine", n=1, cohortId = "sulfasalazine") |>
-  requireCohortIntersect(targetCohortTable = "csdmards", 
-                         targetCohortId = c("hydroxychloroquine", "leflunomide", "methotrexate"),
-                         window = c(-Inf, 0), 
-                         intersections = 0L)
-
-cdm$csdmards <- cdm$csdmards |>
-  group_by(.data$subject_id, .data$cohort_start_date) |>
-  filter(n()==1) |>
-  ungroup() |>
-  recordCohortAttrition("Exclude subjects with multiple drugs on same day") |>
-  unionCohorts(cohortName = "any_csdmards") |>
-  requireIsFirstEntry()
-
-
-cdm <- bind(cdm$csdmards, cdm$sulfasalazine, cdm$methotrexate, cdm$leflunomide, cdm$hydroxychloroquine, name = "study_cohorts")
+# single study cohort table -----
+cdm <- bind(cdm$csdmard_study, 
+            cdm$psa, 
+            name = "study_cohorts")

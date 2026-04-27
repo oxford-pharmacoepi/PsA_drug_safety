@@ -20,12 +20,11 @@ library(tidyr)
 library(purrr)
 library(broom)
 library(stringr)
-
 library(cli)
-
 library(DBI)
 library(CDMConnector)
 library(RPostgres)
+library(here)
 
 user<-Sys.getenv("DB_USER")
 password<- Sys.getenv("DB_PASSWORD")
