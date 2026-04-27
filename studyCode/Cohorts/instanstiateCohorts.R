@@ -102,19 +102,7 @@ cdm$csdmard_study <- cdm$csdmard_study |>
                keepOriginalCohorts = TRUE, 
                name = "csdmard_study")
 
-# psa_csdmard  -----
-# patients in psa who are in one of the dmard cohorts
-cdm$psa_csdmard <- cdm$psa |> 
-  requireCohortIntersect(targetCohortTable = "csdmard_study", 
-                         targetCohortId = "any_csdmard",
-                         window = c(-Inf, Inf), 
-                         intersections = c(1, Inf), 
-                         name = "psa_csdmard") |> 
-  renameCohort("psa_csdmard")
-
-
 # single study cohort table -----
 cdm <- bind(cdm$csdmard_study, 
             cdm$psa, 
-            cdm$psa_csdmard, 
             name = "study_cohorts")
