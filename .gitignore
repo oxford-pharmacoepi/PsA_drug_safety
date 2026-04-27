@@ -41,3 +41,4 @@ vignettes/*.pdf
 studyCode/Results/**/*.txt
 studyCode/Results/**/*.csv
 
+diagnosticsCode/Results/IncrementalResults/*.txt

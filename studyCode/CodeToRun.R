@@ -1,5 +1,5 @@
-renv::activate()
-renv::restore()
+# renv::activate()
+# renv::restore()
 
 library(DBI)
 library(dplyr)
@@ -12,44 +12,46 @@ library(CohortConstructor)
 library(PatientProfiles)
 library(CohortCharacteristics)
 library(DrugUtilisation)
-library(PhenotypeR)
+library(IncidencePrevalence)
+library(CohortSurvival)
 library(odbc)
 library(RPostgres)
-library(clock)
-library(tidyr)
-library(purrr)
-library(broom)
-library(stringr)
-library(cli)
-library(DBI)
-library(CDMConnector)
-library(RPostgres)
-library(here)
 
-user<-Sys.getenv("DB_USER")
-password<- Sys.getenv("DB_PASSWORD")
-port<- Sys.getenv("DB_PORT")
-host<- Sys.getenv("DB_HOST")
+# database metadata and connection details
+# The name/ acronym for the database
+db_name <- "..."
 
-dbName <- "cprd"
+# Database connection details
+# db <- dbConnect(
+#   RPostgres::Postgres(),
+#   dbname = server_dbi,
+#   port = port,
+#   host = host,
+#   user = user,
+#   password = password
+# )
+db <- dbConnect()
 
-db <- dbConnect(RPostgres::Postgres(),
-                dbname = "cdm_gold_202507",
-                port = port,
-                host = host,
-                user = user,
-                password = password)
+# The name of the schema that contains the OMOP CDM with patient-level data
+cdm_schema <- "..."
 
+# A prefix for all permanent tables in the database
+write_prefix <- "..."
 
-# create cdm reference ----
-cdm <- CDMConnector::cdmFromCon(con = db,
-                                cdmName = dbName,
-                                cdmSchema = "public",
-                                writeSchema = "results",
-                                writePrefix = "av_", 
-                                achillesSchema = "results"
+# The name of the schema where results tables will be created
+write_schema <- "..."
+
+# minimum counts that can be displayed according to data governance
+min_cell_count <- 5
+
+# Create cdm object ----
+cdm <- cdmFromCon(
+  con = db,
+  cdmSchema = cdm_schema,
+  writeSchema = write_schema,
+  writePrefix = write_prefix,
+  cdmName = db_name
 )
 
-minCellCount <- 5
 # Run the study
-source(here("RunStudy.R"))
+source(here("runStudy.R"))
