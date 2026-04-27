@@ -15,20 +15,19 @@ logMessage("LOG CREATED")
 # Instantiate study cohorts ----
 logMessage("Instantiating study cohorts")
 source(here("Cohorts", "instanstiateCohorts.R"))
-results <- list()
-logMessage("Run PhenotypeR")
 
-results$phenotyper <- phenotypeDiagnostics(
+# Run phenotyper ----
+logMessage("Run PhenotypeR")
+results_phenotyper <- phenotypeDiagnostics(
   cdm$study_cohorts,
   databaseDiagnostics = NULL,
   populationDiagnostics = NULL,
   stagingDirectory = here("Results", "IncrementalResults")
 )
 
-results <- results |>
-  bind()
+# Export results ----
 exportSummarisedResult(
-  results,
+  results_phenotyper,
   minCellCount = minCellCount,
   fileName = "results_{cdm_name}_{date}.csv",
   path = here("Results")
