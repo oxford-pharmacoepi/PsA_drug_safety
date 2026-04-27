@@ -1,29 +1,16 @@
 renv::activate()
 renv::restore()
 
-library(DBI)
-library(dplyr)
-library(here)
-library(CDMConnector)
 library(omopgenerics)
-library(OmopSketch)
+library(CDMConnector)
 library(CodelistGenerator)
 library(CohortConstructor)
-library(PatientProfiles)
-library(CohortCharacteristics)
-library(DrugUtilisation)
 library(PhenotypeR)
+library(DBI)
+library(dplyr)
 library(odbc)
 library(RPostgres)
-library(clock)
-library(tidyr)
-library(purrr)
-library(broom)
 library(stringr)
-library(cli)
-library(DBI)
-library(CDMConnector)
-library(RPostgres)
 library(here)
 
 user<-Sys.getenv("DB_USER")
@@ -46,7 +33,7 @@ cdm <- CDMConnector::cdmFromCon(con = db,
                                 cdmName = dbName,
                                 cdmSchema = "public",
                                 writeSchema = "results",
-                                writePrefix = "av_", 
+                                writePrefix = "av_",
                                 achillesSchema = "results"
 )
 

@@ -1,6 +1,6 @@
 # Check code_to_run inputs ----
 validateCdmArgument(cdm = cdm, requiredTables = c(
-  "person", "observation_period", "condition_occurrence", "drug_exposure", 
+  "person", "observation_period", "condition_occurrence", "drug_exposure",
   "concept"
 ))
 assertNumeric(minCellCount, length = 1)
@@ -19,9 +19,15 @@ source(here("Cohorts", "instanstiateCohorts.R"))
 # Run phenotyper ----
 logMessage("Run PhenotypeR")
 results_phenotyper <- phenotypeDiagnostics(
-  cdm$study_cohorts,
-  databaseDiagnostics = NULL,
-  populationDiagnostics = NULL,
+  cdm$csdmard_study_cohorts,
+  databaseDiagnostics = list(),
+  codelistDiagnostics = list(cohortId =  c("hydroxychloroquine",
+                                           "leflunomide",
+                                           "methotrexate",
+                                           "sulfasalazine"),
+                             orphanCodeUse = FALSE),
+  cohortDiagnostics = list(),
+  populationDiagnostics = list(),
   stagingDirectory = here("Results", "IncrementalResults")
 )
 
