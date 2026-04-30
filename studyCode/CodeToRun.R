@@ -17,41 +17,34 @@ library(CohortSurvival)
 library(odbc)
 library(RPostgres)
 
-# database metadata and connection details
-# The name/ acronym for the database
-db_name <- "..."
+----------------------
 
-# Database connection details
-# db <- dbConnect(
-#   RPostgres::Postgres(),
-#   dbname = server_dbi,
-#   port = port,
-#   host = host,
-#   user = user,
-#   password = password
-# )
-db <- dbConnect()
 
-# The name of the schema that contains the OMOP CDM with patient-level data
-cdm_schema <- "..."
+  user<-Sys.getenv("DB_USER")
+  password<- Sys.getenv("DB_PASSWORD")
+  port<- Sys.getenv("DB_PORT")
+  host<- Sys.getenv("DB_HOST")
 
-# A prefix for all permanent tables in the database
-write_prefix <- "..."
+  dbName <- "cprd"
 
-# The name of the schema where results tables will be created
-write_schema <- "..."
+  db <- dbConnect(RPostgres::Postgres(),
+                  dbname = "cdm_gold_202507",
+                  port = port,
+                  host = host,
+                  user = user,
+                  password = password)
 
-# minimum counts that can be displayed according to data governance
-min_cell_count <- 5
 
-# Create cdm object ----
-cdm <- cdmFromCon(
-  con = db,
-  cdmSchema = cdm_schema,
-  writeSchema = write_schema,
-  writePrefix = write_prefix,
-  cdmName = db_name
-)
+  # create cdm reference ----
+  cdm <- CDMConnector::cdmFromCon(con = db,
+                                  cdmName = dbName,
+                                  cdmSchema = "public",
+                                  writeSchema = "results",
+                                  writePrefix = "av_",
+                                  achillesSchema = "results"
+  )
 
-# Run the study
-source(here("RunStudy.R"))
+  min_cell_count <- 5
+  # Run the study
+  source(here("RunStudy.R"))
+
