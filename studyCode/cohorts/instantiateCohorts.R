@@ -1,0 +1,346 @@
+
+codelist_drugs <- importCodelist(type="csv", path=here("codelist", "Drugs"))
+
+# concept cohorts -----
+logMessage(message = " -- csdmards concept cohort")
+cdm$csdmards <- conceptCohort(cdm=cdm,
+                              conceptSet = codelist_drugs[c("hydroxychloroquine",
+                                                            "leflunomide",
+                                                            "methotrexate",
+                                                            "sulfasalazine")],
+                              exit = "event_start_date",
+                              name = "csdmards")
+
+codelist_exposure <- importCodelist(type="csv", path=here("codelist", "Exposure"))
+logMessage(message = " -- psa concept cohort")
+cdm$psa <- conceptCohort(cdm=cdm,
+                         conceptSet = codelist_exposure["psa_specific"],
+                         name = "psa") |>
+  requireIsFirstEntry(name = "psa") |>
+  exitAtObservationEnd()
+
+# csdmard specific cohorts -----
+logMessage(message = " -- hydroxychloroquine cohort")
+cdm$hydroxychloroquine <- cdm$csdmards |>
+  subsetCohorts(cohortId = "hydroxychloroquine",
+                name = "hydroxychloroquine") |>
+  collapseCohorts(
+    gap = 90
+  ) |>
+  requireIsFirstEntry(name = "hydroxychloroquine")  |>
+  requireCohortIntersect(targetCohortTable = "csdmards",
+                         window = c(-Inf, 0),
+                         intersections = c(0,0),
+                         targetCohortId = c("leflunomide",
+                                            "methotrexate",
+                                            "sulfasalazine"),
+                         name = "hydroxychloroquine") |>
+  requireCohortIntersect(targetCohortTable = "psa",
+                         window = c(-180, 0),
+                         intersections = c(1, Inf),
+                         name = "hydroxychloroquine") |>
+  requireInDateRange(dateRange = study_period,
+                     name = "hydroxychloroquine") |>
+  requirePriorObservation(365)
+
+logMessage(message = " -- leflunomide cohort")
+cdm$leflunomide <- cdm$csdmards |>
+  subsetCohorts(cohortId = "leflunomide",
+                name = "leflunomide") |>
+  collapseCohorts(
+    gap = 90
+  ) |>
+  requireIsFirstEntry(name = "leflunomide")  |>
+  requireCohortIntersect(targetCohortTable = "csdmards",
+                         window = c(-Inf, 0),
+                         intersections = c(0,0),
+                         targetCohortId = c("hydroxychloroquine",
+                                            "methotrexate",
+                                            "sulfasalazine"),
+                         name = "leflunomide") |>
+  requireCohortIntersect(targetCohortTable = "psa",
+                         window = c(-180, 0),
+                         intersections = c(1, Inf),
+                         name = "leflunomide") |>
+  requireInDateRange(dateRange = study_period,
+                     name = "leflunomide") |>
+  requirePriorObservation(365)
+
+logMessage(message = " -- methotrexate cohort")
+cdm$methotrexate <- cdm$csdmards |>
+  subsetCohorts(cohortId = "methotrexate",
+                name = "methotrexate") |>
+  collapseCohorts(
+    gap = 90
+  ) |>
+  requireIsFirstEntry(name = "methotrexate")  |>
+  requireCohortIntersect(targetCohortTable = "csdmards",
+                         window = c(-Inf, 0),
+                         intersections = c(0,0),
+                         targetCohortId = c("hydroxychloroquine",
+                                            "leflunomide",
+                                            "sulfasalazine"),
+                         name = "methotrexate") |>
+  requireCohortIntersect(targetCohortTable = "psa",
+                         window = c(-180, 0),
+                         intersections = c(1, Inf),
+                         name = "methotrexate") |>
+  requireInDateRange(dateRange = study_period,
+                     name = "methotrexate") |>
+  requirePriorObservation(365)
+
+logMessage(message = " -- sulfasalazine cohort")
+cdm$sulfasalazine <- cdm$csdmards |>
+  subsetCohorts(cohortId = "sulfasalazine",
+                name = "sulfasalazine") |>
+  collapseCohorts(
+    gap = 90
+  ) |>
+  requireIsFirstEntry(name = "sulfasalazine")  |>
+  requireCohortIntersect(targetCohortTable = "csdmards",
+                         window = c(-Inf, 0),
+                         intersections = c(0,0),
+                         targetCohortId = c("hydroxychloroquine",
+                                            "leflunomide",
+                                            "methotrexate"),
+                         name = "sulfasalazine") |>
+  requireCohortIntersect(targetCohortTable = "psa",
+                         window = c(-180, 0),
+                         intersections = c(1, Inf),
+                         name = "sulfasalazine") |>
+  requireInDateRange(dateRange = study_period,
+                     name = "sulfasalazine") |>
+  requirePriorObservation(365)
+
+logMessage(message = " -- bind csdmard cohorts")
+cdm <- bind(cdm$hydroxychloroquine,
+            cdm$leflunomide,
+            cdm$methotrexate,
+            cdm$sulfasalazine,
+            name = "csdmard_study")
+
+# any csdmard cohort -----
+logMessage(message = " -- any csdmard cohort")
+cdm$csdmard_study_cohorts <- cdm$csdmard_study |>
+  unionCohorts(cohortName = "any_csdmard",
+               keepOriginalCohorts = TRUE,
+               name = "csdmard_study_cohorts") |>
+  unionCohorts(cohortName = "ssz_lef_hcq", cohortId = c("sulfasalazine", "leflunomide", "hydroxychloroquine"),
+               keepOriginalCohorts = TRUE,
+               name = "csdmard_study_cohorts")
+
+attr(cdm$csdmard_study_cohorts, "cohort_codelist") <- attr(cdm$csdmard_study_cohorts, "cohort_codelist") |>
+  dplyr::filter(codelist_type == "index event")
+
+
+
+
+
+#ADD CO-MORB COHORTS - INC/ PREV STUDY
+
+# Comorbidities cohorts
+como_codes <- importCodelist(here::here("codelist", "Comorbidities", "Comorbidities"), type = "csv")
+
+cdm$com_cohort <- conceptCohort(cdm,
+                                conceptSet = como_codes,
+                                name = "com_cohort"
+)
+
+### add logic co-morbs here
+# ---- CHD cohort (Coronary Heart Disease composite) ---------------------------
+#' Create a CHD cohort by combining CAD NOS, myocardial infarction,
+#' stable angina (broad), and unstable angina into a single union cohort.
+chd_codelist <- importCodelist(path = here::here("codelist", "Comorbidities", "CHD"), type = "csv")
+chd_codelist <- unionCodelists(chd_codelist)
+
+cdm$chd <- conceptCohort(
+  cdm = cdm,
+  conceptSet = chd_codelist,
+  name = "chd",
+  exit = "event_start_date"
+)
+
+
+# ---- Hypercholesterolaemia cohort --------------------------------------------
+#' Create a Hypercholesterolaemia cohort:
+#'   Condition codes OR total cholesterol >= 240 mg/dL (>= 6.2 mmol/L) OR
+#'   LDL cholesterol >= 160 mg/dL (>= 4.14 mmol/L)
+
+hyp_codelist <- importCodelist(path = here::here("codelist", "Comorbidities", "Hypercholesterolaemia"), type = "csv")
+cond_ids <- hyp_codelist["hypercholesterolemia_condition"]
+tc_ids <- hyp_codelist["total cholesterol"]
+ldl_ids <- hyp_codelist["ldl cholesterol"]
+
+# Condition-based
+cdm$hyperchol_cond <- conceptCohort(
+  cdm = cdm,
+  conceptSet = cond_ids,
+  name = "hyperchol_cond",
+  exit = "event_start_date"
+)
+
+# Total cholesterol >= 240 mg/dL (unit 8840) or >= 6.2 mmol/L (unit 8753)
+cdm$hyperchol_tc <- measurementCohort(
+  cdm = cdm,
+  conceptSet = tc_ids,
+  valueAsNumber = list("hyperchol_tc" = list("8840" = c(240, Inf), "8753" = c(6.2, Inf))),
+  name = "hyperchol_tc"
+)
+
+# LDL cholesterol >= 160 mg/dL (unit 8840) or >= 4.14 mmol/L (unit 8753)
+cdm$hyperchol_ldl <- measurementCohort(
+  cdm = cdm,
+  conceptSet = ldl_ids,
+  valueAsNumber = list("hyperchol_ldl" = list("8840" = c(160, Inf), "8753" = c(4.14, Inf))),
+  name = "hyperchol_ldl"
+)
+
+cdm <- omopgenerics::bind(
+  cdm$hyperchol_cond, cdm$hyperchol_tc, cdm$hyperchol_ldl,
+  name = "hypercholesterolaemia_tmp"
+)
+cdm$hypercholesterolaemia <- cdm$hypercholesterolaemia_tmp |>
+  unionCohorts(
+    cohortName = "hypercholesterolaemia",
+    name = "hypercholesterolaemia",
+    keepOriginalCohorts = FALSE
+  )
+
+# ---- Dyslipidemia cohort -----------------------------------------------------
+#' Create a Dyslipidemia cohort:
+#'   Condition codes (dyslipidemia OR hypercholesterolaemia) OR
+#'   total cholesterol >= 240 mg/dL (>= 6.2 mmol/L) OR
+#'   LDL >= 160 mg/dL (>= 4.14 mmol/L) OR
+#'   triglycerides >= 200 mg/dL (>= 2.3 mmol/L) OR
+#'   HDL < 40 mg/dL (< 1.03 mmol/L)
+#'
+
+dyslip_codelist <- importCodelist(path = here::here("codelist", "Comorbidities", "Dyslipidemia"), type = "csv")
+
+dyslip_ids <- dyslip_codelist["dyslipidemia"]
+hyperchol_ids <- dyslip_codelist["hypercholesterolemia_condition"]
+tc_ids <- dyslip_codelist["total cholesterol"]
+ldl_ids <- dyslip_codelist["ldl cholesterol"]
+trig_ids <- dyslip_codelist["triglyceride"]
+hdl_ids <- dyslip_codelist["hdl cholesterol"]
+
+cond_ids <- unionCodelists(c(dyslip_ids, hyperchol_ids))
+
+# Condition-based
+cdm$dyslip_cond <- conceptCohort(
+  cdm = cdm,
+  conceptSet = cond_ids,
+  name = "dyslip_cond",
+  exit = "event_start_date"
+)
+
+# Total cholesterol >= 240 mg/dL or >= 6.2 mmol/L
+cdm$dyslip_tc <- measurementCohort(
+  cdm = cdm,
+  conceptSet = tc_ids,
+  valueAsNumber = list("dyslip_tc" = list("8840" = c(240, Inf), "8753" = c(6.2, Inf))),
+  name = "dyslip_tc"
+)
+
+# LDL >= 160 mg/dL or >= 4.14 mmol/L
+cdm$dyslip_ldl <- measurementCohort(
+  cdm = cdm,
+  conceptSet = ldl_ids,
+  valueAsNumber = list("dyslip_ldl" = list("8840" = c(160, Inf), "8753" = c(4.14, Inf))),
+  name = "dyslip_ldl"
+)
+
+# Triglycerides >= 200 mg/dL or >= 2.3 mmol/L
+cdm$dyslip_trig <- measurementCohort(
+  cdm = cdm,
+  conceptSet = trig_ids,
+  valueAsNumber = list("dyslip_trig" = list("8840" = c(200, Inf), "8753" = c(2.3, Inf))),
+  name = "dyslip_trig"
+)
+
+# HDL < 40 mg/dL or < 1.03 mmol/L
+cdm$dyslip_hdl <- measurementCohort(
+  cdm = cdm,
+  conceptSet = hdl_ids,
+  valueAsNumber = list("dyslip_hdl" = list("8840" = c(0, 39.99), "8753" = c(0, 1.0299))),
+  name = "dyslip_hdl"
+)
+
+# Union all
+cdm <- omopgenerics::bind(
+  cdm$dyslip_cond, cdm$dyslip_tc, cdm$dyslip_ldl, cdm$dyslip_trig, cdm$dyslip_hdl,
+  name = "dyslipidemia_tmp"
+)
+cdm$dyslipidemia <- cdm$dyslipidemia_tmp |>
+  unionCohorts(
+    cohortName = "dyslipidemia",
+    name = "dyslipidemia",
+    keepOriginalCohorts = FALSE
+  )
+
+
+# ---- Obesity cohort ----------------------------------------------------------
+#' Generates an obesity cohort based on disease codes.
+#' This cohort contains all entries of obesity disease codes (start date == end_date)
+#' for a subject.
+#'
+obesity_codelist <- importCodelist(path = here::here("codelist", "Comorbidities", "Obesity"), type = "csv")
+cond_ids <- obesity_codelist["obesity_condition"]
+
+cdm$obesity_cond <- conceptCohort(
+  cdm = cdm,
+  conceptSet = cond_ids,
+  name = "obesity_cond",
+  exit = "event_start_date"
+)
+
+# create BMI cohort from measurement concept IDs
+measurementConceptIds <- unname(unlist(obesity_codelist["obesity_measurement"]))
+
+cdm$bmi_cohort <- conceptCohort(
+  cdm = cdm,
+  conceptSet = list(bmi = measurementConceptIds),
+  name = "bmi_cohort",
+  exit = "event_start_date"
+)
+
+
+# Subset measurements table to BMI measurements
+cdm$filtered_measurement <- cdm$measurement %>%
+  dplyr::filter(
+    measurement_concept_id %in% measurementConceptIds,
+    !is.na(value_as_number)
+  ) %>%
+  dplyr::compute(name = "filtered_measurement")
+
+# inner join with BMI cohort
+cdm$bmi_cohort <- cdm$bmi_cohort %>%
+  dplyr::inner_join(
+    cdm$filtered_measurement |>
+      select("subject_id" = "person_id", "cohort_start_date" = "measurement_date", "value_as_number"),
+    by = c("subject_id", "cohort_start_date")
+  ) %>%
+  dplyr::compute(name = "bmi_cohort")
+
+
+cdm$bmi_cohort <- cdm$bmi_cohort %>%
+  filter(value_as_number >= 30) |>
+  select("cohort_definition_id", "subject_id", "cohort_start_date", "cohort_end_date") |>
+  distinct() |>
+  dplyr::compute(name = "bmi_cohort")
+
+# keep only BMI measurements classified as obese
+
+# Combine into single obesity cohort
+cdm <- omopgenerics::bind(cdm$obesity_cond, cdm$bmi_cohort, name = "obesity_combined")
+cdm$obesity <- cdm$obesity_combined |>
+  unionCohorts(
+    cohortName = "obesity",
+    name = "obesity",
+    keepOriginalCohorts = FALSE
+  )
+
+cdm <- bind(cdm$com_cohort, cdm$obesity, cdm$dyslipidemia, cdm$hypercholesterolaemia, cdm$chd, name = "com_cohort")
+
+
+# individuals were required to have at least 365 days of continuous registration prior to cohort entry

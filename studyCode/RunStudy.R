@@ -13,7 +13,7 @@ createLogFile(logFile = tempfile(pattern = "log_{date}_{time}"))
 logMessage("LOG CREATED")
 
 # Define analysis settings -----
-study_period <- c(as.Date(NA), as.Date(NA))
+study_period <- as.Date(c("2000-01-01", NA))
 
 # Initialise list to store results as we go -----
 results <- list()

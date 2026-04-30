@@ -54,4 +54,4 @@ cdm <- cdmFromCon(
 )
 
 # Run the study
-source(here("runStudy.R"))
+source(here("RunStudy.R"))
