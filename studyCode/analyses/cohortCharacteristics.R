@@ -9,15 +9,12 @@ results[["attrition"]] <- summariseCohortAttrition(cdm$csdmards)
 
 results[["overlap"]] <- summariseCohortOverlap(cdm$csdmards)
 
-results[["chars"]] <- summariseCharacteristics(cdm$CohortCharacteristics::tableCharacteristics(results["chars"]))
-
-
 
 #AV cohort characteristics (aka table 1)
 
 # table one for comorbidities
 results[["tableone"]] <-
-  cdm$csdmards |> # cdm[[csdmards]] |>
+  cdm$csdmards |>
   CohortCharacteristics::summariseCharacteristics(
     ageGroup = list(
       "18-19" = c(18, 19),
