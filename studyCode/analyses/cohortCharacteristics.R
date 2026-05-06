@@ -3,19 +3,20 @@
 results <- list()
 
 #Attrition: When patients have been excluded
-results[["attrition"]] <- summariseCohortAttrition(cdm$csdmards)
+results[["attrition"]] <- summariseCohortAttrition(cdm$csdmard_study_cohorts)
 
 
 
-results[["overlap"]] <- summariseCohortOverlap(cdm$csdmards)
+results[["overlap"]] <- summariseCohortOverlap(cdm$csdmard_study_cohorts)
 
 
 #AV cohort characteristics (aka table 1)
 
 # table one for comorbidities
 results[["tableone"]] <-
-  cdm$csdmards |>
+  cdm$csdmard_study_cohorts |>
   CohortCharacteristics::summariseCharacteristics(
+    strata = "reason_of_censor",
     ageGroup = list(
       "18-19" = c(18, 19),
       "20-29" = c(20, 29),
@@ -31,7 +32,14 @@ results[["tableone"]] <-
       "Comorbidities (anytime prior)" = list(targetCohortTable = "com_cohort", #com_cohort = instanciated tables with your comorbidities
                                              window = list(c(-Inf, 0)),
                                              targetEndDate = NULL)
+    ),
+    cohortIntersectDays = list(
+      "Days from first diagnosis of PsA" = list(targetCohortTable = "psa",
+                                                window = list(c(-Inf, 0))
+
     )
+  ),
+  otherVariables = c("follow_up_days", "reason_of_censor")
   )
 
 
