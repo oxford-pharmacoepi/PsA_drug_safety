@@ -31,7 +31,10 @@ results[["tableone"]] <-
     cohortIntersectFlag = list(
       "Comorbidities (anytime prior)" = list(targetCohortTable = "com_cohort", #com_cohort = instanciated tables with your comorbidities
                                              window = list(c(-Inf, 0)),
-                                             targetEndDate = NULL)
+                                             targetEndDate = NULL),
+      "Route" = list(targetCohortTable = "csdmard_by_route",
+                     window = c(0, 0)
+                     )
     ),
     cohortIntersectDays = list(
       "Days from first diagnosis of PsA" = list(targetCohortTable = "psa",
