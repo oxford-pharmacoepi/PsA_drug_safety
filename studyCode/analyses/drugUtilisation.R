@@ -21,9 +21,9 @@ res <- purrr::map(names(codelist_drugs), \(nm){
     timeToExposure = FALSE,
     initialExposureDuration = FALSE,
     initialQuantity = TRUE,
-    cumulativeQuantity = FALSE,
+    cumulativeQuantity = TRUE,
     initialDailyDose = TRUE,
-    cumulativeDose = FALSE
+    cumulativeDose = TRUE
   )
 
 }) |>
