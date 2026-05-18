@@ -14,7 +14,7 @@ cdm$csdmard_incident_outcome <- cdm$csdmard_study_cohorts |>
   filter(cohort_start_date < observation_period_end_date) |>
   select(!"observation_period_end_date") |>
   compute(name = "csdmard_incident_outcome") |>
-  renameCohort(cohortId = nms, newCohortName = new_nms)
+  renameCohort(cohortId = cohort_names, newCohortName = new_names)
 
 
 res <- purrr::map2(cohort_names, new_names, \(nm, new_nm){
