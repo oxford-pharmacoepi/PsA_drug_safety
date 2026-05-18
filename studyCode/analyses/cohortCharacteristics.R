@@ -42,7 +42,7 @@ results[["tableone"]] <-
 
     )
   ),
-  otherVariables = c("follow_up_days", "reason_of_censor")
+  otherVariables = c("follow_up_days", "reason_of_censor", "exit_reason")
   )
 
 
