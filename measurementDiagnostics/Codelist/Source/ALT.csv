@@ -1,0 +1,14 @@
+concept_id,concept_name,domain_id,vocabulary_id,concept_class_id,standard_concept,concept_code,valid_start_date,valid_end_date,invalid_reason,ALT
+1761617,Alanine aminotransferase.macromolecular [Presence] in Serum or Plasma,Measurement,LOINC,Lab Test,S,100738-4,08/08/2022,31/12/2099,NA,T
+3005755,Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma by With P-5'-P,Measurement,LOINC,Lab Test,S,1743-4,01/01/1970,31/12/2099,NA,T
+3006923,Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma,Measurement,LOINC,Lab Test,S,1742-6,01/01/1970,31/12/2099,NA,T
+3015912,Alanine aminotransferase [Enzymatic activity/volume] in Red Blood Cells,Measurement,LOINC,Lab Test,S,16324-6,04/06/1998,31/12/2099,NA,T
+3027388,Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma by No addition of P-5'-P,Measurement,LOINC,Lab Test,S,1744-2,01/01/1970,31/12/2099,NA,T
+3045928,Alanine aminotransferase [Enzymatic activity/volume] (Maximum value during study) in Serum or Plasma by No addition of P-5'-P,Measurement,LOINC,Lab Test,S,44785-4,17/03/2006,31/12/2099,NA,T
+3052018,Alanine aminotransferase.macromolecular [Enzymatic activity/volume] in Serum or Plasma,Measurement,LOINC,Lab Test,S,48134-1,01/01/1970,31/12/2099,NA,T
+4095055,ALT - blood measurement,Measurement,SNOMED,Procedure,S,250637003,31/01/2002,31/12/2099,NA,T
+4190899,Plasma alanine aminotransferase level,Measurement,SNOMED,Procedure,S,390961000,31/01/2003,31/12/2099,NA,T
+36032251,Alanine aminotransferase [Enzymatic activity/volume] in DBS,Measurement,LOINC,Lab Test,S,96586-3,15/12/2020,31/12/2099,NA,T
+44788835,Serum alanine aminotransferase level,Measurement,SNOMED,Procedure,S,2.01321E+14,01/04/2006,31/12/2099,NA,T
+46235106,Alanine aminotransferase [Enzymatic activity/volume] in Blood,Measurement,LOINC,Lab Test,S,76625-3,11/03/2015,31/12/2099,NA,T
+46236949,"Alanine aminotransferase [Enzymatic activity/volume] in Serum, Plasma or Blood",Measurement,LOINC,Lab Test,S,77144-4,08/05/2015,31/12/2099,NA,T

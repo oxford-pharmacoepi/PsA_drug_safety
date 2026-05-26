@@ -1,0 +1,2 @@
+concept_id,concept_name,domain_id,vocabulary_id,concept_class_id,standard_concept,concept_code,valid_start_date,valid_end_date,invalid_reason,Creatinine
+2212294,Creatinine; blood,Measurement,CPT4,CPT4,S,82565,01/01/1970,31/12/2099,NA,T

@@ -1,0 +1,59 @@
+concept_id,concept_name,domain_id,vocabulary_id,concept_class_id,standard_concept,concept_code,valid_start_date,valid_end_date,invalid_reason,Leucocyte
+506609,Abnormal lymphocyte count,Measurement,SNOMED,Observable Entity,S,1.05225E+15,01/10/2016,31/12/2099,NA,F
+3000060,B lymphocytes [#/volume] in Blood,Measurement,LOINC,Lab Test,S,11130-2,16/07/1997,31/12/2099,NA,F
+3000721,Leukocytes [#/volume] in Semen by Manual count,Measurement,LOINC,Lab Test,S,812-8,01/01/1970,31/12/2099,NA,F
+3001687,Leukocytes [#/volume] in Semen by Automated count,Measurement,LOINC,Lab Test,S,811-0,01/01/1970,31/12/2099,NA,F
+3002583,Neutrophils [#/volume] in Semen by Manual count,Measurement,LOINC,Lab Test,S,17359-1,01/01/1970,31/12/2099,NA,F
+3003215,Lymphocytes [#/volume] in Blood by Manual count,Measurement,LOINC,Lab Test,S,732-8,01/01/1970,31/12/2099,NA,F
+3004327,Lymphocytes [#/volume] in Blood by Automated count,Measurement,LOINC,Lab Test,S,731-0,01/01/1970,31/12/2099,NA,F
+3004879,Leukocytes [#/volume] in Semen,Measurement,LOINC,Lab Test,S,10579-1,01/01/1970,31/12/2099,NA,F
+3005489,Leukocytes [#/volume] in Urine by Manual count,Measurement,LOINC,Lab Test,S,24122-4,01/01/1970,31/12/2099,NA,F
+3012392,Metamyelocytes [#/volume] in Blood by Manual count,Measurement,LOINC,Lab Test,S,739-3,01/01/1970,31/12/2099,NA,F
+3014749,Leukocytes [#/volume] in Urine by Test strip,Measurement,LOINC,Lab Test,S,20408-1,01/01/1970,31/12/2099,NA,F
+3015679,Neutrophils [#/volume] in Semen,Measurement,LOINC,Lab Test,S,26503-3,01/01/1970,31/12/2099,NA,F
+3016543,Leukocytes [#/volume] in Cerebral spinal fluid,Measurement,LOINC,Lab Test,S,26465-5,01/01/1970,31/12/2099,NA,F
+3018095,Leukocytes [#/volume] in Urine,Measurement,LOINC,Lab Test,S,30405-5,01/01/1970,31/12/2099,NA,F
+3019198,Lymphocytes [#/volume] in Blood,Measurement,LOINC,Lab Test,S,26474-7,01/01/1970,31/12/2099,NA,F
+3023694,Leukocytes [#/volume] in Cerebral spinal fluid by Manual count,Measurement,LOINC,Lab Test,S,806-0,01/01/1970,31/12/2099,NA,F
+3024507,Metamyelocytes [#/volume] in Blood,Measurement,LOINC,Lab Test,S,30433-7,01/01/1970,31/12/2099,NA,F
+3026710,Lymphocytes [#/volume] in Blood by Flow cytometry (FC),Measurement,LOINC,Lab Test,S,30364-4,01/01/1970,31/12/2099,NA,F
+3029315,Leukocytes [#/volume] in Urine by Automated count,Measurement,LOINC,Lab Test,S,51487-7,01/01/1970,31/12/2099,NA,F
+3031240,B lymphocytes [#/volume] in Bone marrow,Measurement,LOINC,Lab Test,S,42759-1,01/01/1970,31/12/2099,NA,F
+3031803,Prolymphocytes [#/volume] in Body fluid,Measurement,LOINC,Lab Test,S,34998-5,01/01/1970,31/12/2099,NA,F
+3038577,Mononuclear cells atypical [#/volume] in Blood by Manual count,Measurement,LOINC,Lab Test,S,40548-0,01/04/2005,31/12/2099,NA,F
+3044435,Leukocytes [#/volume] in Cerebral spinal fluid --3rd tube,Measurement,LOINC,Lab Test,S,46089-9,18/05/2006,31/12/2099,NA,F
+3045299,Leukocytes [#/volume] in Cerebral spinal fluid --2nd tube,Measurement,LOINC,Lab Test,S,46088-1,18/05/2006,31/12/2099,NA,F
+3046385,Leukocytes [#/volume] in Cerebral spinal fluid --4th tube,Measurement,LOINC,Lab Test,S,46090-7,18/05/2006,31/12/2099,NA,F
+3052389,Leukocytes [#/volume] corrected for nucleated erythrocytes in Cerebral spinal fluid,Measurement,LOINC,Lab Test,S,48034-3,05/01/2007,31/12/2099,NA,F
+35609607,Urine percentage lymphocyte count,Measurement,SNOMED,Observable Entity,S,1.08388E+15,01/10/2017,31/12/2099,NA,F
+37160897,White blood cell count in CSF,Measurement,SNOMED,Observable Entity,S,1.1701E+13,07/06/2023,31/12/2099,NA,F
+37170200,Leucocyte number concentration in semen,Measurement,SNOMED,Observable Entity,S,2.341E+12,07/06/2023,31/12/2099,NA,F
+37171781,White blood cell count in urine,Measurement,SNOMED,Observable Entity,S,4.2331E+13,07/06/2023,31/12/2099,NA,F
+37172238,Neutrophil number concentration in semen,Measurement,SNOMED,Observable Entity,S,4.851E+12,07/06/2023,31/12/2099,NA,F
+37172748,HLA-DR positive lymphocyte/blast cells percent in blood,Measurement,SNOMED,Observable Entity,S,5.451E+12,07/06/2023,31/12/2099,NA,F
+37172912,Promyelocyte count in blood,Measurement,SNOMED,Observable Entity,S,5.5361E+13,07/06/2023,31/12/2099,NA,F
+37173197,Lymphocyte count in fluid,Measurement,SNOMED,Observable Entity,S,5.7971E+13,07/06/2023,31/12/2099,NA,F
+37174354,White blood cell count in fluid,Measurement,SNOMED,Observable Entity,S,1.6181E+13,07/06/2023,31/12/2099,NA,F
+37174446,Metamyelocyte count in blood,Measurement,SNOMED,Observable Entity,S,5.4711E+13,07/06/2023,31/12/2099,NA,F
+37174460,Blast cell percent count in blood,Measurement,SNOMED,Observable Entity,S,5.6411E+13,07/06/2023,31/12/2099,NA,F
+37174484,Reactive lymphocyte percent in blood,Measurement,SNOMED,Observable Entity,S,6.381E+12,07/06/2023,31/12/2099,NA,F
+37208691,Monocyte count in blood,Measurement,SNOMED,Observable Entity,S,1.10799E+15,01/06/2019,31/12/2099,NA,F
+37208692,Monocyte percent count in blood,Measurement,SNOMED,Observable Entity,S,1.108E+15,01/06/2019,31/12/2099,NA,F
+37208925,White blood cell count in blood,Measurement,SNOMED,Observable Entity,S,1.11044E+15,01/06/2019,31/12/2099,NA,T
+37392238,T cell total %,Measurement,SNOMED,Observable Entity,S,1.00155E+15,01/04/2016,31/12/2099,NA,F
+37393316,Differential white cell count,Measurement,SNOMED,Observable Entity,S,1.01542E+15,01/04/2016,31/12/2099,NA,T
+37393321,Percentage monocytes,Measurement,SNOMED,Observable Entity,S,1.01549E+15,01/04/2016,31/12/2099,NA,F
+37393322,Percentage metamyelocytes,Measurement,SNOMED,Observable Entity,S,1.01551E+15,01/04/2016,31/12/2099,NA,F
+37393323,Percentage blast cells,Measurement,SNOMED,Observable Entity,S,1.01552E+15,01/04/2016,31/12/2099,NA,F
+37393324,Percentage smear cells,Measurement,SNOMED,Observable Entity,S,1.01553E+15,01/04/2016,31/12/2099,NA,F
+37393855,Total white cell count,Measurement,SNOMED,Observable Entity,S,1.02254E+15,01/04/2016,31/12/2099,NA,T
+37393861,Myelocyte count,Measurement,SNOMED,Observable Entity,S,1.02262E+15,01/04/2016,31/12/2099,NA,F
+37393862,Metamyelocyte count,Measurement,SNOMED,Observable Entity,S,1.02263E+15,01/04/2016,31/12/2099,NA,F
+37394163,Leucocyte count,Measurement,SNOMED,Observable Entity,S,1.02769E+15,01/04/2016,31/12/2099,NA,T
+37397927,Large unstained cells,Measurement,SNOMED,Observable Entity,S,9.93551E+14,01/04/2016,31/12/2099,NA,F
+37398411,Prolymphocyte count,Measurement,SNOMED,Observable Entity,S,9.99551E+14,01/04/2016,31/12/2099,NA,F
+37399254,Percentage lymphocytes,Measurement,SNOMED,Observable Entity,S,1.01548E+15,01/04/2016,31/12/2099,NA,F
+37399296,Percentage myelocyte count,Measurement,SNOMED,Observable Entity,S,1.01952E+15,01/04/2016,31/12/2099,NA,F
+40761899,Leukocytes [#/volume] in Urine by Automated test strip,Measurement,LOINC,Lab Test,S,58805-3,03/03/2010,31/12/2099,NA,F
+40768820,Metamyelocytes [#/volume] in Blood from Fetus by Manual count,Measurement,LOINC,Lab Test,S,66137-1,01/06/2011,31/12/2099,NA,F
+46235776,Leukocytes [#/volume] in Cerebral spinal fluid --1st tube,Measurement,LOINC,Lab Test,S,76674-1,08/05/2015,31/12/2099,NA,F

@@ -1,0 +1,96 @@
+concept_id,concept_name,domain_id,vocabulary_id,concept_class_id,standard_concept,concept_code,valid_start_date,valid_end_date,invalid_reason,Whitebloodcellcount
+2108451,"Transplant preparation of hematopoietic progenitor cells; cell concentration in plasma, mononuclear, or buffy coat layer",Procedure,CPT4,CPT4,S,38215,31/03/2003,31/12/2099,NA,F
+2212656,"Blood count; leukocyte (WBC), automated",Measurement,CPT4,CPT4,S,85048,01/01/1970,31/12/2099,NA,T
+2212810,"Mononuclear cell antigen, quantitative (eg, flow cytometry), not otherwise specified, each antigen",Measurement,CPT4,CPT4,S,86356,01/04/2008,31/12/2099,NA,F
+2213219,"Sex chromatin identification; peripheral blood smear, polymorphonuclear drumsticks",Measurement,CPT4,CPT4,S,88140,01/01/1970,31/12/2099,NA,F
+2213329,"Leukocyte assessment, fecal, qualitative or semiquantitative",Measurement,CPT4,CPT4,S,89055,31/03/2003,31/12/2099,NA,T
+3001552,Prolymphocytes [#/volume] in Blood,Measurement,LOINC,Lab Test,S,30464-2,01/01/1970,31/12/2099,NA,F
+3002125,Leukocytes [#/volume] in Cerebral spinal fluid by Automated count,Measurement,LOINC,Lab Test,S,805-2,01/01/1970,31/12/2099,NA,F
+3015586,Segmented neutrophils [#/volume] in Blood,Measurement,LOINC,Lab Test,S,30451-9,01/01/1970,31/12/2099,NA,F
+3017128,Prolymphocytes [#/volume] in Blood by Manual count,Measurement,LOINC,Lab Test,S,6863-5,01/01/1970,31/12/2099,NA,F
+3017680,Myelocytes [#/volume] in Blood by Manual count,Measurement,LOINC,Lab Test,S,748-4,01/01/1970,31/12/2099,NA,F
+3021120,Myelocytes [#/volume] in Blood,Measurement,LOINC,Lab Test,S,30446-9,01/01/1970,31/12/2099,NA,F
+3027270,Segmented neutrophils [#/volume] in Blood by Manual count,Measurement,LOINC,Lab Test,S,768-2,01/01/1970,31/12/2099,NA,F
+3033822,Leukocytes [#/volume] in Peritoneal fluid by Automated count,Measurement,LOINC,Lab Test,S,809-4,01/01/1970,31/12/2099,NA,F
+3037296,Leukocytes [#/volume] in Pleural fluid by Automated count,Measurement,LOINC,Lab Test,S,807-8,01/01/1970,31/12/2099,NA,F
+3038189,Leukocytes [#/volume] in Synovial fluid by Automated count,Measurement,LOINC,Lab Test,S,813-6,01/01/1970,31/12/2099,NA,F
+3039014,Metamyelocytes [Presence] in Blood,Measurement,LOINC,Lab Test,S,40651-2,11/04/2005,31/12/2099,NA,F
+4001671,"Eosinophil count, nasal",Measurement,SNOMED,Procedure,S,10967009,31/01/2002,31/12/2099,NA,F
+4013251,Differential white blood cell count procedure,Measurement,SNOMED,Procedure,S,165511009,31/01/2002,31/12/2099,NA,T
+4014488,"White blood cell count, automated, cerebrospinal fluid",Measurement,SNOMED,Procedure,S,104112007,31/01/2002,31/12/2099,NA,F
+4014490,"Neutrophil count, automated, urine",Measurement,SNOMED,Procedure,S,104123006,31/01/2002,31/12/2099,NA,F
+4014756,"T cells, total count",Measurement,SNOMED,Procedure,S,104373001,31/01/2002,31/12/2099,NA,F
+4015164,"Segmented neutrophil count, blood",Measurement,SNOMED,Procedure,S,104096007,31/01/2002,31/12/2099,NA,F
+4015165,"Hypersegmented neutrophil count, blood",Measurement,SNOMED,Procedure,S,104097003,31/01/2002,31/12/2099,NA,F
+4015166,"Myelocyte count, blood",Measurement,SNOMED,Procedure,S,104099000,31/01/2002,31/12/2099,NA,F
+4015169,"Lymphocytes and monocytes, count, blood",Measurement,SNOMED,Procedure,S,104105003,31/01/2002,31/12/2099,NA,F
+4015171,"Neutrophil count, automated, cerebrospinal fluid",Measurement,SNOMED,Procedure,S,104110004,31/01/2002,31/12/2099,NA,F
+4015174,"Neutrophil count, automated, peritoneal fluid",Measurement,SNOMED,Procedure,S,104116005,31/01/2002,31/12/2099,NA,F
+4016228,"Promyelocyte count, blood",Measurement,SNOMED,Procedure,S,104100008,31/01/2002,31/12/2099,NA,F
+4016229,"Prolymphocyte count, blood",Measurement,SNOMED,Procedure,S,104101007,31/01/2002,31/12/2099,NA,F
+4016236,"White blood cell count, automated, synovial fluid",Measurement,SNOMED,Procedure,S,104126003,31/01/2002,31/12/2099,NA,F
+4016392,"Metamyelocyte count, blood",Measurement,SNOMED,Procedure,S,103759004,31/01/2002,31/12/2099,NA,F
+4016930,"White blood cell count, automated, peritoneal fluid",Measurement,SNOMED,Procedure,S,104115009,31/01/2002,31/12/2099,NA,F
+4016931,"White blood cell count, automated, pleural fluid",Measurement,SNOMED,Procedure,S,104119003,31/01/2002,31/12/2099,NA,F
+4016932,"Neutrophil count, automated, pleural fluid",Measurement,SNOMED,Procedure,S,104120009,31/01/2002,31/12/2099,NA,F
+4016933,"White blood cell count, automated, semen",Measurement,SNOMED,Procedure,S,104124000,31/01/2002,31/12/2099,NA,F
+4022016,Mononuclear cell count,Measurement,SNOMED,Procedure,S,116710004,31/01/2002,31/12/2099,NA,F
+4022146,Leukocyte count corrected for nucleated erythrocytes,Measurement,SNOMED,Procedure,S,116786000,31/01/2002,31/12/2099,NA,F
+4024539,Polymorphonuclear leukocyte count,Measurement,SNOMED,Procedure,S,116708001,31/01/2002,31/12/2099,NA,F
+4035727,Lymphocyte count by cell surface antigen phenotype,Measurement,SNOMED,Procedure,S,117620005,31/01/2002,31/12/2099,NA,F
+4039856,T lymphocyte count,Measurement,SNOMED,Procedure,S,118136006,31/01/2002,31/12/2099,NA,F
+4041971,B lymphocyte count,Measurement,SNOMED,Procedure,S,118135005,31/01/2002,31/12/2099,NA,F
+4041973,Granulocyte count,Measurement,SNOMED,Procedure,S,118138007,31/01/2002,31/12/2099,NA,F
+4041974,Macrophage count,Measurement,SNOMED,Procedure,S,118140002,31/01/2002,31/12/2099,NA,F
+4070314,"Eosinophil count, stool",Measurement,SNOMED,Procedure,S,20592001,31/01/2002,31/12/2099,NA,F
+4097616,Reversed neutrophil/lymphocyte ratio measurement,Measurement,SNOMED,Procedure,S,250298004,31/01/2002,31/12/2099,NA,F
+4100147,Neutrophil band count,Measurement,SNOMED,Procedure,S,25340006,31/01/2002,31/12/2099,NA,F
+4121153,Determination of percentage differential white blood cells,Measurement,SNOMED,Procedure,S,302560003,31/01/2002,31/12/2099,NA,F
+4148615,Neutrophil count,Measurement,SNOMED,Procedure,S,30630007,31/01/2002,31/12/2099,NA,F
+4149456,Eosinophil percent differential count,Measurement,SNOMED,Procedure,S,310540006,31/01/2002,31/12/2099,NA,F
+4150335,Monocyte percent differential count,Measurement,SNOMED,Procedure,S,271037006,31/01/2002,31/12/2099,NA,F
+4152974,Plasma cell count,Measurement,SNOMED,Procedure,S,270924002,31/01/2002,31/12/2099,NA,F
+4153001,Neutrophil percent differential count,Measurement,SNOMED,Procedure,S,271035003,31/01/2002,31/12/2099,NA,F
+4153002,Metamyelocyte percent differential count,Measurement,SNOMED,Procedure,S,271039009,31/01/2002,31/12/2099,NA,F
+4153003,Blast cell percent differential count,Measurement,SNOMED,Procedure,S,271040006,31/01/2002,31/12/2099,NA,F
+4154342,Granulocyte percent differential count,Measurement,SNOMED,Procedure,S,271042003,31/01/2002,31/12/2099,NA,F
+4156652,Lymphocyte percent differential count,Measurement,SNOMED,Procedure,S,271036002,31/01/2002,31/12/2099,NA,F
+4156653,Basophil percent differential count,Measurement,SNOMED,Procedure,S,271038001,31/01/2002,31/12/2099,NA,F
+4156654,Smear cell percent differential count,Measurement,SNOMED,Procedure,S,271041005,31/01/2002,31/12/2099,NA,F
+4172647,Basophil count,Measurement,SNOMED,Procedure,S,42351005,31/01/2002,31/12/2099,NA,F
+4174071,White blood cell estimate,Measurement,SNOMED,Procedure,S,42396003,31/01/2002,31/12/2099,NA,T
+4193711,Promyelocyte percent differential count,Measurement,SNOMED,Procedure,S,313478005,31/01/2002,31/12/2099,NA,F
+4193954,Total T lymphocyte count,Measurement,SNOMED,Procedure,S,391575009,31/01/2003,31/12/2099,NA,F
+4194332,Monocyte count,Measurement,SNOMED,Procedure,S,67776007,31/01/2002,31/12/2099,NA,F
+4195185,Myelocyte percent differential count,Measurement,SNOMED,Procedure,S,313696009,31/01/2002,31/12/2099,NA,F
+4212899,Total white blood count,Measurement,SNOMED,Procedure,S,391558003,31/01/2003,31/12/2099,NA,T
+4212900,T cell total percent,Measurement,SNOMED,Procedure,S,391560001,31/01/2003,31/12/2099,NA,F
+4216098,Eosinophil count,Measurement,SNOMED,Procedure,S,71960002,31/01/2002,31/12/2099,NA,F
+4235100,Percentage atypical mononuclear cell count,Measurement,SNOMED,Procedure,S,408222001,31/01/2004,31/12/2099,NA,F
+4236306,Percentage plasma cell count,Measurement,SNOMED,Procedure,S,407663004,31/01/2004,31/12/2099,NA,F
+4254663,Lymphocyte count,Measurement,SNOMED,Procedure,S,74765001,31/01/2002,31/12/2099,NA,F
+4255263,Absolute atypical mononuclear cell count,Measurement,SNOMED,Procedure,S,408221008,31/01/2004,31/12/2099,NA,F
+4268302,Total B lymphocyte count,Measurement,SNOMED,Procedure,S,401074004,31/07/2003,31/12/2099,NA,F
+4293721,Natural killer cell level,Measurement,SNOMED,Procedure,S,401094008,31/07/2003,31/12/2099,NA,F
+4293725,Lymphocyte subsets,Measurement,SNOMED,Procedure,S,401133001,31/07/2003,31/12/2099,NA,F
+4298431,White blood cell count,Measurement,SNOMED,Procedure,S,767002,31/01/2002,31/12/2099,NA,T
+4306234,Promyelocyte count procedure,Measurement,SNOMED,Procedure,S,165549008,31/01/2002,31/12/2099,NA,F
+4306263,Myelocyte count procedure,Measurement,SNOMED,Procedure,S,165550008,31/01/2002,31/12/2099,NA,F
+4306264,Metamyelocyte count procedure,Measurement,SNOMED,Procedure,S,165551007,31/01/2002,31/12/2099,NA,F
+4306419,Myeloblast count procedure,Measurement,SNOMED,Procedure,S,165552000,31/01/2002,31/12/2099,NA,F
+4307434,Percentage CD10 count,Measurement,SNOMED,Procedure,S,391305007,31/01/2003,31/12/2099,NA,F
+4313853,Reactive lymphocyte count,Measurement,SNOMED,Procedure,S,86528005,31/01/2002,31/12/2099,NA,F
+37208690,Lymphocyte percent count in blood,Measurement,SNOMED,Procedure,S,1107971000000104,01/06/2019,31/12/2099,NA,F
+37208689,Lymphocyte count in blood,Measurement,SNOMED,Procedure,S,1107961000000106,01/06/2019,31/12/2099,NA,F
+40484040,Count of eosinophils in urine specimen,Measurement,SNOMED,Procedure,S,442562007,31/07/2009,31/12/2099,NA,F
+40487382,Total lymphocyte count,Measurement,SNOMED,Procedure,S,446325007,31/01/2011,31/12/2099,NA,F
+44807688,Count of cells positive for both CD33 antigen and CD34 antigen,Measurement,SNOMED,Procedure,S,7.97781E+14,03/10/2011,31/12/2099,NA,F
+44807689,Count of cells negative for CD33 antigen and positive for CD34 antigen,Measurement,SNOMED,Procedure,S,7.97791E+14,03/10/2011,31/12/2099,NA,F
+44807941,Band neutrophil percent differential count,Measurement,SNOMED,Procedure,S,8.27591E+14,01/04/2012,31/12/2099,NA,F
+44809932,Natural killer (bright) cell absolute count,Measurement,SNOMED,Procedure,S,8.76581E+14,01/10/2013,31/12/2099,NA,F
+44809933,Natural killer (dim) cell absolute count,Measurement,SNOMED,Procedure,S,8.76601E+14,01/10/2013,31/12/2099,NA,F
+44809935,Natural killer (dim) cell percentage of lymphocytes,Measurement,SNOMED,Procedure,S,8.76661E+14,01/10/2013,31/12/2099,NA,F
+44809936,Natural killer (bright) cell percentage of lymphocytes,Measurement,SNOMED,Procedure,S,8.76681E+14,01/10/2013,31/12/2099,NA,F
+44810444,HLA-DR+ percentage of lymphocytes/blast cells,Measurement,SNOMED,Procedure,S,8.87911E+14,01/10/2013,31/12/2099,NA,F
+46235445,Prolymphocytes [Presence] in Blood,Measurement,LOINC,Lab Test,S,75663-5,24/10/2014,31/12/2099,NA,F
+46285876,Absolute smear cell count,Measurement,SNOMED,Procedure,S,9.77691E+14,01/10/2015,31/12/2099,NA,F

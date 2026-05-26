@@ -1,0 +1,36 @@
+concept_id,concept_name,domain_id,vocabulary_id,concept_class_id,standard_concept,concept_code,valid_start_date,valid_end_date,invalid_reason,Whitebloodcellfinding
+4035472,Pelger-HuÃ«t cell,Condition,SNOMED,Clinical Finding,S,15111002,31/01/2002,31/12/2099,NA,F
+4047533,White blood cell abnormality,Condition,SNOMED,Clinical Finding,S,134199001,31/01/2002,31/12/2099,NA,T
+4094424,Neutrophil abnormality,Condition,SNOMED,Clinical Finding,S,250274006,31/01/2002,31/12/2099,NA,F
+4094426,Alius-Grignaschi anomaly,Condition,SNOMED,Clinical Finding,S,250280003,31/01/2002,31/12/2099,NA,F
+4094427,Lymphocyte abnormality,Condition,SNOMED,Clinical Finding,S,250284007,31/01/2002,31/12/2099,NA,F
+4094878,Hypersegmentation,Condition,SNOMED,Clinical Finding,S,250275007,31/01/2002,31/12/2099,NA,F
+4094879,Cytoplasmic vacuolation,Condition,SNOMED,Clinical Finding,S,250281004,31/01/2002,31/12/2099,NA,F
+4094880,Drumstick nuclear appendage,Condition,SNOMED,Clinical Finding,S,250282006,31/01/2002,31/12/2099,NA,F
+4094886,Giant granulation,Condition,SNOMED,Clinical Finding,S,250294002,31/01/2002,31/12/2099,NA,F
+4094889,White blood cell chromosome abnormality,Condition,SNOMED,Clinical Finding,S,250306005,31/01/2002,31/12/2099,NA,F
+4097610,White blood cell finding,Condition,SNOMED,Clinical Finding,S,250271003,31/01/2002,31/12/2099,NA,T
+4097611,Pseudo-Pelger-Huet form,Condition,SNOMED,Clinical Finding,S,250276008,31/01/2002,31/12/2099,NA,F
+4097612,Ring-form neutrophil,Condition,SNOMED,Clinical Finding,S,250277004,31/01/2002,31/12/2099,NA,F
+4097614,Plasmacytoid lymphocytes,Condition,SNOMED,Clinical Finding,S,250286009,31/01/2002,31/12/2099,NA,F
+4103704,Decreased lymphocyte life span,Measurement,SNOMED,Clinical Finding,S,2902006,31/01/2002,31/12/2099,NA,F
+4125089,DÃ¶hle body,Condition,SNOMED,Clinical Finding,S,259715006,31/01/2002,31/12/2099,NA,F
+4127161,Toxic granulation,Condition,SNOMED,Clinical Finding,S,259714005,31/01/2002,31/12/2099,NA,F
+4157037,Lymphocyte depletion,Condition,SNOMED,Clinical Finding,S,370508005,31/07/2002,31/12/2099,NA,F
+4187757,Decreased granulocyte life span,Measurement,SNOMED,Clinical Finding,S,41350008,31/01/2002,31/12/2099,NA,F
+4189504,Monocyte finding,Condition,SNOMED,Clinical Finding,S,414774002,31/01/2005,31/12/2099,NA,F
+4196695,Right shifted white blood cells,Condition,SNOMED,Clinical Finding,S,50551008,31/01/2002,31/12/2099,NA,F
+4214543,Lymphocyte finding,Measurement,SNOMED,Clinical Finding,S,414627001,31/01/2005,31/12/2099,NA,F
+4225062,Alder-Reilly body,Condition,SNOMED,Clinical Finding,S,405274002,31/01/2004,31/12/2099,NA,F
+4234159,Morulae in leukocyte,Condition,SNOMED,Clinical Finding,S,440577009,31/01/2009,31/12/2099,NA,F
+4269703,White blood cell age - finding,Condition,SNOMED,Clinical Finding,S,365627007,31/01/2002,31/12/2099,NA,F
+4272026,Leukocyte maturation arrest,Condition,SNOMED,Clinical Finding,S,6346007,31/01/2002,31/12/2099,NA,F
+4273304,White blood cell granularity - finding,Condition,SNOMED,Clinical Finding,S,365629005,31/01/2002,31/12/2099,NA,F
+4274165,Sensitized leukocyte,Condition,SNOMED,Clinical Finding,S,64668006,31/01/2002,31/12/2099,NA,F
+4276410,White blood cell morphology - finding,Condition,SNOMED,Clinical Finding,S,365626003,31/01/2002,31/12/2099,NA,F
+4306416,Abnormal monocytes,Condition,SNOMED,Clinical Finding,S,165540007,31/01/2002,31/12/2099,NA,F
+4310478,T cell subsets,Condition,SNOMED,Clinical Finding,S,391561002,31/01/2003,31/12/2099,NA,F
+4311674,Pelger-HuÃ«t anomaly,Condition,SNOMED,Disorder,S,85559002,31/01/2002,31/12/2099,NA,F
+4337959,Left shifted white blood cells,Condition,SNOMED,Clinical Finding,S,87361006,31/01/2002,31/12/2099,NA,F
+37165107,"Short stature, optic nerve atrophy, Pelger-HuÃ«t anomaly syndrome",Condition,SNOMED,Disorder,S,1237618009,30/09/2022,31/12/2099,NA,F
+40493234,Cytoplasmic vacuolation of lymphocyte,Condition,SNOMED,Clinical Finding,S,445920003,31/01/2011,31/12/2099,NA,F

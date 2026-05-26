@@ -1,0 +1,128 @@
+concept_id,concept_name,domain_id,vocabulary_id,concept_class_id,standard_concept,concept_code,valid_start_date,valid_end_date,invalid_reason,Leukopenia
+81097,Felty's syndrome,Condition,SNOMED,Disorder,S,57160007,31/01/2002,31/12/2099,NA,F
+137829,Aplastic anemia,Condition,SNOMED,Disorder,S,306058006,31/01/2002,31/12/2099,NA,F
+140681,Constitutional aplastic anemia,Condition,SNOMED,Disorder,S,28975000,31/01/2002,31/12/2099,NA,F
+432289,Drug-induced neutropenia,Condition,SNOMED,Disorder,S,47318007,31/01/2002,31/12/2099,NA,T
+432297,Cyclical neutropenia,Condition,SNOMED,Disorder,S,191347008,31/01/2002,31/12/2099,NA,F
+432589,Neutropenia associated with infectious disease,Condition,SNOMED,Disorder,S,46359005,31/01/2002,31/12/2099,NA,F
+432881,Pancytopenia,Condition,SNOMED,Disorder,S,127034005,31/01/2002,31/12/2099,NA,F
+434895,Congenital neutropenia,Condition,SNOMED,Disorder,S,89655007,31/01/2002,31/12/2099,NA,F
+435224,Leukopenia,Condition,SNOMED,Disorder,S,84828003,31/01/2002,31/12/2099,NA,T
+439149,Transient neonatal neutropenia,Condition,SNOMED,Disorder,S,55444004,31/01/2002,31/12/2099,NA,F
+441541,Lymphocytopenia,Condition,SNOMED,Disorder,S,48813009,31/01/2002,31/12/2099,NA,F
+601066,Pancytopenia caused by antithyroid drug,Condition,SNOMED,Disorder,S,3.28371E+14,31/07/2021,31/12/2099,NA,F
+601067,Pancytopenia caused by anticonvulsant,Condition,SNOMED,Disorder,S,3.28381E+14,31/07/2021,31/12/2099,NA,F
+604243,Acquired neutropenia,Condition,SNOMED,Disorder,S,1156296001,31/07/2021,31/12/2099,NA,F
+604245,Benign ethnic neutropenia,Condition,SNOMED,Disorder,S,1156300000,31/07/2021,31/12/2099,NA,F
+604592,Onycho-tricho-dysplasia neutropenia syndrome,Condition,SNOMED,Disorder,S,1003381002,31/01/2021,31/12/2099,NA,F
+604666,B cell lymphocyte aplasia caused by drug,Condition,SNOMED,Disorder,S,1003473002,31/01/2021,31/12/2099,NA,F
+606834,Leukopenia caused by drug,Condition,SNOMED,Disorder,S,1148696006,31/07/2021,31/12/2099,NA,T
+1075863,AMeD syndrome,Condition,SNOMED,Disorder,S,1332385000,01/05/2024,31/12/2099,NA,F
+1077005,Pancytopenia caused by antidiabetic drug,Condition,SNOMED,Disorder,S,3.28391E+14,01/07/2024,31/12/2099,NA,F
+1246248,Pancytopenia caused by colchicine,Condition,SNOMED,Disorder,S,3.28321E+14,01/09/2023,31/12/2099,NA,F
+1246249,Pancytopenia caused by non-steroidal anti-inflammatory agent,Condition,SNOMED,Disorder,S,3.28331E+14,01/09/2023,31/12/2099,NA,F
+1340424,Exacerbation of pancytopenia,Condition,OMOP Extension,Disorder,S,OMOP5166079,06/05/2022,31/12/2099,NA,F
+3661597,Eosinopenia due to infectious disease,Condition,SNOMED,Disorder,S,860827002,31/07/2020,31/12/2099,NA,F
+3661625,Lymphopenia due to infection,Condition,SNOMED,Disorder,S,866084002,31/07/2020,31/12/2099,NA,F
+3661631,Lymphocytopenia due to COVID-19,Condition,SNOMED,Disorder,S,866151004,31/07/2020,31/12/2099,NA,F
+4006469,Reticular dysgenesis,Condition,SNOMED,Disorder,S,111584000,31/01/2002,31/12/2099,NA,F
+4008700,Neutropenia associated with autoimmune disease,Condition,SNOMED,Disorder,S,111585004,31/01/2002,31/12/2099,NA,F
+4030442,Chronic benign neutropenia of childhood,Condition,SNOMED,Disorder,S,129641006,31/01/2002,31/12/2099,NA,F
+4030443,Chronic hypoplastic neutropenia,Condition,SNOMED,Disorder,S,129643009,31/01/2002,31/12/2099,NA,F
+4030593,Benign granulocytopenia in childhood,Condition,SNOMED,Disorder,S,129640007,31/01/2002,31/12/2099,NA,F
+4030703,Alloimmune neonatal neutropenia,Condition,SNOMED,Disorder,S,14333004,31/01/2002,31/12/2099,NA,F
+4031699,Humoral immunologic aplastic anemia,Condition,SNOMED,Disorder,S,14024008,31/01/2002,31/12/2099,NA,F
+4051056,Autoimmune leukopenia,Condition,SNOMED,Disorder,S,123777002,31/01/2002,31/12/2099,NA,F
+4082738,Autoimmune pancytopenia,Condition,SNOMED,Disorder,S,183005,31/01/2002,31/12/2099,NA,F
+4085181,Familial neutropenia,Condition,SNOMED,Disorder,S,247860002,31/01/2002,31/12/2099,NA,F
+4093513,Myelokathexis,Condition,SNOMED,Disorder,S,24974008,31/01/2002,31/12/2099,NA,F
+4095623,Chronic idiopathic neutropenia,Condition,SNOMED,Disorder,S,248693006,31/01/2002,31/12/2099,NA,F
+4097998,Severe combined immunodeficiency with reticular dysgenesis,Condition,SNOMED,Disorder,S,190996002,31/01/2002,31/12/2099,NA,F
+4098027,Aplastic anemia due to radiation,Condition,SNOMED,Disorder,S,191247005,31/01/2002,31/12/2099,NA,F
+4098145,Idiopathic aplastic anemia,Condition,SNOMED,Disorder,S,191256002,31/01/2002,31/12/2099,NA,F
+4100998,Aplastic anemia caused by toxic cause,Condition,SNOMED,Disorder,S,191248000,31/01/2002,31/12/2099,NA,F
+4101125,Primary splenic neutropenia,Condition,SNOMED,Disorder,S,191338000,31/01/2002,31/12/2099,NA,F
+4101126,Acquired neutropenia in newborn,Condition,SNOMED,Disorder,S,191345000,31/01/2002,31/12/2099,NA,F
+4101582,Aplastic anemia due to chronic disease,Condition,SNOMED,Disorder,S,191244003,31/01/2002,31/12/2099,NA,F
+4101583,Aplastic anemia due to infection,Condition,SNOMED,Disorder,S,191246001,31/01/2002,31/12/2099,NA,F
+4104252,Episodic lymphocytopenia,Condition,SNOMED,Disorder,S,25502009,31/01/2002,31/12/2099,NA,F
+4119158,Neutropenic disorder,Condition,SNOMED,Disorder,S,303011007,31/01/2002,31/12/2099,NA,F
+4121120,Metabolic neutropenia,Condition,SNOMED,Disorder,S,234424007,31/01/2002,31/12/2099,NA,F
+4122938,Chronic benign granulocytopenia,Condition,SNOMED,Disorder,S,234418001,31/01/2002,31/12/2099,NA,F
+4122939,Chronic benign neutropenia,Condition,SNOMED,Disorder,S,234423001,31/01/2002,31/12/2099,NA,F
+4123092,"Warts, hypogammaglobulinemia, infections, and myelokathexis",Condition,SNOMED,Disorder,S,234571003,31/01/2002,31/12/2099,NA,F
+4125494,Pancytopenia with pancreatitis,Condition,SNOMED,Disorder,S,234367000,31/01/2002,31/12/2099,NA,F
+4125635,Autoimmune neutropenia,Condition,SNOMED,Disorder,S,234425008,31/01/2002,31/12/2099,NA,F
+4125805,Chronic familial neutropenia,Condition,SNOMED,Disorder,S,234576008,31/01/2002,31/12/2099,NA,F
+4135712,Toxic neutropenia,Condition,SNOMED,Disorder,S,32092008,31/01/2002,31/12/2099,NA,F
+4143354,Radiation agranulocytosis,Condition,SNOMED,Disorder,S,267540007,31/01/2002,31/12/2099,NA,F
+4143553,Febrile granulocytopenia,Condition,SNOMED,Disorder,S,426800001,31/07/2007,31/12/2099,NA,F
+4146086,Constitutional aplastic anemia with malformation,Condition,SNOMED,Disorder,S,267524009,31/01/2002,31/12/2099,NA,F
+4146088,Aplastic anemia due to drugs,Condition,SNOMED,Disorder,S,267527002,31/01/2002,31/12/2099,NA,F
+4146135,Febrile leukopenia,Condition,SNOMED,Disorder,S,427245000,31/07/2007,31/12/2099,NA,F
+4148471,Fanconi's anemia,Condition,SNOMED,Disorder,S,30575002,31/01/2002,31/12/2099,NA,F
+4171104,Neutropenia of the small for gestational age baby,Condition,SNOMED,Disorder,S,276576000,31/01/2002,31/12/2099,NA,F
+4174297,Chloramphenicol-induced neutropenia,Condition,SNOMED,Disorder,S,276628009,31/01/2002,31/12/2099,NA,F
+4177177,Cellular immunologic aplastic anemia,Condition,SNOMED,Disorder,S,50220002,31/01/2002,31/12/2099,NA,F
+4184190,Eosinopenia,Condition,SNOMED,Disorder,S,43355006,31/01/2002,31/12/2099,NA,F
+4184200,Secondary aplastic anemia,Condition,SNOMED,Disorder,S,43858000,31/01/2002,31/12/2099,NA,F
+4184758,Acquired aplastic anemia,Condition,SNOMED,Disorder,S,55907008,31/01/2002,31/12/2099,NA,F
+4186108,Aplastic anemia associated with metabolic alteration,Condition,SNOMED,Disorder,S,413565006,31/01/2005,31/12/2099,NA,F
+4187773,Aplastic anemia associated with pregnancy,Condition,SNOMED,Disorder,S,413567003,31/01/2005,31/12/2099,NA,F
+4188208,Estren-Dameshek anemia,Condition,SNOMED,Disorder,S,46760003,31/01/2002,31/12/2099,NA,F
+4189795,Panleukopenia,Condition,SNOMED,Disorder,S,415005004,31/01/2005,31/12/2099,NA,F
+4190716,Non dose-related drug-induced neutropenia,Condition,SNOMED,Disorder,S,3902000,31/01/2002,31/12/2099,NA,F
+4197402,Maternal transfer neutropenia,Condition,SNOMED,Disorder,S,80255009,31/01/2002,31/12/2099,NA,F
+4211348,Aplastic anemia associated with pancreatitis,Condition,SNOMED,Disorder,S,413566007,31/01/2005,31/12/2099,NA,F
+4211401,Dose-related drug-induced neutropenia,Condition,SNOMED,Disorder,S,56918001,31/01/2002,31/12/2099,NA,F
+4211956,Neutropenia with AIDS (acquired immunodeficiency syndrome),Condition,SNOMED,Disorder,S,416729007,31/07/2005,31/12/2099,NA,F
+4218497,Granulocytopenic disorder,Condition,SNOMED,Disorder,S,417672002,31/07/2005,31/12/2099,NA,F
+4219985,Neutropenia with dysgranulopoiesis,Condition,SNOMED,Disorder,S,41814009,31/01/2002,31/12/2099,NA,F
+4225810,Aplastic anemia with AIDS (acquired immunodeficiency syndrome),Condition,SNOMED,Disorder,S,421102007,31/07/2006,31/12/2099,NA,F
+4230679,Reticular dysgenesis with congenital aleukocytosis,Condition,SNOMED,Disorder,S,351287008,31/01/2002,31/12/2099,NA,F
+4232037,De Vaal's syndrome,Condition,SNOMED,Disorder,S,350353007,31/01/2002,31/12/2099,NA,F
+4232178,Shwachman syndrome,Condition,SNOMED,Disorder,S,89454001,31/01/2002,31/12/2099,NA,F
+4239484,Acquired pancytopenia,Condition,SNOMED,Disorder,S,5876000,31/01/2002,31/12/2099,NA,F
+4250734,Febrile neutropenia,Condition,SNOMED,Disorder,S,409089005,31/07/2004,31/12/2099,NA,F
+4276649,Immune neutropenia,Condition,SNOMED,Disorder,S,65623009,31/01/2002,31/12/2099,NA,F
+4298690,Immunologic aplastic anemia,Condition,SNOMED,Disorder,S,77084001,31/01/2002,31/12/2099,NA,F
+4300659,Isoimmune neutropenia,Condition,SNOMED,Disorder,S,78378009,31/01/2002,31/12/2099,NA,F
+4305588,Doan-Wright syndrome,Condition,SNOMED,Disorder,S,38970002,31/01/2002,31/12/2099,NA,F
+4317962,Neonatal lymphocytopenia,Condition,SNOMED,Disorder,S,95624007,31/01/2002,31/12/2099,NA,F
+4345236,Parvoviral aplastic crisis,Condition,SNOMED,Disorder,S,240486003,31/01/2002,31/12/2099,NA,F
+35624757,Neutropenia due to and following chemotherapy,Condition,SNOMED,Disorder,S,767658000,31/07/2018,31/12/2099,NA,F
+35625536,Ataxia pancytopenia syndrome,Condition,SNOMED,Disorder,S,768556005,31/07/2018,31/12/2099,NA,F
+36674474,Pancytopenia with developmental delay syndrome,Condition,SNOMED,Disorder,S,774071007,31/01/2019,31/12/2099,NA,F
+36674945,Kostmann syndrome,Condition,SNOMED,Disorder,S,770942003,31/01/2019,31/12/2099,NA,F
+36674950,Autosomal dominant severe congenital neutropenia,Condition,SNOMED,Disorder,S,770947009,31/01/2019,31/12/2099,NA,F
+36675666,Poikiloderma with neutropenia,Condition,SNOMED,Disorder,S,772126000,31/01/2019,31/12/2099,NA,F
+36678497,"Congenital neutropenia, myelofibrosis, nephromegaly syndrome",Condition,SNOMED,Disorder,S,775909002,31/01/2019,31/12/2099,NA,F
+36713112,Pancytopenia due to antineoplastic chemotherapy,Condition,SNOMED,Disorder,S,3.28301E+14,31/01/2017,31/12/2099,NA,F
+36713881,X-linked severe congenital neutropenia,Condition,SNOMED,Disorder,S,718882006,31/01/2017,31/12/2099,NA,F
+36713970,WT limb blood syndrome,Condition,SNOMED,Disorder,S,719019000,31/01/2017,31/12/2099,NA,F
+36716406,Severe fever with thrombocytopenia syndrome,Condition,SNOMED,Disorder,S,722401001,31/01/2017,31/12/2099,NA,F
+36716753,Transient neonatal neutropenia due to congenital viral infection,Condition,SNOMED,Disorder,S,722925004,31/01/2017,31/12/2099,NA,F
+36716754,Transient neonatal neutropenia due to neonatal bacterial sepsis,Condition,SNOMED,Disorder,S,722926003,31/01/2017,31/12/2099,NA,F
+37016151,Aplastic anemia caused by antineoplastic agent,Condition,SNOMED,Disorder,S,1.18791E+14,31/01/2016,31/12/2099,NA,F
+37019055,Aplastic anemia co-occurrent with human immunodeficiency virus infection,Condition,SNOMED,Disorder,S,713508003,31/01/2016,31/12/2099,NA,F
+37109690,Hematopoietic subsyndrome of acute radiation syndrome,Condition,SNOMED,Disorder,S,723489005,31/07/2017,31/12/2099,NA,F
+37117164,Revesz syndrome,Condition,SNOMED,Disorder,S,723512008,31/07/2017,31/12/2099,NA,F
+37117238,"Neutropenia, monocytopenia, deafness syndrome",Condition,SNOMED,Disorder,S,725137007,31/07/2017,31/12/2099,NA,F
+37160417,Felty syndrome with seronegative erosive rheumatoid arthritis,Condition,SNOMED,Disorder,S,1162362005,30/09/2021,31/12/2099,NA,F
+37160421,Felty syndrome with seronegative rheumatoid arthritis,Condition,SNOMED,Disorder,S,1162364006,30/09/2021,31/12/2099,NA,F
+37162067,"Immune dysregulation, inflammatory bowel disease, arthritis, recurrent infection, lymphopenia syndrome",Condition,SNOMED,Disorder,S,1186654001,30/11/2021,31/12/2099,NA,F
+37162756,"Combined immunodeficiency, enteropathy spectrum",Condition,SNOMED,Disorder,S,1197428008,28/02/2022,31/12/2099,NA,F
+37168560,Fanconi anemia of complementation group C,Condition,SNOMED,Disorder,S,1285021005,30/06/2023,31/12/2099,NA,F
+37203832,Autosomal recessive severe congenital neutropenia due to JAGN1 deficiency,Condition,SNOMED,Disorder,S,783199003,31/07/2019,31/12/2099,NA,F
+37204236,X-linked dyserythropoietic anemia with abnormal platelets and neutropenia,Condition,SNOMED,Disorder,S,782759001,31/07/2019,31/12/2099,NA,F
+37204406,Autosomal recessive severe congenital neutropenia due to G6PC3 deficiency,Condition,SNOMED,Disorder,S,783058007,31/07/2019,31/12/2099,NA,F
+37204478,Pancytopenia due to IKZF1 mutations,Condition,SNOMED,Disorder,S,783142006,31/07/2019,31/12/2099,NA,F
+37204523,Autosomal recessive severe congenital neutropenia due to CXCR2 deficiency,Condition,SNOMED,Disorder,S,783200000,31/07/2019,31/12/2099,NA,F
+37204524,Autosomal recessive severe congenital neutropenia due to CSF3R deficiency,Condition,SNOMED,Disorder,S,783201001,31/07/2019,31/12/2099,NA,F
+37204551,Hereditary isolated aplastic anemia,Condition,SNOMED,Disorder,S,783255002,31/07/2019,31/12/2099,NA,F
+37205095,Adult chronic idiopathic neutropenia,Condition,SNOMED,Disorder,S,784392009,31/07/2019,31/12/2099,NA,F
+37209558,Pancytopenia caused by immunosuppressant,Condition,SNOMED,Disorder,S,16623961000119100,31/07/2019,31/12/2099,NA,F
+42536519,Constitutional eosinopenia,Condition,SNOMED,Disorder,S,735439008,31/01/2018,31/12/2099,NA,F
+42536520,Acquired eosinopenia,Condition,SNOMED,Disorder,S,735440005,31/01/2018,31/12/2099,NA,F
+42536523,Acquired lymphocytopenia,Condition,SNOMED,Disorder,S,735443007,31/01/2018,31/12/2099,NA,F
+42536958,Pancytopenia caused by medication,Condition,SNOMED,Disorder,S,736024007,31/01/2018,31/12/2099,NA,F
