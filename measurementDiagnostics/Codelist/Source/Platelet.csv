@@ -1,0 +1,7 @@
+concept_id,concept_name,domain_id,vocabulary_id,concept_class_id,standard_concept,concept_code,valid_start_date,valid_end_date,invalid_reason,Platelet
+4015170,"Platelet count, blood, automated",Measurement,SNOMED,Procedure,S,104107006,31/01/2002,31/12/2099,NA,T
+4016231,"Platelet count, blood, manual",Measurement,SNOMED,Procedure,S,104106002,31/01/2002,31/12/2099,NA,T
+4038124,"Platelet count, Rees-Ecker method",Measurement,SNOMED,Procedure,S,117249008,31/01/2002,31/12/2099,NA,T
+4260199,Serial platelet counts,Measurement,SNOMED,Procedure,S,409682002,31/07/2004,31/12/2099,NA,T
+4267147,Platelet count,Measurement,SNOMED,Procedure,S,61928009,31/01/2002,31/12/2099,NA,T
+4270019,Percentage reticulated platelet count,Measurement,SNOMED,Procedure,S,401296001,31/07/2003,31/12/2099,NA,T
