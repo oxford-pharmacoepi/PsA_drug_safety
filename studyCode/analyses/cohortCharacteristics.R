@@ -16,7 +16,6 @@ results[["overlap"]] <- summariseCohortOverlap(cdm$csdmard_study_cohorts)
 results[["tableone"]] <-
   cdm$csdmard_study_cohorts |>
   CohortCharacteristics::summariseCharacteristics(
-    strata = "reason_of_censor",
     ageGroup = list(
       "18-19" = c(18, 19),
       "20-29" = c(20, 29),
@@ -42,7 +41,7 @@ results[["tableone"]] <-
 
     )
   ),
-  otherVariables = c("follow_up_days", "reason_of_censor", "exit_reason")
+  otherVariables = c()
   )
 
 
