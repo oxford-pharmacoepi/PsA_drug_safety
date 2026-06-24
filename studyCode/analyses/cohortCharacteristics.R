@@ -41,7 +41,7 @@ results[["tableone"]] <-
 
     )
   ),
-  otherVariables = c()
+  otherVariables = c("townsend", "race", "smoking_status", "alcol_consumption_status", "country","bmi", "bmi_missing")
   )
 
 
