@@ -10,7 +10,7 @@ dependencies	dependencies
 diagnostics	diagnostics
 embed	embed
 equip	equip
-graphviz	graphviz
+graph	graph
 history	history
 hydrate	hydrate
 imbue	imbue
@@ -29,7 +29,6 @@ lockfile_write	lockfiles
 migrate	migrate
 modify	modify
 paths	paths
-plan	plan
 project	project
 purge	purge
 rebuild	rebuild
