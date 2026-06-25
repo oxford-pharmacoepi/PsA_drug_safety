@@ -3,6 +3,21 @@
 results <- list()
 
 #Attrition: When patients have been excluded
+
+cdm$csdmard_study_cohorts_6_months <-  cdm$csdmard_study_cohorts |>
+  requireCohortIntersect(targetCohortTable = "psa",
+                         window = c(-365, 0),
+                         targetEndDate = NULL,
+                         intersections = c(1, Inf),
+                         name = "csdmard_study_cohorts_6_months")  |>
+  requireCohortIntersect(targetCohortTable = "psa",
+                         window = c(-180, 0),
+                         targetEndDate = NULL,
+                         intersections = c(1, Inf),
+                         name = "csdmard_study_cohorts_6_months")
+
+results[["attrition_psa"]] <- summariseCohortAttrition(cdm$csdmard_study_cohorts_6_months)
+
 results[["attrition"]] <- summariseCohortAttrition(cdm$csdmard_study_cohorts)
 
 
@@ -16,6 +31,7 @@ results[["overlap"]] <- summariseCohortOverlap(cdm$csdmard_study_cohorts)
 results[["tableone"]] <-
   cdm$csdmard_study_cohorts |>
   CohortCharacteristics::summariseCharacteristics(
+    strata = c("year_group", "country"),
     ageGroup = list(
       "18-19" = c(18, 19),
       "20-29" = c(20, 29),
@@ -41,7 +57,7 @@ results[["tableone"]] <-
 
     )
   ),
-  otherVariables = c("townsend", "race", "smoking_status", "alcol_consumption_status", "country","bmi", "bmi_missing")
+  otherVariables = c("townsend", "race", "smoking_status", "alcol_consumption_status", "country","bmi", "bmi_category")
   )
 
 

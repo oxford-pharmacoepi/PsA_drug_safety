@@ -10,8 +10,7 @@ cdm$csdmards <- conceptCohort(cdm=cdm,
                               name = "csdmards") |>
   collapseCohorts(
     gap = 90
-  ) |>
-  requireAge(ageRange = c(18, 150))
+  )
 codelist_exposure <- importCodelist(type="csv", path=here("codelist", "Exposure"))
 logMessage(message = " -- psa concept cohort")
 cdm$psa <- conceptCohort(cdm=cdm,
@@ -26,12 +25,14 @@ cdm$hydroxychloroquine <- cdm$csdmards |>
   subsetCohorts(cohortId = "hydroxychloroquine",
                 name = "hydroxychloroquine") |>
   requireIsFirstEntry(name = "hydroxychloroquine") |>
+  requireAge(ageRange = c(18, 150)) |>
   requireInDateRange(dateRange = study_period,
                      name = "hydroxychloroquine") |>
   requirePriorObservation(365,
                           name = "hydroxychloroquine") |>
   requireCohortIntersect(targetCohortTable = "psa",
                          window = c(-730, 0),
+                         targetEndDate = NULL,
                          intersections = c(1, Inf),
                          name = "hydroxychloroquine") |>
   requireCohortIntersect(targetCohortTable = "csdmards",
@@ -67,12 +68,14 @@ cdm$leflunomide <- cdm$csdmards |>
   subsetCohorts(cohortId = "leflunomide",
                 name = "leflunomide") |>
   requireIsFirstEntry(name = "leflunomide") |>
+  requireAge(ageRange = c(18, 150)) |>
   requireInDateRange(dateRange = study_period,
                      name = "leflunomide") |>
   requirePriorObservation(365,
                           name = "leflunomide") |>
   requireCohortIntersect(targetCohortTable = "psa",
                          window = c(-730, 0),
+                         targetEndDate = NULL,
                          intersections = c(1, Inf),
                          name = "leflunomide") |>
   requireCohortIntersect(targetCohortTable = "csdmards",
@@ -108,6 +111,7 @@ cdm$methotrexate <- cdm$csdmards |>
   subsetCohorts(cohortId = "methotrexate",
                 name = "methotrexate") |>
   requireIsFirstEntry(name = "methotrexate") |>
+  requireAge(ageRange = c(18, 150)) |>
   requireInDateRange(dateRange = study_period,
                      name = "methotrexate") |>
   requirePriorObservation(365,
@@ -115,6 +119,7 @@ cdm$methotrexate <- cdm$csdmards |>
   requireCohortIntersect(targetCohortTable = "psa",
                          window = c(-730, 0),
                          intersections = c(1, Inf),
+                         targetEndDate = NULL,
                          name = "methotrexate") |>
   requireCohortIntersect(targetCohortTable = "csdmards",
                          window = c(-Inf, -1),
@@ -149,12 +154,14 @@ cdm$sulfasalazine <- cdm$csdmards |>
   subsetCohorts(cohortId = "sulfasalazine",
                 name = "sulfasalazine") |>
   requireIsFirstEntry(name = "sulfasalazine")  |>
+  requireAge(ageRange = c(18, 150)) |>
   requireInDateRange(dateRange = study_period,
                      name = "sulfasalazine") |>
   requirePriorObservation(365,
                           name = "sulfasalazine") |>
   requireCohortIntersect(targetCohortTable = "psa",
                          window = c(-730, 0),
+                         targetEndDate = NULL,
                          intersections = c(1, Inf),
                          name = "sulfasalazine") |>
   requireCohortIntersect(targetCohortTable = "csdmards",
@@ -195,9 +202,6 @@ cdm <- bind(cdm$hydroxychloroquine,
 logMessage(message = " -- any csdmard cohort")
 cdm$csdmard_study_cohorts <- cdm$csdmard_study |>
   unionCohorts(cohortName = "any_csdmard",
-               keepOriginalCohorts = TRUE,
-               name = "csdmard_study_cohorts") |>
-  unionCohorts(cohortName = "ssz_lef_hcq", cohortId = c("sulfasalazine", "leflunomide", "hydroxychloroquine"),
                keepOriginalCohorts = TRUE,
                name = "csdmard_study_cohorts")
 
@@ -287,14 +291,40 @@ cdm$csdmard_study_cohorts <- cdm$csdmard_study_cohorts |>
     inObservation = FALSE,
     name = "csdmard_study_cohorts"
   ) |>
+  addCategories(variable = "bmi",
+                missingCategoryValue = "Missing",
+                categories = list("bmi_category" = list(
+                  "Underweight" = c(0, 18.5),
+                  "Healthy weight" = c(18.5, 25),
+                  "Overweight" = c(25, 30),
+                  "Obesity" = c(30, 40),
+                  "Severe Obesity" = c(40, Inf)
+                )),
+                includeUpperBound = FALSE,
+                name = "csdmard_study_cohorts"
+                ) |>
   mutate(townsend = as.character(.data$townsend),
          townsend = coalesce(.data$townsend, "Missing"),
          race = coalesce(.data$race, "Missing"),
          smoking_status = coalesce(.data$smoking_status, "Missing"),
          alcol_consumption_status = coalesce(.data$alcol_consumption_status, "Missing"),
          country = coalesce(.data$country, "Missing"),
-         bmi_missing = as.character(is.na(.data$bmi))
+         year = clock::get_year(.data$cohort_start_date)
          ) |>
+  compute(name = "csdmard_study_cohorts") |>
+  addCategories(variable = "year",
+                missingCategoryValue = "Missing",
+                categories = list("year_group" = list(
+                  "<2000" = c(0, 1999),
+                  "2000-2009" = c(2000, 2009),
+                  "2010-2019" = c(2010, 2019),
+                  "2020-2022" = c(2020, 2022),
+                  ">2022" = c(2023, Inf)
+                )),
+
+                name = "csdmard_study_cohorts"
+  ) |>
+  select(-"year") |>
   compute(name = "csdmard_study_cohorts")
 
 # Comorbidities cohorts
