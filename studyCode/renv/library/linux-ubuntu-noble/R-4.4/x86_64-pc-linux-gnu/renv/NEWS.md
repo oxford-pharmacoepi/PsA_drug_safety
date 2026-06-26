@@ -1,4 +1,242 @@
 
+# renv 1.2.3
+
+* `renv::record()` now enriches each resolved record with the same
+  DESCRIPTION-derived fields that `renv::snapshot()` writes (e.g.
+  `Depends`, `Imports`, `Suggests`, `LinkingTo`, `License`), instead of
+  producing a minimal record with only `Package`, `Version`, `Source`,
+  and `Repository`. The metadata is fetched from the active package
+  repositories (and crandb, when enabled, for CRAN packages) without
+  reading the local library. Set `enrich = FALSE` to opt out and keep
+  the previous minimal-record behavior. The `Hash` field is not computed
+  for enriched records. Enriched records also store `Repository` as the
+  named form (e.g. `CRAN`) that `renv::snapshot()` writes, rather than
+  the contrib URL returned by `available.packages()`, so `renv::status()`
+  no longer reports a spurious repository mismatch after a version-pinned
+  `record()` call. (#2294)
+
+* `renv::vulns()` now returns one record per requested package, with a
+  `vulns` field that is an empty list when the package has no known
+  vulnerabilities. Previously the `vulns` field was only present for
+  vulnerable packages. (#2292)
+
+* Fixed a regression where `renv::restore()` and `renv::install()` would
+  re-download packages that were already installed in the user or site
+  library, instead of reusing the existing installation. (#2288)
+
+* Fixed an issue where `renv::snapshot()` would fail to install missing
+  packages when `pak` was enabled and the user selected the "Install the
+  packages, then snapshot" option at the prompt. `renv::install()` now
+  forwards its `include` and `exclude` arguments to the pak backend, so
+  `install(include = missing)` reliably installs the requested packages
+  rather than falling through to a no-op project update. (#2281)
+
+* Fixed an issue where `renv::init()` did not use pak to install missing
+  dependencies, even when `pak.enabled = TRUE`. The install path used
+  during init now delegates to pak when it is enabled. (#2282)
+
+* Fixed an issue where `renv::hydrate()` could leak the raw pak return
+  value into its `missing` field on the pak install path, instead of
+  preserving the documented `NULL`-on-success contract.
+
+* Fixed an issue where `renv::restore(clean = TRUE)` did not remove
+  unused packages when `RENV_CONFIG_PAK_ENABLED=TRUE` (or
+  `config$pak.enabled()` was otherwise set). The pak code path now honors
+  `clean = TRUE` and drops packages from the project library that are not
+  recorded in the lockfile, before delegating installs to pak. (#2280)
+
+* New `install.keep.source` configuration option controls whether renv
+  invokes `R CMD INSTALL` with `--with-keep.source`. Defaults to `TRUE`,
+  matching existing behaviour; set to `FALSE` to install with
+  `--without-keep.source`, which can significantly reduce the serialized
+  size of functions defined by installed packages. (#1713)
+
+* Fixed an issue where `renv::install()` could misreport packages as
+  "built from source" when they were actually pre-built binaries
+  served from a Posit Package Manager "binary" repository. The graph
+  installer now classifies packages by inspecting the downloaded
+  archive, rather than trusting the `type` passed to
+  `available.packages()`.
+
+* Fixed an issue where `renv::restore()` and `renv::install()` could resolve
+  dependency constraints against the wrong version's `DESCRIPTION`. When a
+  lockfile-pinned version was not available from the configured repositories
+  (e.g. only the latest version is indexed, as on
+  `packagemanager.posit.co/cran/latest`), the graph resolver substituted the
+  latest version's `Depends`/`Imports`/`LinkingTo` fields in place of the
+  pinned version's, which could force spurious upgrades of unrelated
+  dependencies. The resolver now consults crandb for the pinned version's
+  actual requirements before falling back to the latest entry. (#2278)
+
+* Fixed an issue where setting `options(pkgType = "both")` on Linux could
+  cause `renv::restore()` to extract a source tarball into the library as
+  if it were a pre-built binary, skipping `R CMD INSTALL` and producing
+  "has no 'package.rds' in Meta/" load-test failures. (#2275)
+
+# renv 1.2.2
+
+* Fixed an issue where `renv::install()` failed with named remotes in
+  `DESCRIPTION` (e.g. `skeleton=kevinushey/skeleton`). The lazy remote
+  resolution was not fully unwrapped, causing "object of type 'closure'
+  is not subsettable" errors during dependency graph resolution. (#2272)
+
+* Fixed an issue where binary packages could be installed before their
+  dependencies during `renv::restore()`, causing load-test failures.
+  Binary and source packages now participate in the same dependency-ordered
+  installation. (#2268)
+
+
+# renv 1.2.1
+
+* `RENV_PATHS_LOCKFILE` now resolves relative paths against the project
+  directory rather than the working directory. Previously, the effective
+  lockfile path could change as the working directory changed within an R
+  session. (#2238)
+
+* `renv::install()` no longer upgrades transitive dependencies when the
+  installed version already satisfies all dependency requirements. Previously,
+  transitive dependencies were always upgraded to the latest available version,
+  even when the existing library version was compatible. (#2232)
+
+* Fixed an issue where `renv::update()` and `renv::install()` did not handle
+  `RemoteSubdir` correctly for Bitbucket and GitLab packages. The subdirectory
+  was not passed through during remote resolution, causing DESCRIPTION lookups
+  to fail for packages that live in a repository subdirectory. (#2229)
+
+* Fixed an issue where repository URLs from the lockfile could have
+  `/src/contrib` appended twice, producing download URLs like
+  `.../src/contrib/src/contrib/PACKAGES`.
+
+* Fixed an issue where `renv::install(..., type = "binary")` was not
+  respected during dependency graph resolution, causing renv to resolve
+  source-only versions even when binaries were requested. (#2264, #2266)
+
+* Fixed an infinite recursion in the JSON writer when encountering
+  `numeric_version` objects.
+
+* Packages installed from local sources can now fall back to repository
+  sources when the local source is no longer available.
+
+* `renv::install()` and `renv::restore()` now display progress when
+  installing binary packages.
+
+* `renv::use(repos = NULL)` now correctly resolves and installs transitive
+  dependencies from the cache. Previously, only explicitly requested packages
+  were installed. (#2254)
+
+* The slow-dependency-discovery message during `renv::snapshot()` now accounts
+  for whether an `.renvignore` file already exists, and adjusts the suggested
+  action accordingly. (#2193, #2261)
+
+* Fixed an error during `restore()` when a package from a custom repository
+  could not be found in available packages, and the lockfile used the v2
+  format. (#2263)
+
+* The new `lockfile.sanitize` project setting controls whether renv strips
+  embedded credentials from repository URLs when writing the lockfile. Set
+  to `FALSE` to preserve credentials in the lockfile. See `?renv::settings`
+  for more details. (#2262)
+
+* Fixed an error when calling `renv::use()` multiple times in a single
+  session. (#2248)
+
+* Fixed an issue where GitLab packages with an empty `RemoteSubdir` field
+  caused restore and install failures. (#2249)
+
+* Fixed an error in the install report when a package record had no version,
+  e.g. when a dependency could not be found in any configured repository.
+  (#2251)
+
+* Fixed an issue where `renv_record_source()` returned `"unknown"` for
+  lockfile records that had a `Repository` field but no `Source` field.
+
+* Fixed an issue where `renv::checkout()` could produce a broken `activate.R`
+  script (e.g. `object '..md5..' not found` on session restart) when upgrading
+  `renv` itself during checkout. (#2257)
+
+* Fixed an issue where `renv::restore(packages = ...)` did not install
+  transitive dependencies of the requested packages. (#2259)
+
+
+# renv 1.2.0
+
+* `renv::install()` and `renv::restore()` now download and install packages
+  in parallel. Package downloads are batched into a single `curl --parallel`
+  invocation, and source packages are compiled concurrently (up to
+  `install.jobs` workers, default 4) using ready-queue scheduling that
+  launches each package as soon as its dependencies finish. Binary packages
+  are installed up front as they require no build-time ordering.
+
+  Requires R >= 4.0 for full parallelism; older versions fall back to
+  sequential installation.
+
+* PPM is now enabled by default on arm64 Linux, as Posit Package Manager
+  now serves binaries for that platform. (#2241)
+
+* New function `renv::plan()` resolves the packages required by a project
+  and generates a lockfile, without installing any packages. This can be
+  used to preview what `renv::restore()` would install. Similarly,
+  `renv::checkout()` with `actions = "snapshot"` now writes the resolved
+  lockfile directly from repository metadata, rather than requiring
+  packages to be installed first. Both functions accept a `dependencies`
+  parameter (defaulting to `"strong"`) to control which dependency types
+  are included in the recursive dependency tree.
+
+* `renv::restore()` now consults the per-package `Repository` URL recorded
+  in the lockfile when resolving and downloading packages. Previously, only
+  the global repository list was used. The new `strict` parameter controls
+  whether packages with a URL-valued `Repository` field must be retrieved
+  from that exact repository (`strict = TRUE`) or merely prefer it
+  (`strict = FALSE`, the default).
+
+* Bootstrap failures during `.Rprofile` processing now emit a warning
+  instead of an error.
+
+* `renv::embed()` now warns when required packages are not found in the
+  resolved lockfile. Previously, dependencies missing from the project
+  lockfile were silently omitted from the generated `renv::use()` call.
+  (#2178)
+
+* `renv::embed()` gains support for `lockfile = NA`, which resolves
+  package versions from the active package repositories rather than
+  from installed packages or a lockfile. (#2178)
+
+* `renv::dependencies()` now detects packages referenced via
+  `system.file(..., package = "pkg")` calls. (#2236)
+
+* The `renv.bioconductor.version` option is now respected as a global
+  override during `renv::restore()` and `renv::load()`. Previously, the
+  Bioconductor version recorded in the lockfile would take precedence,
+  preventing users from overriding the Bioconductor version when needed.
+  (#2218)
+
+* renv now strips embedded credentials from repository URLs when writing
+  the lockfile. URLs of the form `https://user:token@host/path` are
+  sanitized to `https://host/path`, preventing accidental credential
+  leakage when sharing `renv.lock` files. (#2191)
+
+* The renv watchdog is now automatically disabled in child processes
+  launched by parallel frameworks (e.g. `future::multisession`,
+  `parallel::makePSOCKcluster()`, `callr`). (#2223)
+
+* `renv::use(repos = NULL)` now uses a cache-only install path, ensuring
+  packages are only installed from the renv cache and no external sources
+  (repositories, GitHub, etc.) are queried. Previously, `restore()` and
+  `install()` could still reach external sources through internal fallback
+  logic.
+
+* `renv::init(bioconductor = "devel")` now resolves symbolic Bioconductor
+  version names (e.g. `"devel"`, `"release"`) to their numeric equivalents
+  before writing to the lockfile. Previously, the literal string `"devel"`
+  was written, causing `renv::restore()` to fail. (#2170)
+
+* renv gains the configuration option `renv.config.crandb.enabled`. When
+  enabled, renv will query the [crandb](https://github.com/r-hub/crandb)
+  service to find the newest version of a package compatible with the current
+  version of R. This can be useful when using an older version of R, where
+  the latest version of a package on CRAN requires a newer R version.
+  (#1735)
+
 # renv 1.1.8
 
 * Update to conform with changes to the R API.
@@ -1993,7 +2231,7 @@
 
 * Packages installed from GitHub using `renv::install()` will now also have
   `Github*` fields added, in addition to the default `Remote*` fields. This
-  should help fix issues when attempting to deploy projects to RStudio Connect
+  should help fix issues when attempting to deploy projects to Posit Connect
   requiring packages installed by renv. (#397)
   
 * renv now prefers using a RemoteType field (if any) when attempting to

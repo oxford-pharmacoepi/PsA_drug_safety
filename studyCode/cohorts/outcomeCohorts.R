@@ -113,14 +113,14 @@ cdm$lymphocyte_count <- measurementCohort(cdm,
                                                                           "8734" = c(0, 0.0005),
                                                                           "9436" = c(0, 500)
                                         )))
-cdm$lymphopenia <- conceptCohort(cdm,
-                                 conceptSet = codelist_outcome["Lymphopenia"],
+cdm$lymphocytopenia <- conceptCohort(cdm,
+                                 conceptSet = codelist_outcome["lymphocytopenia"],
                                                       subsetCohort = "csdmard_study_cohorts",
-                                                      name = "lymphopenia"
+                                                      name = "lymphocytopenia"
 )
 
 
-cdm <- bind(cdm$lymphocyte_count, cdm$lymphopenia, name = "low_lymphocytes")
+cdm <- bind(cdm$lymphocyte_count, cdm$lymphocytopenia, name = "low_lymphocytes")
 
 ### Low haemoglobin ----
 

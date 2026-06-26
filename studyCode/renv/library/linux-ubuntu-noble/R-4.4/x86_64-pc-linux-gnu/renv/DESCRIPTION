@@ -1,7 +1,7 @@
 Package: renv
 Type: Package
 Title: Project Environments
-Version: 1.1.8
+Version: 1.2.3
 Authors@R: c(
     person("Kevin", "Ushey", role = c("aut", "cre"), email = "kevin@rstudio.com",
            comment = c(ORCID = "0000-0003-2880-7407")),
@@ -24,17 +24,17 @@ Suggests: BiocManager, cli, compiler, covr, cpp11, curl, devtools,
 Encoding: UTF-8
 RoxygenNote: 7.3.3
 VignetteBuilder: knitr
-NeedsCompilation: yes
 Config/Needs/website: tidyverse/tidytemplate
 Config/testthat/edition: 3
 Config/testthat/parallel: true
 Config/testthat/start-first:
         bioconductor,python,install,restore,snapshot,retrieve,remotes
-Packaged: 2026-03-04 22:18:38 UTC; kevin
+NeedsCompilation: no
+Packaged: 2026-05-16 18:11:48 UTC; kevin
 Author: Kevin Ushey [aut, cre] (ORCID: <https://orcid.org/0000-0003-2880-7407>),
   Hadley Wickham [aut] (ORCID: <https://orcid.org/0000-0003-4757-117X>),
   Posit Software, PBC [cph, fnd]
 Maintainer: Kevin Ushey <kevin@rstudio.com>
 Repository: CRAN
-Date/Publication: 2026-03-05 06:10:19 UTC
-Built: R 4.4.1; ; 2026-03-17 14:36:03 UTC; unix
+Date/Publication: 2026-05-16 21:50:15 UTC
+Built: R 4.4.1; ; 2026-06-26 09:27:52 UTC; unix

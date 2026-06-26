@@ -3,7 +3,8 @@
 results <- list()
 
 #Attrition: When patients have been excluded
-
+cohort_names <- settings(cdm$csdmard_study_cohorts ) |> pull(cohort_name)
+new_names <- paste0(cohort_names, "_6_months")
 cdm$csdmard_study_cohorts_6_months <-  cdm$csdmard_study_cohorts |>
   requireCohortIntersect(targetCohortTable = "psa",
                          window = c(-365, 0),
@@ -14,7 +15,8 @@ cdm$csdmard_study_cohorts_6_months <-  cdm$csdmard_study_cohorts |>
                          window = c(-180, 0),
                          targetEndDate = NULL,
                          intersections = c(1, Inf),
-                         name = "csdmard_study_cohorts_6_months")
+                         name = "csdmard_study_cohorts_6_months") |>
+  renameCohort(cohortId = cohort_names, newCohortName = new_names)
 
 results[["attrition_psa"]] <- summariseCohortAttrition(cdm$csdmard_study_cohorts_6_months)
 
