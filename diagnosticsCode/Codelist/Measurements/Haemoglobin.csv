@@ -1,0 +1,352 @@
+"concept_id","concept_name","domain_id","vocabulary_id","concept_class_id","standard_concept","concept_code","valid_start_date","valid_end_date","invalid_reason"
+22281,"Sickle cell-hemoglobin SS disease","Condition","SNOMED","Disorder","S","127040003",2002-01-31,2099-12-31,NA
+22288,"Hereditary elliptocytosis","Condition","SNOMED","Disorder","S","191169008",2002-01-31,2099-12-31,NA
+23988,"Hemolytic anemia due to glutathione metabolism disorder","Condition","SNOMED","Disorder","S","191170009",2002-01-31,2099-12-31,NA
+24909,"Hereditary spherocytosis","Condition","SNOMED","Disorder","S","55995005",2002-01-31,2099-12-31,NA
+26942,"Hemoglobin SS disease with crisis","Condition","SNOMED","Disorder","S","417425009",2005-07-31,2099-12-31,NA
+28396,"Hereditary hemolytic anemia","Condition","SNOMED","Disorder","S","38911009",2002-01-31,2099-12-31,NA
+30683,"Hemoglobin SS disease without crisis","Condition","SNOMED","Disorder","S","416180004",2005-07-31,2099-12-31,NA
+30978,"Thalassemia","Condition","SNOMED","Disorder","S","40108008",2002-01-31,2099-12-31,NA
+137829,"Aplastic anemia","Condition","SNOMED","Disorder","S","306058006",2002-01-31,2099-12-31,NA
+138723,"Acquired red cell aplasia","Condition","SNOMED","Disorder","S","234376007",2002-01-31,2099-12-31,NA
+140681,"Constitutional aplastic anemia","Condition","SNOMED","Disorder","S","28975000",2002-01-31,2099-12-31,NA
+197253,"Hemolytic uremic syndrome","Condition","SNOMED","Disorder","S","111407006",2002-01-31,2099-12-31,NA
+315523,"Sickle cell-thalassemia disease","Condition","SNOMED","Disorder","S","36472007",2002-01-31,2099-12-31,NA
+318397,"Chronic idiopathic thrombocytopenic purpura","Condition","SNOMED","Disorder","S","13172003",2002-01-31,2099-12-31,NA
+321263,"Sickle cell-thalassemia disease without crisis","Condition","SNOMED","Disorder","S","417048006",2005-07-31,2099-12-31,NA
+321414,"Hemoglobinuria","Condition","SNOMED","Clinical Finding","S","68600005",2002-01-31,2099-12-31,NA
+432452,"Anemia of prematurity","Condition","SNOMED","Disorder","S","47100003",2002-01-31,2099-12-31,NA
+432881,"Pancytopenia","Condition","SNOMED","Disorder","S","127034005",2002-01-31,2099-12-31,NA
+433168,"Iron deficiency anemia secondary to inadequate dietary iron intake","Condition","SNOMED","Disorder","S","371315009",2002-07-31,2099-12-31,NA
+433603,"Hemolytic disease of fetus OR newborn due to RhD isoimmunization","Condition","SNOMED","Disorder","S","86986002",2002-01-31,2099-12-31,NA
+434156,"Congenital anemia","Condition","SNOMED","Disorder","S","63565007",2002-01-31,2099-12-31,NA
+436659,"Iron deficiency anemia","Condition","SNOMED","Disorder","S","87522002",2002-01-31,2099-12-31,NA
+436820,"Late anemia due to isoimmunization","Condition","SNOMED","Disorder","S","68361004",2002-01-31,2099-12-31,NA
+437090,"Hemolytic disease of fetus OR newborn due to ABO immunization","Condition","SNOMED","Disorder","S","32858009",2002-01-31,2099-12-31,NA
+440218,"Hemolytic disease of fetus OR newborn due to isoimmunization","Condition","SNOMED","Disorder","S","387705004",2003-01-31,2099-12-31,NA
+443738,"Sickle cell-thalassemia disease with crisis","Condition","SNOMED","Disorder","S","416826005",2005-07-31,2099-12-31,NA
+600662,"Mechanical hemolysis following insertion of prosthetic heart valve","Condition","SNOMED","Disorder","S","1153380009",2021-07-31,2099-12-31,NA
+601066,"Pancytopenia caused by antithyroid drug","Condition","SNOMED","Disorder","S","328371000119107",2021-07-31,2099-12-31,NA
+601067,"Pancytopenia caused by anticonvulsant","Condition","SNOMED","Disorder","S","328381000119105",2021-07-31,2099-12-31,NA
+601103,"Hemolytic disease of fetus due to ABO immunization","Condition","SNOMED","Disorder","S","350611000119107",2021-01-31,2099-12-31,NA
+602960,"Hemoglobin PaksÃ© disease","Condition","SNOMED","Disorder","S","1148897000",2021-07-31,2099-12-31,NA
+603007,"Pernicious anemia due to autoimmune disorder","Condition","SNOMED","Disorder","S","1153333001",2021-07-31,2099-12-31,NA
+603011,"Vitamin B12 deficiency anemia following total gastrectomy","Condition","SNOMED","Disorder","S","1153353002",2021-07-31,2099-12-31,NA
+603018,"Acute splenic sequestration due to sickle cell hemoglobin C disease with crisis","Condition","SNOMED","Disorder","S","1153415008",2021-07-31,2099-12-31,NA
+606027,"Nutritional anemia of pregnancy","Condition","SNOMED","Disorder","S","1142030006",2021-07-31,2099-12-31,NA
+606052,"Macrocytic anemia of pregnancy","Condition","SNOMED","Disorder","S","1142062009",2021-07-31,2099-12-31,NA
+606061,"Hemolytic anemia of pregnancy","Condition","SNOMED","Disorder","S","1142083003",2021-07-31,2099-12-31,NA
+606065,"Congenital megaloblastic anemia due to transcobalamin II deficiency","Condition","SNOMED","Disorder","S","1142087002",2021-07-31,2099-12-31,NA
+606921,"Post gastrectomy iron deficiency anemia","Condition","SNOMED","Disorder","S","1148853004",2021-07-31,2099-12-31,NA
+606923,"Iron deficiency anemia due to increased requirement in adolescence","Condition","SNOMED","Disorder","S","1148855006",2021-07-31,2099-12-31,NA
+606924,"Iron deficiency anemia due to increased requirement in infancy","Condition","SNOMED","Disorder","S","1148856007",2021-07-31,2099-12-31,NA
+606928,"Iron deficiency anemia due to celiac disease","Condition","SNOMED","Disorder","S","1148861009",2021-07-31,2099-12-31,NA
+606952,"Hemoglobin Seal Rock disease","Condition","SNOMED","Disorder","S","1148899002",2021-07-31,2099-12-31,NA
+607421,"Homozygous hereditary elliptocytosis","Condition","SNOMED","Disorder","S","1153399000",2021-07-31,2099-12-31,NA
+607422,"Hereditary iron deficiency anemia","Condition","SNOMED","Disorder","S","1153403009",2021-07-31,2099-12-31,NA
+607426,"Vitamin B12 deficiency anemia due to chronic atrophic gastritis","Condition","SNOMED","Disorder","S","1153409008",2021-07-31,2099-12-31,NA
+607430,"Acute splenic sequestration of spleen due to sickle cell thalassemia with crisis","Condition","SNOMED","Disorder","S","1153413001",2021-07-31,2099-12-31,NA
+608596,"Anemia caused by antineoplastic agent","Condition","SNOMED","Disorder","S","136281000119109",2021-07-31,2099-12-31,NA
+760844,"Homozygous hemoglobin H constant spring thalassemia","Condition","SNOMED","Disorder","S","119641000119103",2016-03-01,2099-12-31,NA
+760845,"Hemoglobin C/beta thalassemia disease","Condition","SNOMED","Disorder","S","119691000119106",2017-03-01,2099-12-31,NA
+765176,"Hemoglobin D/beta thalassemia disease","Condition","SNOMED","Disorder","S","119701000119106",2017-03-01,2099-12-31,NA
+1075863,"AMeD syndrome","Condition","SNOMED","Disorder","S","1332385000",2024-05-01,2099-12-31,NA
+1077005,"Pancytopenia caused by antidiabetic drug","Condition","SNOMED","Disorder","S","328391000119108",2024-07-01,2099-12-31,NA
+1244157,"Postpartum iron deficiency anemia","Condition","SNOMED","Disorder","S","10755381000119108",2023-09-01,2099-12-31,NA
+1244473,"Iron deficiency anemia during maternal intrapartum period","Condition","SNOMED","Disorder","S","1287713006",2023-09-01,2099-12-31,NA
+1244936,"Atypical hemolytic uremic syndrome with complement gene abnormality","Condition","SNOMED","Disorder","S","1293264009",2023-11-01,2099-12-31,NA
+1244954,"Atypical hemolytic uremic syndrome with anti-factor H antibodies","Condition","SNOMED","Disorder","S","1295220004",2023-11-01,2099-12-31,NA
+1245854,"Delta beta thalassemia trait","Condition","SNOMED","Disorder","S","16371831000119108",2024-02-01,2099-12-31,NA
+1246248,"Pancytopenia caused by colchicine","Condition","SNOMED","Disorder","S","328321000119106",2023-09-01,2099-12-31,NA
+1246249,"Pancytopenia caused by non-steroidal anti-inflammatory agent","Condition","SNOMED","Disorder","S","328331000119109",2023-09-01,2099-12-31,NA
+1246707,"Hemoglobin C beta plus thalassemia","Condition","SNOMED","Disorder","S","685061000119108",2023-09-01,2099-12-31,NA
+1246708,"Hemoglobin C beta zero thalassemia","Condition","SNOMED","Disorder","S","685071000119102",2023-09-01,2099-12-31,NA
+1246709,"Hemoglobin D beta plus thalassemia","Condition","SNOMED","Disorder","S","685081000119104",2023-09-01,2099-12-31,NA
+1246710,"Hemoglobin D beta zero thalassemia","Condition","SNOMED","Disorder","S","685091000119101",2023-09-01,2099-12-31,NA
+1246711,"Hemoglobin E beta plus thalassemia","Condition","SNOMED","Disorder","S","685101000119106",2023-09-01,2099-12-31,NA
+1246712,"Hemoglobin E beta zero thalassemia","Condition","SNOMED","Disorder","S","685111000119109",2023-09-01,2099-12-31,NA
+1340424,"Exacerbation of pancytopenia","Condition","OMOP Extension","Disorder","S","OMOP5166079",2022-05-06,2099-12-31,NA
+2106862,"Hemoglobin level greater than or equal to 13 g/dL (CKD, ESRD)","Observation","CPT4","CPT4","S","3279F",2009-04-06,2099-12-31,NA
+2106864,"Hemoglobin level 11 g/dL to 12.9 g/dL (CKD, ESRD)","Observation","CPT4","CPT4","S","3280F",2009-04-06,2099-12-31,NA
+2106867,"Hemoglobin level less than 11 g/dL (CKD, ESRD)","Observation","CPT4","CPT4","S","3281F",2009-04-06,2099-12-31,NA
+3661615,"Primaquine sensitivity anemia","Condition","SNOMED","Disorder","S","863953007",2020-07-31,2099-12-31,NA
+4009304,"Beta zero thalassemia non deletion type","Condition","SNOMED","Disorder","S","111572002",2002-01-31,2099-12-31,NA
+4009645,"Hemolytic disease of the newborn due to non-ABO, non-Rh isoimmunization","Condition","SNOMED","Disorder","S","111469006",2002-01-31,2099-12-31,NA
+4009784,"Congenital atransferrinemia","Condition","SNOMED","Disorder","S","111571009",2002-01-31,2099-12-31,NA
+4009788,"HNSHA due to glutathione synthetase deficiency","Condition","SNOMED","Disorder","S","111579006",2002-01-31,2099-12-31,NA
+4013074,"Hemoglobin below reference range","Measurement","SNOMED","Clinical Finding","S","165397008",2002-01-31,2099-12-31,NA
+4013836,"Hemoglobin within reference range","Measurement","SNOMED","Clinical Finding","S","165399006",2002-01-31,2099-12-31,NA
+4014493,"Hemoglobin electrophoresis, pH 6.3","Measurement","SNOMED","Procedure","S","104146008",2002-01-31,2099-12-31,NA
+4016243,"Hemoglobin electrophoresis","Measurement","SNOMED","Procedure","S","104145007",2002-01-31,2099-12-31,NA
+4016244,"Hemoglobin electrophoresis, pH 8.9","Measurement","SNOMED","Procedure","S","104147004",2002-01-31,2099-12-31,NA
+4021466,"Severe hereditary spherocytosis due to combined deficiency of spectrin AND ankyrin","Condition","SNOMED","Disorder","S","10564005",2002-01-31,2099-12-31,NA
+4023612,"Heterozygous thalassemia","Condition","SNOMED","Disorder","S","19442009",2002-01-31,2099-12-31,NA
+4031662,"Anemia due to disturbance of hemoglobin synthesis","Condition","SNOMED","Disorder","S","14514008",2002-01-31,2099-12-31,NA
+4031699,"Humoral immunologic aplastic anemia","Condition","SNOMED","Disorder","S","14024008",2002-01-31,2099-12-31,NA
+4031827,"Hereditary stomatocytosis","Condition","SNOMED","Disorder","S","14087004",2002-01-31,2099-12-31,NA
+4034711,"Hereditary elliptocytosis due to glycophorin C deficiency","Condition","SNOMED","Disorder","S","15121005",2002-01-31,2099-12-31,NA
+4034963,"Megaloblastic anemia, thiamine-responsive, with diabetes mellitus and sensorineural deafness","Condition","SNOMED","Disorder","S","237617006",2002-01-31,2099-12-31,NA
+4035266,"Glutathione synthase deficiency without 5-oxoprolinuria","Condition","SNOMED","Disorder","S","237926007",2002-01-31,2099-12-31,NA
+4035988,"beta+ Thalassemia normal Hb A-2 type 2","Condition","SNOMED","Disorder","S","15326009",2002-01-31,2099-12-31,NA
+4038772,"Delta beta thalassemia","Condition","SNOMED","Disorder","S","16360009",2002-01-31,2099-12-31,NA
+4038953,"Hemoglobin above reference range","Measurement","SNOMED","Clinical Finding","S","131141003",2002-01-31,2099-12-31,NA
+4039785,"Delta thalassemia","Condition","SNOMED","Disorder","S","16427007",2002-01-31,2099-12-31,NA
+4044728,"Thiamine-responsive megaloblastic anemia","Condition","SNOMED","Disorder","S","12907000",2002-01-31,2099-12-31,NA
+4052711,"Epsilon gamma delta beta thalassemia","Condition","SNOMED","Disorder","S","23371004",2002-01-31,2099-12-31,NA
+4058246,"Iron deficiency anemia of pregnancy","Condition","SNOMED","Disorder","S","199248002",2002-01-31,2099-12-31,NA
+4060269,"X chromosome-linked pyridoxine refractory sideroblastic anemia","Condition","SNOMED","Disorder","S","21412009",2002-01-31,2099-12-31,NA
+4061151,"Hereditary persistence of fetal hemoglobin thalassemia","Condition","SNOMED","Disorder","S","16964007",2002-01-31,2099-12-31,NA
+4071073,"Late anemia of newborn due to isoimmunization","Condition","SNOMED","Disorder","S","206434001",2002-01-31,2099-12-31,NA
+4079852,"Physiological anemia of infancy","Condition","SNOMED","Disorder","S","276578004",2002-01-31,2099-12-31,NA
+4082253,"Unstable hemoglobin disease","Condition","SNOMED","Disorder","S","18273004",2002-01-31,2099-12-31,NA
+4082738,"Autoimmune pancytopenia","Condition","SNOMED","Disorder","S","183005",2002-01-31,2099-12-31,NA
+4093515,"Mild hereditary spherocytosis due to combined deficiency of spectrin AND ankyrin","Condition","SNOMED","Disorder","S","24975009",2002-01-31,2099-12-31,NA
+4094758,"Hemoglobin finding","Measurement","SNOMED","Clinical Finding","S","250220000",2002-01-31,2099-12-31,NA
+4097214,"Congenital dyserythropoietic anemia, type III","Condition","SNOMED","Disorder","S","26409005",2002-01-31,2099-12-31,NA
+4097961,"Acute megaloblastic anemia due to dialysis","Condition","SNOMED","Disorder","S","26944003",2002-01-31,2099-12-31,NA
+4097998,"Severe combined immunodeficiency with reticular dysgenesis","Condition","SNOMED","Disorder","S","190996002",2002-01-31,2099-12-31,NA
+4098027,"Aplastic anemia due to radiation","Condition","SNOMED","Disorder","S","191247005",2002-01-31,2099-12-31,NA
+4098028,"Transient acquired pure red cell aplasia","Condition","SNOMED","Disorder","S","191255003",2002-01-31,2099-12-31,NA
+4098145,"Idiopathic aplastic anemia","Condition","SNOMED","Disorder","S","191256002",2002-01-31,2099-12-31,NA
+4098749,"Alpha trait thalassemia","Condition","SNOMED","Disorder","S","191187006",2002-01-31,2099-12-31,NA
+4098760,"Transient hypoplastic anemia","Condition","SNOMED","Disorder","S","191251007",2002-01-31,2099-12-31,NA
+4099005,"Beta zero thalassemia deletion type","Condition","SNOMED","Disorder","S","27080008",2002-01-31,2099-12-31,NA
+4099224,"Hereditary spherocytosis due to spectrin deficiency","Condition","SNOMED","Disorder","S","25266006",2002-01-31,2099-12-31,NA
+4100962,"Megaloblastic anemia due to impaired absorption of folate","Condition","SNOMED","Disorder","S","27798002",2002-01-31,2099-12-31,NA
+4100985,"Iron deficiency anemia due to dietary causes","Condition","SNOMED","Disorder","S","191128004",2002-01-31,2099-12-31,NA
+4100991,"Hemolytic anemia due to triose phosphate isomerase deficiency","Condition","SNOMED","Disorder","S","191179005",2002-01-31,2099-12-31,NA
+4100992,"Beta thalassemia intermedia","Condition","SNOMED","Disorder","S","191189009",2002-01-31,2099-12-31,NA
+4100998,"Aplastic anemia caused by toxic cause","Condition","SNOMED","Disorder","S","191248000",2002-01-31,2099-12-31,NA
+4101582,"Aplastic anemia due to chronic disease","Condition","SNOMED","Disorder","S","191244003",2002-01-31,2099-12-31,NA
+4101583,"Aplastic anemia due to infection","Condition","SNOMED","Disorder","S","191246001",2002-01-31,2099-12-31,NA
+4101917,"HNSHA due to gamma glutamyl cysteine synthetase deficiency","Condition","SNOMED","Disorder","S","25251008",2002-01-31,2099-12-31,NA
+4102056,"X chromosome-linked pyridoxine responsive sideroblastic anemia","Condition","SNOMED","Disorder","S","25443007",2002-01-31,2099-12-31,NA
+4115393,"Hereditary nonspherocytic hemolytic anemia","Condition","SNOMED","Disorder","S","301317008",2002-01-31,2099-12-31,NA
+4119134,"Thrombocytopenic purpura","Condition","SNOMED","Disorder","S","302873008",2002-01-31,2099-12-31,NA
+4120454,"Homozygous alpha thalassemia","Condition","SNOMED","Disorder","S","234383000",2002-01-31,2099-12-31,NA
+4120455,"Hemoglobin E/beta thalassemia disease","Condition","SNOMED","Disorder","S","234392002",2002-01-31,2099-12-31,NA
+4121106,"Microcytic anemia","Condition","SNOMED","Disorder","S","234349007",2002-01-31,2099-12-31,NA
+4121107,"Congenital transferrin deficiency","Condition","SNOMED","Disorder","S","234353009",2002-01-31,2099-12-31,NA
+4121110,"Selective malabsorption of cyanocobalamin","Condition","SNOMED","Disorder","S","234363001",2002-01-31,2099-12-31,NA
+4121113,"Alpha thalassemia-2 trait","Condition","SNOMED","Disorder","S","234385007",2002-01-31,2099-12-31,NA
+4121114,"Hemoglobin Lepore trait","Condition","SNOMED","Disorder","S","234387004",2002-01-31,2099-12-31,NA
+4121115,"Sickle cell anemia with high hemoglobin F","Condition","SNOMED","Disorder","S","234391009",2002-01-31,2099-12-31,NA
+4121287,"Glutathione synthetase deficiency","Condition","SNOMED","Disorder","S","234589002",2002-01-31,2099-12-31,NA
+4122929,"Kell isoimmunization of the newborn","Condition","SNOMED","Disorder","S","234380002",2002-01-31,2099-12-31,NA
+4122930,"Delta-beta-Lepore thalassemia","Condition","SNOMED","Disorder","S","234388009",2002-01-31,2099-12-31,NA
+4122931,"Alpha-beta thalassemia","Condition","SNOMED","Disorder","S","234389001",2002-01-31,2099-12-31,NA
+4122932,"Gamma thalassemia","Condition","SNOMED","Disorder","S","234390005",2002-01-31,2099-12-31,NA
+4125494,"Pancytopenia with pancreatitis","Condition","SNOMED","Disorder","S","234367000",2002-01-31,2099-12-31,NA
+4125628,"Hemoglobin Constant Spring trait","Condition","SNOMED","Disorder","S","234386008",2002-01-31,2099-12-31,NA
+4125633,"Hereditary elliptocytosis with transient poikilocytosis","Condition","SNOMED","Disorder","S","234410008",2002-01-31,2099-12-31,NA
+4130067,"Sickle cell-beta-thalassemia","Condition","SNOMED","Disorder","S","127041004",2002-01-31,2099-12-31,NA
+4130068,"Sickle cell-beta0-thalassemia","Condition","SNOMED","Disorder","S","127043001",2002-01-31,2099-12-31,NA
+4130189,"Sickle cell trait with coexistent alpha-thalassemia","Condition","SNOMED","Disorder","S","127046009",2002-01-31,2099-12-31,NA
+4130678,"Sickle cell beta plus thalassemia","Condition","SNOMED","Disorder","S","127042006",2002-01-31,2099-12-31,NA
+4131913,"Sickle cell-delta beta0-thalassemia","Condition","SNOMED","Disorder","S","127044007",2002-01-31,2099-12-31,NA
+4131914,"Sickle cell anemia with coexistent alpha-thalassemia","Condition","SNOMED","Disorder","S","127045008",2002-01-31,2099-12-31,NA
+4131915,"Primary (idiopathic) autoimmune hemolytic anemia","Condition","SNOMED","Disorder","S","127049002",2002-01-31,2099-12-31,NA
+4132431,"Homozygous beta thalassemia","Condition","SNOMED","Disorder","S","26682008",2002-01-31,2099-12-31,NA
+4138560,"Mild hereditary spherocytosis due to spectrin deficiency","Condition","SNOMED","Disorder","S","32648007",2002-01-31,2099-12-31,NA
+4139549,"Rhesus isoimmunization due to anti-c","Condition","SNOMED","Disorder","S","307334005",2002-01-31,2099-12-31,NA
+4139550,"Rhesus isoimmunization due to anti-Cw","Condition","SNOMED","Disorder","S","307336007",2002-01-31,2099-12-31,NA
+4139551,"Duffy isoimmunization of the newborn","Condition","SNOMED","Disorder","S","307337003",2002-01-31,2099-12-31,NA
+4139552,"Kidd isoimmunization of the newborn","Condition","SNOMED","Disorder","S","307338008",2002-01-31,2099-12-31,NA
+4139556,"Acquired hemoglobin H disease","Condition","SNOMED","Disorder","S","307343001",2002-01-31,2099-12-31,NA
+4140101,"HPFH unlinked to beta-globulin gene cluster","Condition","SNOMED","Disorder","S","32855007",2002-01-31,2099-12-31,NA
+4140545,"Post infectious thrombocytopenic purpura","Condition","SNOMED","Disorder","S","33183004",2002-01-31,2099-12-31,NA
+4143895,"Rhesus isoimmunization due to anti-E","Condition","SNOMED","Disorder","S","307335006",2002-01-31,2099-12-31,NA
+4144956,"Hereditary spherocytosis due to deficiency of protein 4.2","Condition","SNOMED","Disorder","S","33905008",2002-01-31,2099-12-31,NA
+4145277,"HNSHA due to pyrimidine-5'-nucleotidase deficiency","Condition","SNOMED","Disorder","S","34194007",2002-01-31,2099-12-31,NA
+4145893,"Rhesus isoimmunization due to anti-D","Condition","SNOMED","Disorder","S","307333004",2002-01-31,2099-12-31,NA
+4146086,"Constitutional aplastic anemia with malformation","Condition","SNOMED","Disorder","S","267524009",2002-01-31,2099-12-31,NA
+4146088,"Aplastic anemia due to drugs","Condition","SNOMED","Disorder","S","267527002",2002-01-31,2099-12-31,NA
+4147911,"Megaloblastic anemia due to inborn errors of metabolism","Condition","SNOMED","Disorder","S","34925000",2002-01-31,2099-12-31,NA
+4148471,"Fanconi's anemia","Condition","SNOMED","Disorder","S","30575002",2002-01-31,2099-12-31,NA
+4149183,"Megaloblastic anemia due to error of folate metabolism","Condition","SNOMED","Disorder","S","35778001",2002-01-31,2099-12-31,NA
+4149681,"Beta thalassemia trait","Condition","SNOMED","Disorder","S","269175006",2002-01-31,2099-12-31,NA
+4157495,"Sideropenic anemia with reticuloendothelial siderosis","Condition","SNOMED","Disorder","S","290246007",2002-01-31,2099-12-31,NA
+4159966,"Upshaw-Schulman syndrome","Condition","SNOMED","Disorder","S","373420004",2002-07-31,2099-12-31,NA
+4159967,"Diarrhea-negative hemolytic uremic syndrome","Condition","SNOMED","Disorder","S","373422007",2002-07-31,2099-12-31,NA
+4168441,"Hereditary spherocytosis due to combined deficiency of spectrin AND ankyrin","Condition","SNOMED","Disorder","S","47516005",2002-01-31,2099-12-31,NA
+4168911,"Hemoglobin H disease","Condition","SNOMED","Disorder","S","48553001",2002-01-31,2099-12-31,NA
+4171026,"HNSHA due to NADH diaphorase deficiency","Condition","SNOMED","Disorder","S","47526003",2002-01-31,2099-12-31,NA
+4171201,"Juvenile type megaloblastic anemia","Condition","SNOMED","Disorder","S","49284006",2002-01-31,2099-12-31,NA
+4172446,"Microcytic normochromic anemia","Condition","SNOMED","Disorder","S","4984008",2002-01-31,2099-12-31,NA
+4173028,"Idiopathic sideroblastic anemia","Condition","SNOMED","Disorder","S","276448005",2002-01-31,2099-12-31,NA
+4173191,"Late anemia of newborn","Condition","SNOMED","Disorder","S","276579007",2002-01-31,2099-12-31,NA
+4173192,"Atypical isoimmunization of newborn","Condition","SNOMED","Disorder","S","276580005",2002-01-31,2099-12-31,NA
+4174701,"HNSHA due to hexokinase deficiency","Condition","SNOMED","Disorder","S","42484009",2002-01-31,2099-12-31,NA
+4175331,"Congenital hemolytic anemia","Condition","SNOMED","Disorder","S","42601008",2002-01-31,2099-12-31,NA
+4177177,"Cellular immunologic aplastic anemia","Condition","SNOMED","Disorder","S","50220002",2002-01-31,2099-12-31,NA
+4178677,"Congenital nonspherocytic hemolytic anemia due to inborn error of metabolism","Condition","SNOMED","Disorder","S","363041004",2002-01-31,2099-12-31,NA
+4178731,"HNSHA due to glutathione reductase deficiency","Condition","SNOMED","Disorder","S","52212006",2002-01-31,2099-12-31,NA
+4181143,"HNSHA due to glucose phosphate isomerase deficiency","Condition","SNOMED","Disorder","S","52413004",2002-01-31,2099-12-31,NA
+4184200,"Secondary aplastic anemia","Condition","SNOMED","Disorder","S","43858000",2002-01-31,2099-12-31,NA
+4184758,"Acquired aplastic anemia","Condition","SNOMED","Disorder","S","55907008",2002-01-31,2099-12-31,NA
+4185253,"Anemia caused by heat","Condition","SNOMED","Disorder","S","43707008",2002-01-31,2099-12-31,NA
+4186108,"Aplastic anemia associated with metabolic alteration","Condition","SNOMED","Disorder","S","413565006",2005-01-31,2099-12-31,NA
+4187034,"HNSHA due to phosphofructokinase deficiency","Condition","SNOMED","Disorder","S","41387000",2002-01-31,2099-12-31,NA
+4187256,"Beta plus thalassemia normal hemoglobin A-2 type 1 silent","Condition","SNOMED","Disorder","S","47084006",2002-01-31,2099-12-31,NA
+4187773,"Aplastic anemia associated with pregnancy","Condition","SNOMED","Disorder","S","413567003",2005-01-31,2099-12-31,NA
+4188208,"Estren-Dameshek anemia","Condition","SNOMED","Disorder","S","46760003",2002-01-31,2099-12-31,NA
+4188474,"Thalassemia with other hemoglobinopathy","Condition","SNOMED","Disorder","S","47047009",2002-01-31,2099-12-31,NA
+4190190,"Diarrhea-associated hemolytic uremic syndrome","Condition","SNOMED","Disorder","S","373421000",2002-07-31,2099-12-31,NA
+4192278,"Glutathione synthase deficiency with 5-oxoprolinuria","Condition","SNOMED","Disorder","S","39112005",2002-01-31,2099-12-31,NA
+4193514,"HNSHA due to decreased adenosine deaminase activity","Condition","SNOMED","Disorder","S","78908001",2002-01-31,2099-12-31,NA
+4195182,"Hemoglobin alkaline electrophoresis","Measurement","SNOMED","Procedure","S","313690003",2002-01-31,2099-12-31,NA
+4196206,"Beta plus thalassemia","Condition","SNOMED","Disorder","S","79592006",2002-01-31,2099-12-31,NA
+4198102,"Microangiopathic hemolytic anemia","Condition","SNOMED","Disorder","S","51071000",2002-01-31,2099-12-31,NA
+4198185,"Plummer-Vinson syndrome","Condition","SNOMED","Disorder","S","80126007",2002-01-31,2099-12-31,NA
+4200254,"Hemoglobin Bart's hydrops syndrome","Condition","SNOMED","Disorder","S","5300004",2002-01-31,2099-12-31,NA
+4203291,"Hemolytic anemia due to erythrocyte adenosine deaminase overproduction","Condition","SNOMED","Disorder","S","5315003",2002-01-31,2099-12-31,NA
+4203904,"Hereditary persistence of fetal hemoglobin delta beta plus thalassemia","Condition","SNOMED","Disorder","S","54006005",2002-01-31,2099-12-31,NA
+4204062,"Congenital dyserythropoietic anemia","Condition","SNOMED","Disorder","S","52951008",2002-01-31,2099-12-31,NA
+4204900,"Acquired thrombotic thrombocytopenic purpura","Condition","SNOMED","Disorder","S","439007008",2009-01-31,2099-12-31,NA
+4206913,"HPFH nondeletion type","Condition","SNOMED","Disorder","S","56205004",2002-01-31,2099-12-31,NA
+4209085,"Hemoglobin SS disease with vasoocclusive crisis","Condition","SNOMED","Disorder","S","440206000",2009-01-31,2099-12-31,NA
+4209121,"Hemoglobin acid electrophoresis","Measurement","SNOMED","Procedure","S","313456003",2002-01-31,2099-12-31,NA
+4211348,"Aplastic anemia associated with pancreatitis","Condition","SNOMED","Disorder","S","413566007",2005-01-31,2099-12-31,NA
+4213820,"HPFH A gamma beta+ thalassemia","Condition","SNOMED","Disorder","S","39586009",2002-01-31,2099-12-31,NA
+4213893,"Achlorhydric anemia","Condition","SNOMED","Disorder","S","80875006",2002-01-31,2099-12-31,NA
+4214947,"Thrombocytopenic purpura associated with metabolic disorder","Condition","SNOMED","Disorder","S","417626001",2005-07-31,2099-12-31,NA
+4217370,"Aase syndrome","Condition","SNOMED","Disorder","S","71988008",2002-01-31,2099-12-31,NA
+4218794,"Hereditary elliptocytosis due to beta spectrin defect in self-association","Condition","SNOMED","Disorder","S","73073009",2002-01-31,2099-12-31,NA
+4218974,"Hypoplastic anemia","Condition","SNOMED","Disorder","S","41614006",2002-01-31,2099-12-31,NA
+4221567,"Megaloblastic anemia due to disease of small intestine","Condition","SNOMED","Disorder","S","82895008",2002-01-31,2099-12-31,NA
+4222774,"Thalassemia syndrome","Condition","SNOMED","Disorder","S","84188003",2002-01-31,2099-12-31,NA
+4225810,"Aplastic anemia with AIDS (acquired immunodeficiency syndrome)","Condition","SNOMED","Disorder","S","421102007",2006-07-31,2099-12-31,NA
+4228194,"Congenital hypoplastic anemia","Condition","SNOMED","Disorder","S","88854002",2002-01-31,2099-12-31,NA
+4228681,"Hereditary elliptocytosis due to alpha spectrin defect","Condition","SNOMED","Disorder","S","8857001",2002-01-31,2099-12-31,NA
+4230266,"Autoimmune thrombotic thrombocytopenic purpura","Condition","SNOMED","Disorder","S","438476003",2009-01-31,2099-12-31,NA
+4231453,"HPFH linked to beta-globulin gene cluster","Condition","SNOMED","Disorder","S","89459006",2002-01-31,2099-12-31,NA
+4232474,"Agamma delta beta0 thalassemia","Condition","SNOMED","Disorder","S","89810003",2002-01-31,2099-12-31,NA
+4234973,"Chronic acquired pure red cell aplasia","Condition","SNOMED","Disorder","S","90414007",2002-01-31,2099-12-31,NA
+4235788,"Familial megaloblastic anemia","Condition","SNOMED","Disorder","S","360495000",2002-01-31,2099-12-31,NA
+4238731,"Megaloblastic anemia due to pregnancy","Condition","SNOMED","Disorder","S","91217009",2002-01-31,2099-12-31,NA
+4239484,"Acquired pancytopenia","Condition","SNOMED","Disorder","S","5876000",2002-01-31,2099-12-31,NA
+4241982,"Congenital dyserythropoietic anemia, type I","Condition","SNOMED","Disorder","S","59548005",2002-01-31,2099-12-31,NA
+4242111,"HNSHA due to phosphoglycerate kinase deficiency","Condition","SNOMED","Disorder","S","59644002",2002-01-31,2099-12-31,NA
+4242755,"A-gamma beta+ HPFH AND beta0 thalassemia in cis","Condition","SNOMED","Disorder","S","5967006",2002-01-31,2099-12-31,NA
+4243676,"Hereditary elliptocytosis due to deficiency of protein 4.1","Condition","SNOMED","Disorder","S","5994005",2002-01-31,2099-12-31,NA
+4243950,"Megaloblastic anemia due to blind loop syndrome","Condition","SNOMED","Disorder","S","60164003",2002-01-31,2099-12-31,NA
+4247416,"Megaloblastic anemia due to congenital deficiency of intrinsic factor","Condition","SNOMED","Disorder","S","60504009",2002-01-31,2099-12-31,NA
+4247579,"Thalassemia intermedia","Condition","SNOMED","Disorder","S","934007",2002-01-31,2099-12-31,NA
+4247776,"Posttransfusion purpura","Condition","SNOMED","Disorder","S","73162004",2002-01-31,2099-12-31,NA
+4248254,"Epsilon gamma delta beta0 thalassemia","Condition","SNOMED","Disorder","S","73190000",2002-01-31,2099-12-31,NA
+4254249,"HNSHA (hereditary nonspherocytic hemolytic anemia) due to pyruvate kinase deficiency","Condition","SNOMED","Disorder","S","74703006",2002-01-31,2099-12-31,NA
+4258261,"Drug induced thrombotic thrombocytopenic purpura","Condition","SNOMED","Disorder","S","441322009",2009-01-31,2099-12-31,NA
+4258685,"HNSHA due to triosephosphate isomerase deficiency","Condition","SNOMED","Disorder","S","44641000",2002-01-31,2099-12-31,NA
+4262948,"Microcytic hypochromic anemia","Condition","SNOMED","Disorder","S","44666001",2002-01-31,2099-12-31,NA
+4264017,"Hereditary persistence of fetal hemoglobin G gamma beta plus thalassemia","Condition","SNOMED","Disorder","S","61395005",2002-01-31,2099-12-31,NA
+4264909,"Thalassemia-hemoglobin C disease","Condition","SNOMED","Disorder","S","61777009",2002-01-31,2099-12-31,NA
+4265915,"HNSHA due to diphosphoglycerate mutase deficiency","Condition","SNOMED","Disorder","S","62268000",2002-01-31,2099-12-31,NA
+4267282,"Delta zero thalassemia","Condition","SNOMED","Disorder","S","62074008",2002-01-31,2099-12-31,NA
+4267646,"Hemolytic uremic syndrome of childhood","Condition","SNOMED","Disorder","S","36568005",2002-01-31,2099-12-31,NA
+4267675,"Hemoglobin concentration, dipstick - finding","Measurement","SNOMED","Clinical Finding","S","365809007",2002-01-31,2099-12-31,NA
+4271197,"Idiopathic paroxysmal cold hemoglobinuria","Condition","SNOMED","Disorder","S","62871001",2002-01-31,2099-12-31,NA
+4271753,"Alpha plus thalassemia","Condition","SNOMED","Disorder","S","36467003",2002-01-31,2099-12-31,NA
+4273847,"Idiopathic chronic cold agglutinin disease","Condition","SNOMED","Disorder","S","6398009",2002-01-31,2099-12-31,NA
+4278669,"Beta thalassemia","Condition","SNOMED","Disorder","S","65959000",2002-01-31,2099-12-31,NA
+4278816,"Alpha zero thalassemia","Condition","SNOMED","Disorder","S","66055002",2002-01-31,2099-12-31,NA
+4278920,"Anemia caused by lead","Condition","SNOMED","Disorder","S","36919001",2002-01-31,2099-12-31,NA
+4281394,"Hereditary elliptocytosis due to beta spectrin-ankyrin interaction","Condition","SNOMED","Disorder","S","66262001",2002-01-31,2099-12-31,NA
+4282785,"Megaloblastic anemia due to celiac disease","Condition","SNOMED","Disorder","S","6659005",2002-01-31,2099-12-31,NA
+4286660,"Congenital dyserythropoietic anemia, type II","Condition","SNOMED","Disorder","S","68870007",2002-01-31,2099-12-31,NA
+4287574,"Megaloblastic anemia due to error of cobalamin metabolism","Condition","SNOMED","Disorder","S","68700003",2002-01-31,2099-12-31,NA
+4287844,"Alpha thalassemia","Condition","SNOMED","Disorder","S","68913001",2002-01-31,2099-12-31,NA
+4290233,"Hb Lepore thalassemia","Condition","SNOMED","Disorder","S","69216008",2002-01-31,2099-12-31,NA
+4292531,"Thrombocytopenic purpura due to platelet consumption","Condition","SNOMED","Disorder","S","402654005",2003-07-31,2099-12-31,NA
+4297017,"Delta beta zero thalassemia","Condition","SNOMED","Disorder","S","76336008",2002-01-31,2099-12-31,NA
+4298690,"Immunologic aplastic anemia","Condition","SNOMED","Disorder","S","77084001",2002-01-31,2099-12-31,NA
+4298813,"Severe hereditary spherocytosis due to spectrin deficiency","Condition","SNOMED","Disorder","S","77413008",2002-01-31,2099-12-31,NA
+4299560,"Thrombocytopenic purpura due to defective platelet production","Condition","SNOMED","Disorder","S","402653004",2003-07-31,2099-12-31,NA
+4301602,"Thrombotic thrombocytopenic purpura","Condition","SNOMED","Disorder","S","78129009",2002-01-31,2099-12-31,NA
+4302298,"Hemolytic uremic syndrome, adult type","Condition","SNOMED","Disorder","S","78209002",2002-01-31,2099-12-31,NA
+4305588,"Doan-Wright syndrome","Condition","SNOMED","Disorder","S","38970002",2002-01-31,2099-12-31,NA
+4306199,"Perinatal anemia","Condition","SNOMED","Disorder","S","387702001",2003-01-31,2099-12-31,NA
+4308062,"Ghosal hematodiaphyseal dysplasia","Condition","SNOMED","Disorder","S","389214003",2003-01-31,2099-12-31,NA
+4311397,"Alpha plus thalassemia deletion type","Condition","SNOMED","Disorder","S","86242003",2002-01-31,2099-12-31,NA
+4311538,"Alpha plus thalassemia non deletion type","Condition","SNOMED","Disorder","S","85422000",2002-01-31,2099-12-31,NA
+4311673,"HPFH deletion type","Condition","SNOMED","Disorder","S","85557000",2002-01-31,2099-12-31,NA
+4315393,"Beta zero thalassemia","Condition","SNOMED","Disorder","S","86715000",2002-01-31,2099-12-31,NA
+4318674,"Chronic idiopathic autoimmune hemolytic anemia","Condition","SNOMED","Disorder","S","22098000",2002-01-31,2099-12-31,NA
+4320651,"Hereditary spherocytosis due to beta spectrin defect","Condition","SNOMED","Disorder","S","69981004",2002-01-31,2099-12-31,NA
+4321231,"Postparturient hemoglobinuria","Condition","SNOMED","Disorder","S","70964000",2002-01-31,2099-12-31,NA
+4327045,"Thalassemia major","Condition","SNOMED","Disorder","S","75451007",2002-01-31,2099-12-31,NA
+4327824,"Hereditary elliptocytosis due to abnormal protein 4.1","Condition","SNOMED","Disorder","S","75443009",2002-01-31,2099-12-31,NA
+4338370,"Megaloblastic anemia due to alcoholism","Condition","SNOMED","Disorder","S","87810006",2002-01-31,2099-12-31,NA
+4338976,"Megaloblastic anemia due to tropical sprue","Condition","SNOMED","Disorder","S","87806008",2002-01-31,2099-12-31,NA
+4339722,"Neonatal anemia","Condition","SNOMED","Disorder","S","234350007",2003-01-31,2099-12-31,NA
+4345236,"Parvoviral aplastic crisis","Condition","SNOMED","Disorder","S","240486003",2002-01-31,2099-12-31,NA
+35623048,"Congenital sideroblastic anemia, B-cell immunodeficiency, periodic fever, developmental delay syndrome","Condition","SNOMED","Disorder","S","765327005",2018-07-31,2099-12-31,NA
+35623407,"Adult pure red cell aplasia","Condition","SNOMED","Disorder","S","765748009",2018-07-31,2099-12-31,NA
+35624317,"Hemolytic anemia due to adenylate kinase deficiency","Condition","SNOMED","Disorder","S","766982000",2018-07-31,2099-12-31,NA
+35625536,"Ataxia pancytopenia syndrome","Condition","SNOMED","Disorder","S","768556005",2018-07-31,2099-12-31,NA
+36674474,"Pancytopenia with developmental delay syndrome","Condition","SNOMED","Disorder","S","774071007",2019-01-31,2099-12-31,NA
+36674478,"Neonatal autoimmune hemolytic anemia","Condition","SNOMED","Disorder","S","774083009",2019-01-31,2099-12-31,NA
+36674519,"Primary CD59 deficiency","Condition","SNOMED","Disorder","S","778027003",2019-01-31,2099-12-31,NA
+36676579,"Hereditary cryohydrocytosis with normal stomatin","Condition","SNOMED","Disorder","S","773489008",2019-01-31,2099-12-31,NA
+36713112,"Pancytopenia due to antineoplastic chemotherapy","Condition","SNOMED","Disorder","S","328301000119102",2017-01-31,2099-12-31,NA
+36713168,"Hemolytic disease of newborn co-occurrent and due to ABO immunization","Condition","SNOMED","Disorder","S","350601000119109",2017-01-31,2099-12-31,NA
+36713573,"Acquired iron deficiency anemia due to increased iron requirement","Condition","SNOMED","Disorder","S","717948004",2017-01-31,2099-12-31,NA
+36713970,"WT limb blood syndrome","Condition","SNOMED","Disorder","S","719019000",2017-01-31,2099-12-31,NA
+36714258,"Lethal hemolytic anemia and genital anomaly syndrome","Condition","SNOMED","Disorder","S","719402008",2017-01-31,2099-12-31,NA
+36714288,"Congenital dyserythropoietic anemia type IV","Condition","SNOMED","Disorder","S","719453009",2017-01-31,2099-12-31,NA
+36714533,"X-linked sideroblastic anemia with spinocerebellar ataxia","Condition","SNOMED","Disorder","S","719816006",2017-01-31,2099-12-31,NA
+36715351,"Alport syndrome, intellectual disability, midface hypoplasia, elliptocytosis syndrome","Condition","SNOMED","Disorder","S","720982007",2017-01-31,2099-12-31,NA
+36715492,"Megaloblastic anemia due to folate deficiency due to increased requirement","Condition","SNOMED","Disorder","S","721184003",2017-01-31,2099-12-31,NA
+36715493,"Megaloblastic anemia due to folate deficiency in pregnancy and lactation","Condition","SNOMED","Disorder","S","721185002",2017-01-31,2099-12-31,NA
+36715494,"Megaloblastic anemia due to folate deficiency in prematurity","Condition","SNOMED","Disorder","S","721186001",2017-01-31,2099-12-31,NA
+36715580,"Acquired thiamine deficiency anemia","Condition","SNOMED","Disorder","S","721295000",2017-01-31,2099-12-31,NA
+36716126,"Iron-refractory iron deficiency anemia","Condition","SNOMED","Disorder","S","722005000",2017-01-31,2099-12-31,NA
+36716259,"Pancreatic insufficiency, dyserythropoietic anemia, calvarial hyperostosis syndrome","Condition","SNOMED","Disorder","S","722207000",2017-01-31,2099-12-31,NA
+36716460,"X-linked congenital dyserythropoietic anemia with thrombocytopenia","Condition","SNOMED","Disorder","S","722475006",2017-01-31,2099-12-31,NA
+36717581,"Familial hemolytic uremic syndrome","Condition","SNOMED","Disorder","S","722721004",2017-01-31,2099-12-31,NA
+37016151,"Aplastic anemia caused by antineoplastic agent","Condition","SNOMED","Disorder","S","118791000119106",2016-01-31,2099-12-31,NA
+37017132,"Anemia co-occurrent with human immunodeficiency virus infection","Condition","SNOMED","Disorder","S","713349004",2016-01-31,2099-12-31,NA
+37017607,"Antibody mediated acquired pure red cell aplasia caused by erythropoiesis stimulating agent","Condition","SNOMED","Disorder","S","713910008",2016-01-31,2099-12-31,NA
+37018722,"Anemia caused by zidovudine","Condition","SNOMED","Disorder","S","713496008",2016-01-31,2099-12-31,NA
+37019055,"Aplastic anemia co-occurrent with human immunodeficiency virus infection","Condition","SNOMED","Disorder","S","713508003",2016-01-31,2099-12-31,NA
+37109690,"Hematopoietic subsyndrome of acute radiation syndrome","Condition","SNOMED","Disorder","S","723489005",2017-07-31,2099-12-31,NA
+37110070,"Mitochondrial myopathy with sideroblastic anemia syndrome","Condition","SNOMED","Disorder","S","724138007",2017-07-31,2099-12-31,NA
+37110336,"Acquired iron deficiency anemia due to decreased absorption","Condition","SNOMED","Disorder","S","724557008",2017-07-31,2099-12-31,NA
+37110727,"Nonspherocytic hemolytic anemia due to deficiency of adenosinetriphosphatase","Condition","SNOMED","Disorder","S","725057008",2017-07-31,2099-12-31,NA
+37110923,"Severe congenital hypochromic anemia with ringed sideroblasts","Condition","SNOMED","Disorder","S","725463007",2017-07-31,2099-12-31,NA
+37111627,"Central nervous system calcification, deafness, tubular acidosis, anemia syndrome","Condition","SNOMED","Disorder","S","726669007",2017-07-31,2099-12-31,NA
+37117164,"Revesz syndrome","Condition","SNOMED","Disorder","S","723512008",2017-07-31,2099-12-31,NA
+37119138,"Iron deficiency anemia due to blood loss","Condition","SNOMED","Disorder","S","724556004",2017-07-31,2099-12-31,NA
+37160905,"Vitamin B12 deficiency anemia following gastrectomy","Condition","SNOMED","Disorder","S","1171357005",2021-09-30,2099-12-31,NA
+37167956,"Hemolytic uremic syndrome with DGKE deficiency","Condition","SNOMED","Disorder","S","1269225005",2023-04-30,2099-12-31,NA
+37167983,"Infection-related hemolytic uremic syndrome","Condition","SNOMED","Disorder","S","1269270002",2023-04-30,2099-12-31,NA
+37168560,"Fanconi anemia of complementation group C","Condition","SNOMED","Disorder","S","1285021005",2023-06-30,2099-12-31,NA
+37204236,"X-linked dyserythropoietic anemia with abnormal platelets and neutropenia","Condition","SNOMED","Disorder","S","782759001",2019-07-31,2099-12-31,NA
+37204308,"Hereditary cryohydrocytosis with reduced stomatin","Condition","SNOMED","Disorder","S","782911008",2019-07-31,2099-12-31,NA
+37204478,"Pancytopenia due to IKZF1 mutations","Condition","SNOMED","Disorder","S","783142006",2019-07-31,2099-12-31,NA
+37204551,"Hereditary isolated aplastic anemia","Condition","SNOMED","Disorder","S","783255002",2019-07-31,2099-12-31,NA
+37209558,"Pancytopenia caused by immunosuppressant","Condition","SNOMED","Disorder","S","16623961000119100",2019-07-31,2099-12-31,NA
+37311954,"Gamma delta beta thalassemia","Condition","SNOMED","Disorder","S","788944005",2020-01-31,2099-12-31,NA
+37312165,"Atypical hemolytic uremic syndrome","Condition","SNOMED","Disorder","S","789660001",2020-01-31,2099-12-31,NA
+37393618,"Haemoglobin acid electrophoresis","Measurement","SNOMED","Observable Entity","S","1019381000000104",2016-04-01,2099-12-31,NA
+37393619,"Haemoglobin alkaline electrophoresis","Measurement","SNOMED","Observable Entity","S","1019391000000102",2016-04-01,2099-12-31,NA
+37393847,"Haemoglobin estimation","Measurement","SNOMED","Observable Entity","S","1022431000000105",2016-04-01,2099-12-31,NA
+37395652,"Anemia in chronic kidney disease stage 5","Condition","SNOMED","Disorder","S","691411000119101",2016-07-31,2099-12-31,NA
+37396761,"Dominant beta-thalassemia","Condition","SNOMED","Disorder","S","716682000",2016-07-31,2099-12-31,NA
+37397537,"Beta thalassemia X-linked thrombocytopenia syndrome","Condition","SNOMED","Disorder","S","718196002",2016-07-31,2099-12-31,NA
+37397919,"Haemoglobin electrophoresis","Measurement","SNOMED","Observable Entity","S","993431000000100",2016-04-01,2099-12-31,NA
+37398911,"Anemia in chronic kidney disease stage 4","Condition","SNOMED","Disorder","S","691401000119104",2016-07-31,2099-12-31,NA
+37399441,"Alpha thalassemia X-linked intellectual disability syndrome","Condition","SNOMED","Disorder","S","715342005",2016-07-31,2099-12-31,NA
+40480513,"Hemoglobin level outside reference range","Measurement","SNOMED","Clinical Finding","S","441793007",2009-07-31,2099-12-31,NA
+40481595,"Congenital hemolytic uremic syndrome","Condition","SNOMED","Disorder","S","444976001",2010-07-31,2099-12-31,NA
+40485018,"Acute sickle cell splenic sequestration crisis","Condition","SNOMED","Disorder","S","444108000",2010-01-31,2099-12-31,NA
+40491316,"Hemoglobin H constant spring thalassemia","Condition","SNOMED","Disorder","S","447117006",2011-01-31,2099-12-31,NA
+40599994,"X chromosome-linked sideroblastic anemia","Condition","SNOMED","Disorder","S","48983004",2018-07-31,2099-12-31,NA
+42536530,"Hereditary vitamin B12 deficiency anemia","Condition","SNOMED","Disorder","S","735452003",2018-01-31,2099-12-31,NA
+42536531,"Hereditary folate deficiency anemia","Condition","SNOMED","Disorder","S","735453008",2018-01-31,2099-12-31,NA
+42536958,"Pancytopenia caused by medication","Condition","SNOMED","Disorder","S","736024007",2018-01-31,2099-12-31,NA
+42539413,"Alpha-thalassemia intellectual disability syndrome linked to chromosome 16","Condition","SNOMED","Disorder","S","734349003",2018-01-31,2099-12-31,NA
+45757146,"Sickle cell anemia in mother complicating childbirth","Condition","SNOMED","Disorder","S","10759351000119103",2014-07-31,2099-12-31,NA
+45757189,"Thalassemia in mother complicating childbirth","Condition","SNOMED","Disorder","S","10806241000119108",2014-07-31,2099-12-31,NA
+45766392,"Majeed syndrome","Condition","SNOMED","Disorder","S","703540008",2014-07-31,2099-12-31,NA
+45773071,"Thalassemia in mother complicating pregnancy","Condition","SNOMED","Disorder","S","72331000119105",2014-07-31,2099-12-31,NA
+46272744,"Hypochromic microcytic anemia with iron overload","Condition","SNOMED","Disorder","S","711161006",2015-07-31,2099-12-31,NA

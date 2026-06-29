@@ -1,0 +1,7 @@
+"concept_id","concept_name","domain_id","vocabulary_id","concept_class_id","standard_concept","concept_code","valid_start_date","valid_end_date","invalid_reason"
+433749,"Heparin-induced thrombocytopenia","Condition","SNOMED","Disorder","S","73397007",2002-01-31,2099-12-31,NA
+4000065,"Drug-induced immune thrombocytopenia","Condition","SNOMED","Disorder","S","19307009",2002-01-31,2099-12-31,NA
+4009307,"Heparin-induced thrombocytopenia with thrombosis","Condition","SNOMED","Disorder","S","111588002",2002-01-31,2099-12-31,NA
+4098148,"Thrombocytopenia caused by drugs","Condition","SNOMED","Disorder","S","191322006",2002-01-31,2099-12-31,NA
+37018663,"Thrombocytopenia co-occurrent and due to alcoholism","Condition","SNOMED","Disorder","S","97571000119109",2016-01-31,2099-12-31,NA
+44782445,"Thrombocytopenia caused by alcohol","Condition","SNOMED","Disorder","S","699208000",2014-01-31,2099-12-31,NA

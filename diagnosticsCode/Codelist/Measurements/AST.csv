@@ -1,0 +1,24 @@
+"concept_id","concept_name","domain_id","vocabulary_id","concept_class_id","standard_concept","concept_code","valid_start_date","valid_end_date","invalid_reason"
+3000477,"Aspartate aminotransferase [Enzymatic activity/volume] in Cerebral spinal fluid","Measurement","LOINC","Lab Test","S","1918-2",1970-01-01,2099-12-31,NA
+3003792,"Aspartate aminotransferase [Enzymatic activity/volume] in Body fluid","Measurement","LOINC","Lab Test","S","1919-0",1970-01-01,2099-12-31,NA
+3005435,"Aspartate aminotransferase [Enzymatic activity/volume] in Red Blood Cells","Measurement","LOINC","Lab Test","S","16412-9",1998-06-04,2099-12-31,NA
+3010587,"Aspartate aminotransferase [Presence] in Serum or Plasma","Measurement","LOINC","Lab Test","S","27344-1",2000-10-20,2099-12-31,NA
+3011732,"Aspartate aminotransferase [Enzymatic activity/volume] in Pleural fluid","Measurement","LOINC","Lab Test","S","14409-7",1970-01-01,2099-12-31,NA
+3012169,"Aspartate aminotransferase [Enzymatic activity/volume] in Urine","Measurement","LOINC","Lab Test","S","14413-9",1970-01-01,2099-12-31,NA
+3013721,"Aspartate aminotransferase [Enzymatic activity/volume] in Serum or Plasma","Measurement","LOINC","Lab Test","S","1920-8",1970-01-01,2099-12-31,NA
+3023488,"Aspartate aminotransferase [Enzymatic activity/volume] in Amniotic fluid","Measurement","LOINC","Lab Test","S","1917-4",1970-01-01,2099-12-31,NA
+3024515,"Aspartate aminotransferase [Enzymatic activity/volume] in Peritoneal fluid","Measurement","LOINC","Lab Test","S","14410-5",1970-01-01,2099-12-31,NA
+3024746,"Aspartate aminotransferase [Enzymatic activity/volume] in Synovial fluid","Measurement","LOINC","Lab Test","S","14411-3",1970-01-01,2099-12-31,NA
+3025649,"Aspartate aminotransferase [Enzymatic activity/volume] in Gastric fluid","Measurement","LOINC","Lab Test","S","14412-1",1970-01-01,2099-12-31,NA
+3026390,"Aspartate aminotransferase [Enzymatic activity/volume] in Dialysis fluid","Measurement","LOINC","Lab Test","S","14414-7",1970-01-01,2099-12-31,NA
+3037081,"Aspartate aminotransferase [Enzymatic activity/volume] in Serum or Plasma by With P-5'-P","Measurement","LOINC","Lab Test","S","30239-8",2001-10-01,2099-12-31,NA
+3042781,"Aspartate aminotransferase [Enzymatic activity/volume] (Maximum value during study) in Serum or Plasma","Measurement","LOINC","Lab Test","S","44786-2",2006-03-17,2099-12-31,NA
+3046412,"Aspartate aminotransferase [Presence] in Body fluid","Measurement","LOINC","Lab Test","S","43822-6",1970-01-01,2099-12-31,NA
+4019456,"Aspartate amino transferase/alanine amino transferase ratio measurement","Measurement","SNOMED","Procedure","S","104539007",2002-01-31,2099-12-31,NA
+4094595,"AST serum measurement","Measurement","SNOMED","Procedure","S","250641004",2002-01-31,2099-12-31,NA
+4197974,"Plasma aspartate transaminase measurement","Measurement","SNOMED","Procedure","S","313852007",2002-01-31,2099-12-31,NA
+4263457,"Aspartate aminotransferase measurement","Measurement","SNOMED","Procedure","S","45896001",2002-01-31,2099-12-31,NA
+36031681,"Aspartate aminotransferase [Enzymatic activity/volume] in DBS","Measurement","LOINC","Lab Test","S","96587-1",2020-12-15,2099-12-31,NA
+36305398,"Aspartate aminotransferase [Enzymatic activity/volume] in Serum or Plasma by No addition of P-5'-P","Measurement","LOINC","Lab Test","S","88112-8",2018-06-15,2099-12-31,NA
+44806062,"Aspartate transaminase/alanine transaminase ratio measurement","Measurement","SNOMED","Procedure","S","790541000000108",2011-10-03,2099-12-31,NA
+44810795,"Aspartate transaminase activity measurement","Measurement","SNOMED","Procedure","S","889441000000104",2013-10-01,2099-12-31,NA

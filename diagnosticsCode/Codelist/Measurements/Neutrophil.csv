@@ -1,0 +1,13 @@
+"concept_id","concept_name","domain_id","vocabulary_id","concept_class_id","standard_concept","concept_code","valid_start_date","valid_end_date","invalid_reason"
+3015586,"Segmented neutrophils [#/volume] in Blood","Measurement","LOINC","Lab Test","S","30451-9",1970-01-01,2099-12-31,NA
+3027270,"Segmented neutrophils [#/volume] in Blood by Manual count","Measurement","LOINC","Lab Test","S","768-2",1970-01-01,2099-12-31,NA
+4014490,"Neutrophil count, automated, urine","Measurement","SNOMED","Procedure","S","104123006",2002-01-31,2099-12-31,NA
+4015164,"Segmented neutrophil count, blood","Measurement","SNOMED","Procedure","S","104096007",2002-01-31,2099-12-31,NA
+4015165,"Hypersegmented neutrophil count, blood","Measurement","SNOMED","Procedure","S","104097003",2002-01-31,2099-12-31,NA
+4015171,"Neutrophil count, automated, cerebrospinal fluid","Measurement","SNOMED","Procedure","S","104110004",2002-01-31,2099-12-31,NA
+4015174,"Neutrophil count, automated, peritoneal fluid","Measurement","SNOMED","Procedure","S","104116005",2002-01-31,2099-12-31,NA
+4016932,"Neutrophil count, automated, pleural fluid","Measurement","SNOMED","Procedure","S","104120009",2002-01-31,2099-12-31,NA
+4100147,"Neutrophil band count","Measurement","SNOMED","Procedure","S","25340006",2002-01-31,2099-12-31,NA
+4148615,"Neutrophil count","Measurement","SNOMED","Procedure","S","30630007",2002-01-31,2099-12-31,NA
+4153001,"Neutrophil percent differential count","Measurement","SNOMED","Procedure","S","271035003",2002-01-31,2099-12-31,NA
+44807941,"Band neutrophil percent differential count","Measurement","SNOMED","Procedure","S","827591000000105",2012-04-01,2099-12-31,NA

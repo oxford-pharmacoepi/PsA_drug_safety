@@ -1,0 +1,14 @@
+"concept_id","concept_name","domain_id","vocabulary_id","concept_class_id","standard_concept","concept_code","valid_start_date","valid_end_date","invalid_reason"
+1761617,"Alanine aminotransferase.macromolecular [Presence] in Serum or Plasma","Measurement","LOINC","Lab Test","S","100738-4",2022-08-08,2099-12-31,NA
+3005755,"Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma by With P-5'-P","Measurement","LOINC","Lab Test","S","1743-4",1970-01-01,2099-12-31,NA
+3006923,"Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma","Measurement","LOINC","Lab Test","S","1742-6",1970-01-01,2099-12-31,NA
+3015912,"Alanine aminotransferase [Enzymatic activity/volume] in Red Blood Cells","Measurement","LOINC","Lab Test","S","16324-6",1998-06-04,2099-12-31,NA
+3027388,"Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma by No addition of P-5'-P","Measurement","LOINC","Lab Test","S","1744-2",1970-01-01,2099-12-31,NA
+3045928,"Alanine aminotransferase [Enzymatic activity/volume] (Maximum value during study) in Serum or Plasma by No addition of P-5'-P","Measurement","LOINC","Lab Test","S","44785-4",2006-03-17,2099-12-31,NA
+3052018,"Alanine aminotransferase.macromolecular [Enzymatic activity/volume] in Serum or Plasma","Measurement","LOINC","Lab Test","S","48134-1",1970-01-01,2099-12-31,NA
+4095055,"ALT - blood measurement","Measurement","SNOMED","Procedure","S","250637003",2002-01-31,2099-12-31,NA
+4190899,"Plasma alanine aminotransferase level","Measurement","SNOMED","Procedure","S","390961000",2003-01-31,2099-12-31,NA
+36032251,"Alanine aminotransferase [Enzymatic activity/volume] in DBS","Measurement","LOINC","Lab Test","S","96586-3",2020-12-15,2099-12-31,NA
+44788835,"Serum alanine aminotransferase level","Measurement","SNOMED","Procedure","S","201321000000108",2006-04-01,2099-12-31,NA
+46235106,"Alanine aminotransferase [Enzymatic activity/volume] in Blood","Measurement","LOINC","Lab Test","S","76625-3",2015-03-11,2099-12-31,NA
+46236949,"Alanine aminotransferase [Enzymatic activity/volume] in Serum, Plasma or Blood","Measurement","LOINC","Lab Test","S","77144-4",2015-05-08,2099-12-31,NA
