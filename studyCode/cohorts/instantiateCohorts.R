@@ -11,7 +11,6 @@ cdm$csdmards <- conceptCohort(cdm=cdm,
   collapseCohorts(
     gap = 90
   )
-
 codelist_exposure <- importCodelist(type="csv", path=here("codelist", "Exposure"))
 logMessage(message = " -- psa concept cohort")
 cdm$psa <- conceptCohort(cdm=cdm,
@@ -26,16 +25,14 @@ cdm$hydroxychloroquine <- cdm$csdmards |>
   subsetCohorts(cohortId = "hydroxychloroquine",
                 name = "hydroxychloroquine") |>
   requireIsFirstEntry(name = "hydroxychloroquine") |>
+  requireAge(ageRange = c(18, 150)) |>
   requireInDateRange(dateRange = study_period,
                      name = "hydroxychloroquine") |>
   requirePriorObservation(365,
                           name = "hydroxychloroquine") |>
   requireCohortIntersect(targetCohortTable = "psa",
-                         window = c(-Inf, 0),
-                         intersections = c(1, Inf),
-                         name = "hydroxychloroquine") |>
-  requireCohortIntersect(targetCohortTable = "psa",
-                         window = c(-365, 0),
+                         window = c(-730, 0),
+                         targetEndDate = NULL,
                          intersections = c(1, Inf),
                          name = "hydroxychloroquine") |>
   requireCohortIntersect(targetCohortTable = "csdmards",
@@ -53,21 +50,17 @@ cdm$hydroxychloroquine <- cdm$csdmards |>
                                             "sulfasalazine"),
                          name = "hydroxychloroquine")
 
-# censor at other drug if started before cohort end (i.e. combinations)
-cdm$hydroxychloroquine <- cdm$hydroxychloroquine |>
-  addCohortIntersectDate(targetCohortTable = "csdmards",
-                         targetCohortId =  c("leflunomide",
-                                             "methotrexate",
-                                             "sulfasalazine"),
-                         nameStyle = "{cohort_name}",
-                         order = "first") |>
-  mutate(other_csdmard = pmin(leflunomide,
-                              methotrexate,
-                              sulfasalazine)) |>
-  exitAtFirstDate(dateColumns = c("cohort_end_date",
-                                  "other_csdmard"),
-                  returnReason = TRUE,
-                  name = "hydroxychloroquine")
+# # censor at other drug if started before cohort end (i.e. combinations)
+# cdm$hydroxychloroquine <- cdm$hydroxychloroquine |>
+#   addCohortIntersectDate(targetCohortTable = "csdmards",
+#                          targetCohortId =  c("leflunomide",
+#                                              "methotrexate",
+#                                              "sulfasalazine"),
+#                          nameStyle = "{cohort_name}",
+#                          order = "first") |>
+#   mutate(other_csdmard = pmin(leflunomide,
+#                               methotrexate,
+#                               sulfasalazine))
 
 # csdmard specific cohorts: leflunomide -----
 logMessage(message = " -- leflunomide cohort")
@@ -75,16 +68,14 @@ cdm$leflunomide <- cdm$csdmards |>
   subsetCohorts(cohortId = "leflunomide",
                 name = "leflunomide") |>
   requireIsFirstEntry(name = "leflunomide") |>
+  requireAge(ageRange = c(18, 150)) |>
   requireInDateRange(dateRange = study_period,
                      name = "leflunomide") |>
   requirePriorObservation(365,
                           name = "leflunomide") |>
   requireCohortIntersect(targetCohortTable = "psa",
-                         window = c(-Inf, 0),
-                         intersections = c(1, Inf),
-                         name = "leflunomide") |>
-  requireCohortIntersect(targetCohortTable = "psa",
-                         window = c(-365, 0),
+                         window = c(-730, 0),
+                         targetEndDate = NULL,
                          intersections = c(1, Inf),
                          name = "leflunomide") |>
   requireCohortIntersect(targetCohortTable = "csdmards",
@@ -102,21 +93,17 @@ cdm$leflunomide <- cdm$csdmards |>
                                             "sulfasalazine"),
                          name = "leflunomide")
 
-# censor at other drug if started before cohort end (i.e. combinations)
-cdm$leflunomide <- cdm$leflunomide |>
-  addCohortIntersectDate(targetCohortTable = "csdmards",
-                         targetCohortId =  c("hydroxychloroquine",
-                                             "methotrexate",
-                                             "sulfasalazine"),
-                         nameStyle = "{cohort_name}",
-                         order = "first") |>
-  mutate(other_csdmard = pmin(hydroxychloroquine,
-                              methotrexate,
-                              sulfasalazine)) |>
-  exitAtFirstDate(dateColumns = c("cohort_end_date",
-                                  "other_csdmard"),
-                  returnReason = TRUE,
-                  name = "leflunomide")
+# # censor at other drug if started before cohort end (i.e. combinations)
+# cdm$leflunomide <- cdm$leflunomide |>
+#   addCohortIntersectDate(targetCohortTable = "csdmards",
+#                          targetCohortId =  c("hydroxychloroquine",
+#                                              "methotrexate",
+#                                              "sulfasalazine"),
+#                          nameStyle = "{cohort_name}",
+#                          order = "first") |>
+#   mutate(other_csdmard = pmin(hydroxychloroquine,
+#                               methotrexate,
+#                               sulfasalazine))
 
 # csdmard specific cohorts: methotrexate -----
 logMessage(message = " -- methotrexate cohort")
@@ -124,17 +111,15 @@ cdm$methotrexate <- cdm$csdmards |>
   subsetCohorts(cohortId = "methotrexate",
                 name = "methotrexate") |>
   requireIsFirstEntry(name = "methotrexate") |>
+  requireAge(ageRange = c(18, 150)) |>
   requireInDateRange(dateRange = study_period,
                      name = "methotrexate") |>
   requirePriorObservation(365,
                           name = "methotrexate") |>
   requireCohortIntersect(targetCohortTable = "psa",
-                         window = c(-Inf, 0),
+                         window = c(-730, 0),
                          intersections = c(1, Inf),
-                         name = "methotrexate") |>
-  requireCohortIntersect(targetCohortTable = "psa",
-                         window = c(-365, 0),
-                         intersections = c(1, Inf),
+                         targetEndDate = NULL,
                          name = "methotrexate") |>
   requireCohortIntersect(targetCohortTable = "csdmards",
                          window = c(-Inf, -1),
@@ -151,21 +136,17 @@ cdm$methotrexate <- cdm$csdmards |>
                                             "sulfasalazine"),
                          name = "methotrexate")
 
-# censor at other drug if started before cohort end (i.e. combinations)
-cdm$methotrexate <- cdm$methotrexate |>
-  addCohortIntersectDate(targetCohortTable = "csdmards",
-                         targetCohortId =  c("hydroxychloroquine",
-                                             "leflunomide",
-                                             "sulfasalazine"),
-                         nameStyle = "{cohort_name}",
-                         order = "first") |>
-  mutate(other_csdmard = pmin(hydroxychloroquine,
-                              leflunomide,
-                              sulfasalazine)) |>
-  exitAtFirstDate(dateColumns = c("cohort_end_date",
-                                  "other_csdmard"),
-                  returnReason = TRUE,
-                  name = "methotrexate")
+# # censor at other drug if started before cohort end (i.e. combinations)
+# cdm$methotrexate <- cdm$methotrexate |>
+#   addCohortIntersectDate(targetCohortTable = "csdmards",
+#                          targetCohortId =  c("hydroxychloroquine",
+#                                              "leflunomide",
+#                                              "sulfasalazine"),
+#                          nameStyle = "{cohort_name}",
+#                          order = "first") |>
+#   mutate(other_csdmard = pmin(hydroxychloroquine,
+#                               leflunomide,
+#                               sulfasalazine))
 
 # csdmard specific cohorts: sulfasalazine -----
 logMessage(message = " -- sulfasalazine cohort")
@@ -173,16 +154,14 @@ cdm$sulfasalazine <- cdm$csdmards |>
   subsetCohorts(cohortId = "sulfasalazine",
                 name = "sulfasalazine") |>
   requireIsFirstEntry(name = "sulfasalazine")  |>
+  requireAge(ageRange = c(18, 150)) |>
   requireInDateRange(dateRange = study_period,
                      name = "sulfasalazine") |>
   requirePriorObservation(365,
                           name = "sulfasalazine") |>
   requireCohortIntersect(targetCohortTable = "psa",
-                         window = c(-Inf, 0),
-                         intersections = c(1, Inf),
-                         name = "sulfasalazine") |>
-  requireCohortIntersect(targetCohortTable = "psa",
-                         window = c(-365, 0),
+                         window = c(-730, 0),
+                         targetEndDate = NULL,
                          intersections = c(1, Inf),
                          name = "sulfasalazine") |>
   requireCohortIntersect(targetCohortTable = "csdmards",
@@ -200,21 +179,17 @@ cdm$sulfasalazine <- cdm$csdmards |>
                                             "methotrexate"),
                          name = "sulfasalazine")
 
-# censor at other drug if started before cohort end (i.e. combinations)
-cdm$sulfasalazine <- cdm$sulfasalazine |>
-  addCohortIntersectDate(targetCohortTable = "csdmards",
-                         targetCohortId =  c("hydroxychloroquine",
-                                             "leflunomide",
-                                             "methotrexate"),
-                         nameStyle = "{cohort_name}",
-                         order = "first") |>
-  mutate(other_csdmard = pmin(hydroxychloroquine,
-                              leflunomide,
-                              methotrexate)) |>
-  exitAtFirstDate(dateColumns = c("cohort_end_date",
-                                  "other_csdmard"),
-                  returnReason = TRUE,
-                  name = "sulfasalazine")
+# # censor at other drug if started before cohort end (i.e. combinations)
+# cdm$sulfasalazine <- cdm$sulfasalazine |>
+#   addCohortIntersectDate(targetCohortTable = "csdmards",
+#                          targetCohortId =  c("hydroxychloroquine",
+#                                              "leflunomide",
+#                                              "methotrexate"),
+#                          nameStyle = "{cohort_name}",
+#                          order = "first") |>
+#   mutate(other_csdmard = pmin(hydroxychloroquine,
+#                               leflunomide,
+#                               methotrexate))
 
 logMessage(message = " -- bind csdmard cohorts")
 cdm <- bind(cdm$hydroxychloroquine,
@@ -228,41 +203,129 @@ logMessage(message = " -- any csdmard cohort")
 cdm$csdmard_study_cohorts <- cdm$csdmard_study |>
   unionCohorts(cohortName = "any_csdmard",
                keepOriginalCohorts = TRUE,
-               name = "csdmard_study_cohorts") |>
-  unionCohorts(cohortName = "ssz_lef_hcq", cohortId = c("sulfasalazine", "leflunomide", "hydroxychloroquine"),
-               keepOriginalCohorts = TRUE,
                name = "csdmard_study_cohorts")
 
 attr(cdm$csdmard_study_cohorts, "cohort_codelist") <- attr(cdm$csdmard_study_cohorts, "cohort_codelist") |>
   dplyr::filter(codelist_type == "index event")
 
-new_treatment_cols <- c("hydroxychloroquine", "leflunomide", "methotrexate", "sulfasalazine", "other_csdmard")
+
+wales_id <- cdm$location|> dplyr::filter(.data$country_source_value == "Wales") |> dplyr::pull(.data$location_id)
+scotland_id <- cdm$location|> dplyr::filter(.data$country_source_value == "Scotland") |> dplyr::pull(.data$location_id)
+ni_id <- cdm$location|> dplyr::filter(.data$country_source_value == "Northern Ireland") |> dplyr::pull(.data$location_id)
+england_id <- cdm$location|> dplyr::filter(!.data$country_source_value %in% c("Wales", "Scotland", "Northern Ireland")) |> dplyr::pull(.data$location_id)
+
+wales_care_sites <- cdm$care_site |> dplyr::filter(location_id %in% wales_id) |> pull(care_site_id)
+scotland_care_sites <- cdm$care_site |> dplyr::filter(location_id %in% scotland_id) |> pull(care_site_id)
+ni_care_sites <- cdm$care_site |> dplyr::filter(location_id %in% ni_id) |> pull(care_site_id)
+england_care_sites <- cdm$care_site |> dplyr::filter(location_id %in% england_id) |> pull(care_site_id)
+
+bmi_codelist <- importCodelist(here::here("codelist", "Comorbidities", "Obesity", "obesity_measurement.csv"), type = "csv")
 cdm$csdmard_study_cohorts <- cdm$csdmard_study_cohorts |>
-  addDeathDays(deathDaysName = "days_to_death",
-               name = "csdmard_study_cohorts") |>
-  addFutureObservation(futureObservationName = "days_to_eoo",
-                       name = "csdmard_study_cohorts") |>
-  mutate(days_to_other_csdmard = clock::date_count_between(start = .data$cohort_start_date, end = .data$other_csdmard, precision = "day"),
-    days_to_death = coalesce(.data$days_to_death, 9999999),
-    days_to_eoo = coalesce(.data$days_to_eoo, 9999999),
-    days_to_other_csdmard = coalesce(.data$days_to_other_csdmard, 9999999),
-    follow_up_days = case_when(
-      (.data$days_to_death <= .data$days_to_eoo) & (.data$days_to_death <= .data$days_to_other_csdmard) ~ .data$days_to_death,
-      (.data$days_to_eoo   <= .data$days_to_other_csdmard) ~ .data$days_to_eoo,
-      TRUE ~ .data$days_to_other_csdmard
-    ),
-    reason_of_censor = case_when(
-      (.data$days_to_death <= .data$days_to_other_csdmard) |  (.data$days_to_eoo <= .data$days_to_other_csdmard) ~ "end_of_observation",
-      TRUE ~ "other_csdmard"
-    )
+  addConceptIntersectField(
+  conceptSet    = list(townsend = 715996L),
+  indexDate     = "cohort_start_date",
+  field         = "value_as_number",
+  window        = list(c(-Inf, 0)),
+  order         = "last",
+  nameStyle     = "townsend",
+  inObservation = FALSE,
+  name = "csdmard_study_cohorts"
+) |>
+  left_join(
+    cdm$person |>
+      dplyr::select("person_id", "race" = "race_source_value"),
+    by = c("subject_id" = "person_id")
   ) |>
-  select(-"days_to_death", -"days_to_eoo", -"days_to_other_csdmard", -all_of(new_treatment_cols)) |>
+  compute(name = "csdmard_study_cohorts") |>
+  left_join(cdm$observation |>
+              filter(observation_concept_id == 903652L,
+                     !is.na(.data$value_as_string)) |>
+              select("person_id", "observation_date", "smoking_status" = "value_as_string") |>
+              distinct(),
+            by = join_by(subject_id == person_id, cohort_start_date >= observation_date)
+              ) |>
+  group_by(subject_id, cohort_definition_id) |>
+  filter(is.na(.data$observation_date) | .data$observation_date == max(.data$observation_date)) |>
+  mutate(n_ss = n(),
+         smoking_status = if_else(n_ss >1, NA_character_, .data$smoking_status) ) |>
+
+  ungroup() |>
+  select(-"observation_date", -"n_ss") |>
+  distinct() |>
+  compute(name = "csdmard_study_cohorts") |>
+  left_join(cdm$observation |>
+              filter(observation_concept_id == 4042860L,
+                     !is.na(.data$value_as_string)) |>
+              select("person_id", "observation_date", "alcol_consumption_status" = "value_as_string") |>
+              distinct(),
+            by = join_by(subject_id == person_id, cohort_start_date >= observation_date)
+  ) |>
+  group_by(subject_id, cohort_definition_id) |>
+  filter(is.na(.data$observation_date) | .data$observation_date == max(.data$observation_date)) |>
+  mutate(n_acs = n(),
+         alcol_consumption_status = if_else(n_acs >1, NA_character_, .data$alcol_consumption_status) ) |>
+
+  ungroup() |>
+  select(-"observation_date", -"n_acs") |>
+  distinct() |>
+  compute(name = "csdmard_study_cohorts") |>
+  left_join(cdm$person |>
+                     dplyr::select("person_id", "care_site_id"),
+                   by = c("subject_id" = "person_id")) |>
+  mutate(country = dplyr::case_when(
+    care_site_id %in% wales_care_sites ~ "Wales",
+    care_site_id %in% scotland_care_sites ~ "Scotland",
+    care_site_id %in% ni_care_sites ~ "Northern Ireland",
+    care_site_id %in% england_care_sites ~ "England",
+    TRUE ~ "Missing"
+  )) |>
+  select(-care_site_id) |>
+  compute(name = "csdmard_study_cohorts") |>
+  addConceptIntersectField(
+    conceptSet    = bmi_codelist,
+    indexDate     = "cohort_start_date",
+    field         = "value_as_number",
+    window        = list(c(-Inf, 0)),
+    order         = "last",
+    nameStyle     = "bmi",
+    inObservation = FALSE,
+    name = "csdmard_study_cohorts"
+  ) |>
+  addCategories(variable = "bmi",
+                missingCategoryValue = "Missing",
+                categories = list("bmi_category" = list(
+                  "Underweight" = c(0, 18.5),
+                  "Healthy weight" = c(18.5, 25),
+                  "Overweight" = c(25, 30),
+                  "Obesity" = c(30, 40),
+                  "Severe Obesity" = c(40, Inf)
+                )),
+                includeUpperBound = FALSE,
+                name = "csdmard_study_cohorts"
+                ) |>
+  mutate(townsend = as.character(.data$townsend),
+         townsend = coalesce(.data$townsend, "Missing"),
+         race = coalesce(.data$race, "Missing"),
+         smoking_status = coalesce(.data$smoking_status, "Missing"),
+         alcol_consumption_status = coalesce(.data$alcol_consumption_status, "Missing"),
+         country = coalesce(.data$country, "Missing"),
+         year = clock::get_year(.data$cohort_start_date)
+         ) |>
+  compute(name = "csdmard_study_cohorts") |>
+  addCategories(variable = "year",
+                missingCategoryValue = "Missing",
+                categories = list("year_group" = list(
+                  "<2000" = c(0, 1999),
+                  "2000-2009" = c(2000, 2009),
+                  "2010-2019" = c(2010, 2019),
+                  "2020-2022" = c(2020, 2022),
+                  ">2022" = c(2023, Inf)
+                )),
+
+                name = "csdmard_study_cohorts"
+  ) |>
+  select(-"year") |>
   compute(name = "csdmard_study_cohorts")
-
-
-
-
-#ADD CO-MORB COHORTS - INC/ PREV STUDY
 
 # Comorbidities cohorts
 como_codes <- importCodelist(here::here("codelist", "Comorbidities", "Comorbidities"), type = "csv")
