@@ -5,7 +5,8 @@ results[["survival"]] <- cdm$csdmard_study_cohorts |>
     competingOutcomeCohortTable = NULL,
     competingOutcomeCohortId = NULL,
     eventGap = 30,
-    estimateGap = 1
+    estimateGap = 1,
+    strata = c("year_group", "country")
   )
 
 

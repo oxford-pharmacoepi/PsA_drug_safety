@@ -219,7 +219,7 @@ scotland_care_sites <- cdm$care_site |> dplyr::filter(location_id %in% scotland_
 ni_care_sites <- cdm$care_site |> dplyr::filter(location_id %in% ni_id) |> pull(care_site_id)
 england_care_sites <- cdm$care_site |> dplyr::filter(location_id %in% england_id) |> pull(care_site_id)
 
-bmi_codelist <- importCodelist(here::here("codelist", "Comorbidities", "Obesity", "obesity_measurement.csv"), type = "csv")
+bmi_codelist <- importCodelist(here::here("codelist", "Comorbidities", "Obesity", "obesity_measurement.csv"), type = "csv")[[1]]
 cdm$csdmard_study_cohorts <- cdm$csdmard_study_cohorts |>
   addConceptIntersectField(
   conceptSet    = list(townsend = 715996L),
@@ -281,16 +281,21 @@ cdm$csdmard_study_cohorts <- cdm$csdmard_study_cohorts |>
   )) |>
   select(-care_site_id) |>
   compute(name = "csdmard_study_cohorts") |>
-  addConceptIntersectField(
-    conceptSet    = bmi_codelist,
-    indexDate     = "cohort_start_date",
-    field         = "value_as_number",
-    window        = list(c(-Inf, 0)),
-    order         = "last",
-    nameStyle     = "bmi",
-    inObservation = FALSE,
-    name = "csdmard_study_cohorts"
-  ) |>
+  left_join(cdm$measurement |>
+              filter(measurement_concept_id %in% bmi_codelist) |>
+              select("person_id","measurement_date",  "bmi" = "value_as_number") |>
+              distinct(),
+              by = join_by(subject_id == person_id, cohort_start_date >= measurement_date)) |>
+  group_by(subject_id, cohort_definition_id) |>
+  filter(measurement_date == max(measurement_date, na.rm = TRUE) | is.na(measurement_date)) |>
+  mutate(n_bmi = n(),
+         bmi = if_else(n_bmi >1, NA_real_, .data$bmi) ) |>
+
+  ungroup() |>
+  select(-"measurement_date", -"n_bmi") |>
+  distinct() |>
+  compute(name = "csdmard_study_cohorts") |>
+  ungroup() |>
   addCategories(variable = "bmi",
                 missingCategoryValue = "Missing",
                 categories = list("bmi_category" = list(
@@ -309,6 +314,7 @@ cdm$csdmard_study_cohorts <- cdm$csdmard_study_cohorts |>
          smoking_status = coalesce(.data$smoking_status, "Missing"),
          alcol_consumption_status = coalesce(.data$alcol_consumption_status, "Missing"),
          country = coalesce(.data$country, "Missing"),
+         bmi_category = coalesce(.data$bmi_category, "Missing"),
          year = clock::get_year(.data$cohort_start_date)
          ) |>
   compute(name = "csdmard_study_cohorts") |>
