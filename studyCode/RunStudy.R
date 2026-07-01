@@ -28,10 +28,6 @@ logMessage("Instantiating study cohorts")
 source(here("cohorts", "instantiateCohorts.R"))
 logMessage("Study cohorts instantiated")
 
-# Cohort counts and attrition ----
-# results[["counts"]] <- summariseCohortCount("...")
-# results[["attrition"]] <- summariseCohortAttrition("...")
-
 # Run analyses ----
 logMessage("Run study analyses")
 source(here("analyses", "cohortCharacteristics.R"))
