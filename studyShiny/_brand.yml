@@ -25,7 +25,7 @@ defaults:
   visOmopResults:
     plot:
       font_family: sans
-      font_size: '11'
+      font_size: 11pt
       background_color: white
       header_color: grey225
       header_text_color: black
@@ -36,7 +36,7 @@ defaults:
       legend_position: right
     table:
       font_family: Arial
-      font_size: '10'
+      font_size: 10pt
       header:
         background_color: grey200
         text_bold: yes
@@ -64,16 +64,16 @@ defaults:
       title:
         background_color: transparent
         border_color: grey225
-        font_size: 15
+        font_size: 15pt
         align: center
         text_bold: yes
       subtitle:
         background_color: transparent
         align: center
         border_color: grey225
-        font_size: 12
+        font_size: 12pt
         text_bold: yes
       body:
         background_color: transparent
         border_color: grey200
-path: /Users/orms1215/Library/R/arm64/4.5/library/visOmopResults/brand/default.yml
+path: /Users/orms1215/Library/Caches/org.R-project.R/R/renv/cache/v5/macos/R-4.5/aarch64-apple-darwin20/visOmopResults/1.5.0/fade996417c3bc001d6bbcda1c788180/visOmopResults/brand/default.yml

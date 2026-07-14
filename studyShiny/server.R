@@ -19,8 +19,8 @@ server <- function(input, output, session) {
     summarise_cohort_attrition = FALSE,
     summarise_characteristics = FALSE,
     summarise_drug_utilisation = FALSE,
-    survival = FALSE,
-    summarise_log_file = FALSE
+    summarise_log_file = FALSE,
+    summarise_discontinuation_as_survival = FALSE
   )
 
 
@@ -178,7 +178,8 @@ server <- function(input, output, session) {
     shiny::bindEvent(
       input$summarise_characteristics_cdm_name,
       input$summarise_characteristics_cohort_name,
-      input$summarise_characteristics_reason_of_censor,
+      input$summarise_characteristics_year_group,
+      input$summarise_characteristics_country,
       input$summarise_characteristics_variable_name,
       input$summarise_characteristics_estimate_name,
       ignoreInit = TRUE
@@ -203,7 +204,10 @@ server <- function(input, output, session) {
         .data$estimate_name %in% input$summarise_characteristics_estimate_name
       ) |>
       omopgenerics::filterGroup(.data$cohort_name %in% input$summarise_characteristics_cohort_name) |>
-      omopgenerics::filterStrata(.data$reason_of_censor %in% input$summarise_characteristics_reason_of_censor)
+      omopgenerics::filterStrata(
+        .data$year_group %in% input$summarise_characteristics_year_group,
+        .data$country %in% input$summarise_characteristics_country
+      )
   })
   getSummariseCharacteristicsTable <- shiny::reactive({
     getSummariseCharacteristicsData() |>
@@ -256,15 +260,12 @@ server <- function(input, output, session) {
     shiny::bindEvent(
       input$summarise_drug_utilisation_cdm_name,
       input$summarise_drug_utilisation_cohort_name,
+      input$summarise_drug_utilisation_year_group,
+      input$summarise_drug_utilisation_country,
       input$summarise_drug_utilisation_concept_set,
       input$summarise_drug_utilisation_ingredient,
       input$summarise_drug_utilisation_variable_name,
       input$summarise_drug_utilisation_estimate_name,
-      input$summarise_drug_utilisation_censor_date,
-      input$summarise_drug_utilisation_cohort_table_name,
-      input$summarise_drug_utilisation_gap_era,
-      input$summarise_drug_utilisation_index_date,
-      input$summarise_drug_utilisation_restrict_incident,
       ignoreInit = TRUE
     )
   shiny::observeEvent(updateButtons$summarise_drug_utilisation, {
@@ -287,17 +288,16 @@ server <- function(input, output, session) {
         .data$estimate_name %in% input$summarise_drug_utilisation_estimate_name
       ) |>
       omopgenerics::filterGroup(.data$cohort_name %in% input$summarise_drug_utilisation_cohort_name) |>
+      omopgenerics::filterStrata(
+        .data$year_group %in% input$summarise_drug_utilisation_year_group,
+        .data$country %in% input$summarise_drug_utilisation_country
+      ) |>
       omopgenerics::filterAdditional(
         .data$concept_set %in% input$summarise_drug_utilisation_concept_set,
         .data$ingredient %in% input$summarise_drug_utilisation_ingredient
-      ) |>
-      omopgenerics::filterSettings(
-        .data$censor_date %in% input$summarise_drug_utilisation_censor_date,
-        .data$cohort_table_name %in% input$summarise_drug_utilisation_cohort_table_name,
-        .data$gap_era %in% input$summarise_drug_utilisation_gap_era,
-        .data$index_date %in% input$summarise_drug_utilisation_index_date,
-        .data$restrict_incident %in% input$summarise_drug_utilisation_restrict_incident
-      )
+      ) 
+    
+    
   })
   getSummariseDrugUtilisationTable <- shiny::reactive({
     getSummariseDrugUtilisationData() |>
@@ -343,201 +343,108 @@ server <- function(input, output, session) {
     }
   )
 
-  # survival -----
+  
+  # summarise_discontinuation_as_survival -----
   ## update message if filter is changed
   shiny::observe({
-    updateButtons$survival <- TRUE
+    updateButtons$summarise_discontinuation_as_survival <- TRUE
   }) |>
     shiny::bindEvent(
-      input$survival_cdm_name,
-      input$survival_target_cohort,
-      input$survival_reason,
-      input$survival_variable_level,
-      input$survival_analysis_type,
-      input$survival_censor_on_cohort_exit,
-      input$survival_competing_outcome,
-      input$survival_follow_up_days,
-      input$survival_minimum_survival_days,
-      input$survival_outcome,
-      input$survival_outcome_date_variable,
-      input$survival_outcome_washout,
+      input$summarise_discontinuation_as_survival_cdm_name,
+      input$summarise_discontinuation_as_survival_cohort_name,
+      input$summarise_discontinuation_as_survival_year_group,
+      input$summarise_discontinuation_as_survival_country,
+      input$summarise_discontinuation_as_survival_estimate_name,
+      input$summarise_discontinuation_as_survival_cohort_survival_version,
+      input$summarise_discontinuation_as_survival_competing_outcome,
+      input$summarise_discontinuation_as_survival_estimate_gap,
+      input$summarise_discontinuation_as_survival_event_gap,
+      input$summarise_discontinuation_as_survival_follow_up_days,
       ignoreInit = TRUE
     )
-  shiny::observeEvent(updateButtons$survival, {
-    if (updateButtons$survival == TRUE) {
-      output$update_message_survival <- shiny::renderUI(updateMessage) # defined in functions.R
+  shiny::observeEvent(updateButtons$summarise_discontinuation_as_survival, {
+    if (updateButtons$summarise_discontinuation_as_survival == TRUE) {
+      output$update_message_summarise_discontinuation_as_survival <- shiny::renderUI(updateMessage) # defined in functions.R
     } else {
-      output$update_message_survival <- shiny::renderUI(NULL)
+      output$update_message_summarise_discontinuation_as_survival <- shiny::renderUI(NULL)
     }
   })
-  shiny::observeEvent(input$update_survival, {
-    updateButtons$survival <- FALSE
+  shiny::observeEvent(input$update_summarise_discontinuation_as_survival, {
+    updateButtons$summarise_discontinuation_as_survival <- FALSE
   })
 
-  ## get survival data
-  getSurvivalData <- shiny::eventReactive(input$update_survival, {
-    data[["survival"]] |>
+  ## get summarise_discontinuation_as_survival data
+  getSummariseDiscontinuationAsSurvivalData <- shiny::eventReactive(input$update_summarise_discontinuation_as_survival, {
+    data[["summarise_discontinuation_as_survival"]] |>
       dplyr::filter(
-        .data$cdm_name %in% input$survival_cdm_name,
-        .data$variable_level %in% input$survival_variable_level
+        .data$cdm_name %in% input$summarise_discontinuation_as_survival_cdm_name,
+        .data$estimate_name %in% input$summarise_discontinuation_as_survival_estimate_name
       ) |>
-      omopgenerics::filterGroup(.data$target_cohort %in% input$survival_target_cohort) |>
-      omopgenerics::filterStrata(.data$reason %in% input$survival_reason) |>
-      omopgenerics::filterSettings(
-        .data$analysis_type %in% input$survival_analysis_type,
-        .data$censor_on_cohort_exit %in% input$survival_censor_on_cohort_exit,
-        .data$competing_outcome %in% input$survival_competing_outcome,
-        .data$follow_up_days %in% input$survival_follow_up_days,
-        .data$minimum_survival_days %in% input$survival_minimum_survival_days,
-        .data$outcome %in% input$survival_outcome,
-        .data$outcome_date_variable %in% input$survival_outcome_date_variable,
-        .data$outcome_washout %in% input$survival_outcome_washout
+      omopgenerics::filterGroup(.data$cohort_name %in% input$summarise_discontinuation_as_survival_cohort_name) |>
+      omopgenerics::filterStrata(
+        .data$year_group %in% input$summarise_discontinuation_as_survival_year_group,
+        .data$country %in% input$summarise_discontinuation_as_survival_country
       )
   })
-  getSurvivalTableSurvival <- shiny::reactive({
-    getSurvivalData() |>
-      CohortSurvival::tableSurvival(
-        timeScale = input$survival_table_survival_time_scale,
-        type = "gt"
+  getSummariseDiscontinuationAsSurvivalTable <- shiny::reactive({
+    getSummariseDiscontinuationAsSurvivalData() |>
+      DrugUtilisation::tableDiscontinuationAsSurvival(
+        header = input$summarise_discontinuation_as_survival_table_header,
+        group = input$summarise_discontinuation_as_survival_table_group_column,
+        hide = input$summarise_discontinuation_as_survival_table_hide, 
+        gapSummary = as.logical(input$summarise_discontinuation_as_survival_gap_summary)
       )
   })
-  output$survival_table_survival <- gt::render_gt({
-    getSurvivalTableSurvival()
+  output$summarise_discontinuation_as_survival_table <- gt::render_gt({
+    getSummariseDiscontinuationAsSurvivalTable()
   })
-  output$survival_table_survival_download <- shiny::downloadHandler(
-    filename = paste0("table_survival_summary.", input$survival_table_survival_format),
+  output$summarise_discontinuation_as_survival_table_download <- shiny::downloadHandler(
+    filename = paste0("table.", input$summarise_discontinuation_as_survival_table_format),
     content = function(file) {
-      gt::gtsave(getSurvivalTableSurvival(), file)
+      gt::gtsave(getSummariseDiscontinuationAsSurvivalTable(), file)
     }
   )
-  getSurvivalTableEvents <- shiny::reactive({
-    getSurvivalData() |>
-      CohortSurvival::tableSurvivalEvents(
-        type = "gt"
-      )
-  })
-  output$survival_table_events <- gt::render_gt({
-    getSurvivalTableEvents()
-  })
-  output$survival_table_events_download <- shiny::downloadHandler(
-    filename = paste0("table_survival_events.", input$survival_table_events_format),
-    content = function(file) {
-      gt::gtsave(getSurvivalTableEvents(), file)
-    }
-  )
-  getSurvivalTableAttrition <- shiny::reactive({
-    getSurvivalData() |>
-      CohortSurvival::tableSurvivalAttrition(
-        type = "gt"
-      )
-  })
-  output$survival_table_attrition <- gt::render_gt({
-    getSurvivalTableAttrition()
-  })
-  output$survival_table_attrition_download <- shiny::downloadHandler(
-    filename = paste0("table_survival_attrition.", input$survival_table_attrition_format),
-    content = function(file) {
-      gt::gtsave(getSurvivalTableAttrition(), file)
-    }
-  )
-  getSurvivalPlotSurvival <- shiny::reactive({
-    getSurvivalData() |>
-      CohortSurvival::plotSurvival(
-        facet = input$survival_plot_survival_facet,
-        colour = input$survival_plot_survival_colour,
-        cumulativeFailure = input$survival_plot_survival_cumulative_failure,
-        logLog = input$survival_plot_survival_log_log,
-        timeScale = input$survival_plot_survival_time_scale
-      )
-  })
-  output$survival_plot_survival <- shiny::renderUI({
-    x <- getSurvivalPlotSurvival()
-    renderInteractivePlot(x, input$survival_plot_survival_interactive)
-  })
-  output$survival_plot_survival_download <- shiny::downloadHandler(
-    filename = "plot_survival.png",
-    content = function(file) {
-      ggplot2::ggsave(
-        filename = file,
-        plot = getSurvivalPlotSurvival(),
-        width = as.numeric(input$survival_plot_survival_width),
-        height = as.numeric(input$survival_plot_survival_height),
-        units = input$survival_plot_survival_units,
-        dpi = as.numeric(input$survival_plot_survival_dpi)
-      )
-    }
-  )
-
-  # summarise_log_file -----
-  ## update message if filter is changed
-  shiny::observe({
-    updateButtons$summarise_log_file <- TRUE
-  }) |>
-    shiny::bindEvent(
-      input$summarise_log_file_cdm_name,
-      input$summarise_log_file_variable_name,
-      ignoreInit = TRUE
+  getSummariseDiscontinuationAsSurvivalPlot <- shiny::reactive({
+    result <- getSummariseDiscontinuationAsSurvivalData()
+    p <- DrugUtilisation::plotDiscontinuationAsSurvival(
+      result,
+      facet = input$summarise_discontinuation_as_survival_plot_facet,
+      colour = input$summarise_discontinuation_as_survival_plot_colour,
+      ribbon = TRUE,
+      style = NULL
     )
-  shiny::observeEvent(updateButtons$summarise_log_file, {
-    if (updateButtons$summarise_log_file == TRUE) {
-      output$update_message_summarise_log_file <- shiny::renderUI(updateMessage) # defined in functions.R
-    } else {
-      output$update_message_summarise_log_file <- shiny::renderUI(NULL)
+     if(input$summarise_discontinuation_as_survival_plot_x_ax == "Months"){
+      p <-p +
+        scale_x_continuous(
+          name = "Time (months)",
+          breaks = scales::breaks_pretty(n = 10),
+          labels = function(x) round(x / 30.44)
+        ) 
+    } else if(input$summarise_discontinuation_as_survival_plot_x_ax == "Years") {
+      p<- p +
+        scale_x_continuous(
+          name = "Time (Years)",
+          breaks = scales::breaks_pretty(n = 10),
+          labels = function(x) round(x / 365.25)
+        ) 
     }
+    p
+    
   })
-  shiny::observeEvent(input$update_summarise_log_file, {
-    updateButtons$summarise_log_file <- FALSE
+  output$summarise_discontinuation_as_survival_plot <- shiny::renderUI({
+    x <- getSummariseDiscontinuationAsSurvivalPlot()
+    renderInteractivePlot(x, input$summarise_discontinuation_as_survival_plot_interactive)
   })
-
-  ## get summarise_log_file data
-  getSummariseLogFileData <- shiny::eventReactive(input$update_summarise_log_file, {
-    data[["summarise_log_file"]] |>
-      dplyr::filter(
-        .data$cdm_name %in% input$summarise_log_file_cdm_name,
-        .data$variable_name %in% input$summarise_log_file_variable_name
-      )
-  })
-  getSummariseLogFileTable <- shiny::reactive({
-    getSummariseLogFileData() |>
-      dplyr::filter(.data$estimate_name == "date_time") |>
-      visOmopResults::visOmopTable(
-        header = "cdm_name",
-        hide = c("variable_level", "estimate_name")
-      )
-  })
-  output$summarise_log_file_table <- gt::render_gt({
-    getSummariseLogFileTable()
-  })
-  output$summarise_log_file_table_download <- shiny::downloadHandler(
-    filename = paste0("table_log.", input$summarise_log_file_table_format),
-    content = function(file) {
-      gt::gtsave(getSummariseLogFileTable(), file)
-    }
-  )
-  getSummariseLogFilePlot <- shiny::reactive({
-    getSummariseLogFileData() |>
-      dplyr::filter(.data$estimate_name == "elapsed_time") |>
-      visOmopResults::barPlot(
-        x = c("log_id", "variable_name"),
-        y = "elapsed_time",
-        colour = "cdm_name",
-        position = input$summarise_log_file_plot_position
-      )
-  })
-  output$summarise_log_file_plot <- shiny::renderUI({
-    x <- getSummariseLogFilePlot()
-    renderInteractivePlot(x, input$summarise_log_file_plot_interactive)
-  })
-  output$summarise_log_file_plot_download <- shiny::downloadHandler(
-    filename = "plot_logs.png",
+  output$summarise_discontinuation_as_survival_plot_download <- shiny::downloadHandler(
+    filename = "plot_discontinuation_as_survival.png",
     content = function(file) {
       ggplot2::ggsave(
         filename = file,
-        plot = getSummariseLogFilePlot(),
-        width = as.numeric(input$summarise_log_file_plot_width),
-        height = as.numeric(input$summarise_log_file_plot_height),
-        units = input$summarise_log_file_plot_units,
-        dpi = as.numeric(input$summarise_log_file_plot_dpi)
+        plot = getSummariseDiscontinuationAsSurvivalPlot(),
+        width = as.numeric(input$summarise_discontinuation_as_survival_plot_width),
+        height = as.numeric(input$summarise_discontinuation_as_survival_plot_height),
+        units = input$summarise_discontinuation_as_survival_plot_units,
+        dpi = as.numeric(input$summarise_discontinuation_as_survival_plot_dpi)
       )
     }
   )
