@@ -33,7 +33,7 @@ results[["overlap"]] <- summariseCohortOverlap(cdm$csdmard_study_cohorts)
 results[["tableone"]] <-
   cdm$csdmard_study_cohorts |>
   CohortCharacteristics::summariseCharacteristics(
-    strata = c("year_group", "country"),
+    strata = list("year_group", "country"),
     ageGroup = list(
       "18-19" = c(18, 19),
       "20-29" = c(20, 29),
@@ -61,5 +61,6 @@ results[["tableone"]] <-
   ),
   otherVariables = c("townsend", "race", "smoking_status", "alcol_consumption_status", "country","bmi", "bmi_category")
   )
+
 
 
