@@ -10,7 +10,7 @@ ui <- bslib::page_navbar(
       class = "me-3",
       alt = "logo"
     ),
-    "PsA Drug Safety"
+    ""
   ),
   theme = bslib::bs_theme(brand = TRUE),
   shiny::tags$style(HTML(
@@ -294,7 +294,7 @@ ui <- bslib::page_navbar(
                     ),
                     sortable::add_rank_list(
                       text = "Hide",
-                      labels = c("variable_level", "reason_id", "estimate_name", "cdm_version", "cohort_definition_id", "gap", "min_prior_observation", "table_name", "vocabulary_version"),
+                      labels = c("variable_level", "reason_id", "estimate_name", "age_range", "cdm_version", "cohort_definition_id", "gap", "min_prior_observation", "table_name", "vocabulary_version"),
                       input_id = "summarise_cohort_attrition_table_hide"
                     )
                   ),
@@ -374,10 +374,18 @@ ui <- bslib::page_navbar(
             options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
           ),
           shinyWidgets::pickerInput(
-            inputId = "summarise_characteristics_reason_of_censor",
-            label = "Reason of censor",
-            choices = choices$summarise_characteristics_reason_of_censor,
-            selected = selected$summarise_characteristics_reason_of_censor,
+            inputId = "summarise_characteristics_year_group",
+            label = "Year group",
+            choices = choices$summarise_characteristics_year_group,
+            selected = "overall",
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "summarise_characteristics_country",
+            label = "Country",
+            choices = choices$summarise_characteristics_country,
+            selected = "overall",
             multiple = TRUE,
             options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
           ),
@@ -425,7 +433,7 @@ ui <- bslib::page_navbar(
                     header = NULL,
                     sortable::add_rank_list(
                       text = "None",
-                      labels = c("reason_of_censor", "variable_name", "variable_level", "estimate_name"),
+                      labels = c("year_group", "country", "variable_name", "variable_level", "estimate_name"),
                       input_id = "summarise_characteristics_table_none"
                     ),
                     sortable::add_rank_list(
@@ -503,7 +511,7 @@ ui <- bslib::page_navbar(
                   shinyWidgets::pickerInput(
                     inputId = "summarise_characteristics_plot_facet",
                     label = "Facet",
-                    choices = c("cdm_name", "cohort_name", "reason_of_censor"),
+                    choices = c("cdm_name", "cohort_name", "year_group", "country"),
                     selected = "cdm_name",
                     multiple = TRUE,
                     options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
@@ -511,7 +519,7 @@ ui <- bslib::page_navbar(
                   shinyWidgets::pickerInput(
                     inputId = "summarise_characteristics_plot_colour",
                     label = "Colour",
-                    choices = c("cdm_name", "cohort_name", "reason_of_censor"),
+                    choices = c("cdm_name", "cohort_name", "year_group", "country"),
                     selected = "cohort_name",
                     multiple = TRUE,
                     options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
@@ -563,6 +571,22 @@ ui <- bslib::page_navbar(
             options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
           ),
           shinyWidgets::pickerInput(
+            inputId = "summarise_drug_utilisation_year_group",
+            label = "Year group",
+            choices = choices$summarise_drug_utilisation_year_group,
+            selected = "overall",
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "summarise_drug_utilisation_country",
+            label = "Country",
+            choices = choices$summarise_drug_utilisation_country,
+            selected = "overall",
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
             inputId = "summarise_drug_utilisation_concept_set",
             label = "Concept set",
             choices = choices$summarise_drug_utilisation_concept_set,
@@ -591,46 +615,6 @@ ui <- bslib::page_navbar(
             label = "Estimate name",
             choices = choices$summarise_drug_utilisation_estimate_name,
             selected = selected$summarise_drug_utilisation_estimate_name,
-            multiple = TRUE,
-            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-          ),
-          shinyWidgets::pickerInput(
-            inputId = "summarise_drug_utilisation_censor_date",
-            label = "Censor date",
-            choices = choices$summarise_drug_utilisation_censor_date,
-            selected = selected$summarise_drug_utilisation_censor_date,
-            multiple = TRUE,
-            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-          ),
-          shinyWidgets::pickerInput(
-            inputId = "summarise_drug_utilisation_cohort_table_name",
-            label = "Cohort table name",
-            choices = choices$summarise_drug_utilisation_cohort_table_name,
-            selected = selected$summarise_drug_utilisation_cohort_table_name,
-            multiple = TRUE,
-            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-          ),
-          shinyWidgets::pickerInput(
-            inputId = "summarise_drug_utilisation_gap_era",
-            label = "Gap era",
-            choices = choices$summarise_drug_utilisation_gap_era,
-            selected = selected$summarise_drug_utilisation_gap_era,
-            multiple = TRUE,
-            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-          ),
-          shinyWidgets::pickerInput(
-            inputId = "summarise_drug_utilisation_index_date",
-            label = "Index date",
-            choices = choices$summarise_drug_utilisation_index_date,
-            selected = selected$summarise_drug_utilisation_index_date,
-            multiple = TRUE,
-            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-          ),
-          shinyWidgets::pickerInput(
-            inputId = "summarise_drug_utilisation_restrict_incident",
-            label = "Restrict incident",
-            choices = choices$summarise_drug_utilisation_restrict_incident,
-            selected = selected$summarise_drug_utilisation_restrict_incident,
             multiple = TRUE,
             options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
           ),
@@ -672,7 +656,7 @@ ui <- bslib::page_navbar(
                     ),
                     sortable::add_rank_list(
                       text = "Group columns",
-                      labels = "cohort_name",
+                      labels = c("cohort_name", "year_group", "country"),
                       input_id = "summarise_drug_utilisation_table_group_column"
                     ),
                     sortable::add_rank_list(
@@ -747,19 +731,20 @@ ui <- bslib::page_navbar(
                   shinyWidgets::pickerInput(
                     inputId = "summarise_drug_utilisation_plot_facet",
                     label = "Facet",
-                    choices = c("cdm_name", "cohort_name", "concept_set", "ingredient", "censor_date", "cohort_table_name", "gap_era", "index_date", "restrict_incident"),
-                    selected = character(),
+                    choices = c("cdm_name", "cohort_name", "year_group", "country"),
+                    selected = c("year_group", "country"),
                     multiple = TRUE,
                     options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
                   ),
                   shinyWidgets::pickerInput(
                     inputId = "summarise_drug_utilisation_plot_colour",
                     label = "Colour",
-                    choices = c("cdm_name", "cohort_name", "concept_set", "ingredient", "censor_date", "cohort_table_name", "gap_era", "index_date", "restrict_incident"),
+                    choices = c("cdm_name", "cohort_name", "year_group", "country"),
                     selected = "cohort_name",
                     multiple = TRUE,
                     options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
                   ),
+                  
                   position = "right"
                 ),
                 shiny::uiOutput("summarise_drug_utilisation_plot") |>
@@ -769,401 +754,198 @@ ui <- bslib::page_navbar(
           )
         )
       )
-    )
-  ),
-  bslib::nav_panel(
-    title = "Survival Analyses",
-    icon = shiny::icon("stairs"),
-    bslib::layout_sidebar(
-      sidebar = bslib::sidebar(
-        bslib::card(
-          class = "sticky-top-btn",
-          bslib::card_body(
-            shiny::actionButton(
-              inputId = "update_survival",
-              label = "Update content",
-              width = "100%"
-            ),
-            uiOutput(outputId = "update_message_survival")
-          )
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "survival_cdm_name",
-          label = "CDM name",
-          choices = choices$survival_cdm_name,
-          selected = selected$survival_cdm_name,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "survival_target_cohort",
-          label = "Target cohort",
-          choices = choices$survival_target_cohort,
-          selected = selected$survival_target_cohort,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "survival_reason",
-          label = "Reason",
-          choices = choices$survival_reason,
-          selected = selected$survival_reason,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "survival_variable_level",
-          label = "Variable level",
-          choices = choices$survival_variable_level,
-          selected = selected$survival_variable_level,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "survival_analysis_type",
-          label = "Analysis type",
-          choices = choices$survival_analysis_type,
-          selected = selected$survival_analysis_type,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "survival_censor_on_cohort_exit",
-          label = "Censor on cohort exit",
-          choices = choices$survival_censor_on_cohort_exit,
-          selected = selected$survival_censor_on_cohort_exit,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "survival_competing_outcome",
-          label = "Competing outcome",
-          choices = choices$survival_competing_outcome,
-          selected = selected$survival_competing_outcome,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "survival_follow_up_days",
-          label = "Follow up days",
-          choices = choices$survival_follow_up_days,
-          selected = selected$survival_follow_up_days,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "survival_minimum_survival_days",
-          label = "Minimum survival days",
-          choices = choices$survival_minimum_survival_days,
-          selected = selected$survival_minimum_survival_days,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "survival_outcome",
-          label = "Outcome",
-          choices = choices$survival_outcome,
-          selected = selected$survival_outcome,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "survival_outcome_date_variable",
-          label = "Outcome date variable",
-          choices = choices$survival_outcome_date_variable,
-          selected = selected$survival_outcome_date_variable,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "survival_outcome_washout",
-          label = "Outcome washout",
-          choices = choices$survival_outcome_washout,
-          selected = selected$survival_outcome_washout,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        position = "left"
-      ),
-      bslib::navset_card_tab(
-        bslib::nav_panel(
-          title = "Table Summary",
+    ),
+    bslib::nav_panel(
+      title = "Drug discontinuation as survival",
+      icon = shiny::icon("chart-line"),
+      bslib::layout_sidebar(
+        sidebar = bslib::sidebar(
           bslib::card(
-            full_screen = TRUE,
-            bslib::card_header(
-              bslib::popover(
-                shiny::icon("download"),
-                shinyWidgets::pickerInput(
-                  inputId = "survival_table_survival_format",
-                  label = "Format",
-                  choices = c("docx", "png", "pdf", "html"),
-                  selected = "docx",
-                  multiple = FALSE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-                ),
-                shiny::downloadButton(outputId = "survival_table_survival_download", label = "Download table")
+            class = "sticky-top-btn",
+            bslib::card_body(
+              shiny::actionButton(
+                inputId = "update_summarise_discontinuation_as_survival",
+                label = "Update content",
+                width = "100%"
               ),
-              class = "text-end"
-            ),
-            bslib::layout_sidebar(
-              sidebar = bslib::sidebar(
-                shinyWidgets::pickerInput(
-                  inputId = "survival_table_survival_time_scale",
-                  label = "Time Scale",
-                  choices = c("days", "months", "years"),
-                  selected = "days",
-                  multiple = FALSE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-                ),
-                position = "right"
-              ),
-              gt::gt_output("survival_table_survival") |>
-                shinycssloaders::withSpinner()
+              uiOutput(outputId = "update_message_summarise_discontinuation_as_survival")
             )
-          )
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "summarise_discontinuation_as_survival_cdm_name",
+            label = "CDM name",
+            choices = choices$summarise_discontinuation_as_survival_cdm_name,
+            selected = selected$summarise_discontinuation_as_survival_cdm_name,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "summarise_discontinuation_as_survival_cohort_name",
+            label = "Cohort name",
+            choices = choices$summarise_discontinuation_as_survival_cohort_name,
+            selected = selected$summarise_discontinuation_as_survival_cohort_name,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "summarise_discontinuation_as_survival_year_group",
+            label = "Year group",
+            choices = choices$summarise_discontinuation_as_survival_year_group,
+            selected = "overall",
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "summarise_discontinuation_as_survival_country",
+            label = "Country",
+            choices = choices$summarise_discontinuation_as_survival_country,
+            selected = "overall",
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "summarise_discontinuation_as_survival_estimate_name",
+            label = "Estimate name",
+            choices = choices$summarise_discontinuation_as_survival_estimate_name,
+            selected = selected$summarise_discontinuation_as_survival_estimate_name,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          
+          position = "left"
         ),
-        bslib::nav_panel(
-          title = "Table Events",
-          bslib::card(
-            full_screen = TRUE,
-            bslib::card_header(
-              bslib::popover(
-                shiny::icon("download"),
-                shinyWidgets::pickerInput(
-                  inputId = "survival_table_events_format",
-                  label = "Format",
-                  choices = c("docx", "png", "pdf", "html"),
-                  selected = "docx",
-                  multiple = FALSE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+        bslib::navset_card_tab(
+          bslib::nav_panel(
+            title = "Table",
+            bslib::card(
+              full_screen = TRUE,
+              bslib::card_header(
+                bslib::popover(
+                  shiny::icon("download"),
+                  shinyWidgets::pickerInput(
+                    inputId = "summarise_discontinuation_as_survival_table_format",
+                    label = "Format",
+                    choices = c("docx", "png", "pdf", "html"),
+                    selected = "docx",
+                    multiple = FALSE,
+                    options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+                  ),
+                  shiny::downloadButton(outputId = "summarise_discontinuation_as_survival_table_download", label = "Download table")
                 ),
-                shiny::downloadButton(outputId = "survival_table_events_download", label = "Download table")
+                class = "text-end"
               ),
-              class = "text-end"
-            ),
-            gt::gt_output("survival_table_events") |>
-              shinycssloaders::withSpinner()
-          )
-        ),
-        bslib::nav_panel(
-          title = "Table Attrition",
-          bslib::card(
-            full_screen = TRUE,
-            bslib::card_header(
-              bslib::popover(
-                shiny::icon("download"),
-                shinyWidgets::pickerInput(
-                  inputId = "survival_table_attrition_format",
-                  label = "Format",
-                  choices = c("docx", "png", "pdf", "html"),
-                  selected = "docx",
-                  multiple = FALSE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+              bslib::layout_sidebar(
+                sidebar = bslib::sidebar(
+                  shinyWidgets::pickerInput(
+                    inputId = "summarise_discontinuation_as_survival_gap_summary",
+                    label = "Gap Summary",
+                    choices = c("TRUE", "FALSE"),
+                    selected = "FALSE",
+                    multiple = FALSE,
+                    options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+                  ),
+                  sortable::bucket_list(
+                    header = NULL,
+                    sortable::add_rank_list(
+                      text = "None",
+                      labels = c(  "variable_name", "estimate_name"),
+                      input_id = "summarise_discontinuation_as_survival_table_none"
+                    ),
+                    sortable::add_rank_list(
+                      text = "Header",
+                      labels = c("cdm_name"),
+                      input_id = "summarise_discontinuation_as_survival_table_header"
+                    ),
+                    sortable::add_rank_list(
+                      text = "Group columns",
+                      labels = c("cohort_name","year_group", "country" ),
+                      input_id = "summarise_discontinuation_as_survival_table_group_column"
+                    ),
+                    sortable::add_rank_list(
+                      text = "Hide",
+                      labels = c("variable_level", "competing_outcome", "estimate_gap",
+                                 "event_gap", "follow_up_days", "cohort_survival_version"),
+                      input_id = "summarise_discontinuation_as_survival_table_hide"
+                    ), 
+                    
+                  ),
+                  position = "right"
                 ),
-                shiny::downloadButton(outputId = "survival_table_attrition_download", label = "Download table")
-              ),
-              class = "text-end"
-            ),
-            gt::gt_output("survival_table_attrition") |>
-              shinycssloaders::withSpinner()
-          )
-        ),
-        bslib::nav_panel(
-          title = "Plot Survival",
-          bslib::card(
-            full_screen = TRUE,
-            bslib::card_header(
-              bslib::popover(
-                shiny::icon("download"),
-                shiny::numericInput(
-                  inputId = "survival_plot_survival_width",
-                  label = "Width",
-                  value = 15
-                ),
-                shiny::numericInput(
-                  inputId = "survival_plot_survival_height",
-                  label = "Height",
-                  value = 15
-                ),
-                shinyWidgets::pickerInput(
-                  inputId = "survival_plot_survival_units",
-                  label = "Units",
-                  choices = c("px", "cm", "inch"),
-                  selected = "cm",
-                  multiple = FALSE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-                ),
-                shiny::numericInput(
-                  inputId = "survival_plot_survival_dpi",
-                  label = "DPI",
-                  value = 300
-                ),
-                shiny::downloadButton(outputId = "survival_plot_survival_download", label = "Download plot")
-              ),
-              class = "text-end"
-            ),
-            bslib::layout_sidebar(
-              sidebar = bslib::sidebar(
-                shinyWidgets::materialSwitch(
-                  inputId = "survival_plot_survival_interactive",
-                  label = "Interactive",
-                  value = TRUE
-                ),
-                shinyWidgets::materialSwitch(
-                  inputId = "survival_plot_survival_cumulative_failure",
-                  label = "Cumulative failure",
-                  value = FALSE
-                ),
-                shinyWidgets::materialSwitch(
-                  inputId = "survival_plot_survival_log_log",
-                  label = "Log-Log plot",
-                  value = FALSE
-                ),
-                shinyWidgets::pickerInput(
-                  inputId = "survival_plot_survival_time_scale",
-                  label = "Time Scale",
-                  choices = c("days", "months", "years"),
-                  selected = "days",
-                  multiple = FALSE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-                ),
-                shinyWidgets::pickerInput(
-                  inputId = "survival_plot_survival_facet",
-                  label = "Facet",
-                  choices = c("cdm_name", "target_cohort", "reason", "time", "reason_id", "analysis_type", "censor_on_cohort_exit", "competing_outcome", "eventgap", "follow_up_days", "minimum_survival_days", "outcome", "outcome_date_variable", "outcome_washout"),
-                  selected = "cdm_name",
-                  multiple = TRUE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-                ),
-                shinyWidgets::pickerInput(
-                  inputId = "survival_plot_survival_colour",
-                  label = "Colour",
-                  choices = c("cdm_name", "target_cohort", "reason", "time", "reason_id", "analysis_type", "censor_on_cohort_exit", "competing_outcome", "eventgap", "follow_up_days", "minimum_survival_days", "outcome", "outcome_date_variable", "outcome_washout"),
-                  selected = "target_cohort",
-                  multiple = TRUE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-                ),
-                position = "right"
-              ),
-              shiny::uiOutput("survival_plot_survival") |>
-                shinycssloaders::withSpinner()
+                gt::gt_output("summarise_discontinuation_as_survival_table") |>
+                  shinycssloaders::withSpinner()
+              )
             )
-          )
-        )
-      )
-    )
-  ),
-  bslib::nav_panel(
-    title = "Logs",
-    icon = shiny::icon("clipboard-list"),
-    bslib::layout_sidebar(
-      sidebar = bslib::sidebar(
-        bslib::card(
-          class = "sticky-top-btn",
-          bslib::card_body(
-            shiny::actionButton(
-              inputId = "update_summarise_log_file",
-              label = "Update content",
-              width = "100%"
-            ),
-            uiOutput(outputId = "update_message_summarise_log_file")
-          )
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "summarise_log_file_cdm_name",
-          label = "CDM name",
-          choices = choices$summarise_log_file_cdm_name,
-          selected = selected$summarise_log_file_cdm_name,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "summarise_log_file_variable_name",
-          label = "Variable name",
-          choices = choices$summarise_log_file_variable_name,
-          selected = selected$summarise_log_file_variable_name,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        position = "left"
-      ),
-      bslib::navset_card_tab(
-        bslib::nav_panel(
-          title = "Table Logs",
-          bslib::card(
-            full_screen = TRUE,
-            bslib::card_header(
-              bslib::popover(
-                shiny::icon("download"),
-                shinyWidgets::pickerInput(
-                  inputId = "summarise_log_file_table_format",
-                  label = "Format",
-                  choices = c("docx", "png", "pdf", "html"),
-                  selected = "docx",
-                  multiple = FALSE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          bslib::nav_panel(
+            title = "Plot",
+            bslib::card(
+              full_screen = TRUE,
+              bslib::card_header(
+                bslib::popover(
+                  shiny::icon("download"),
+                  shiny::numericInput(
+                    inputId = "summarise_discontinuation_as_survival_plot_width",
+                    label = "Width",
+                    value = 15
+                  ),
+                  shiny::numericInput(
+                    inputId = "summarise_discontinuation_as_survival_plot_height",
+                    label = "Height",
+                    value = 15
+                  ),
+                  shinyWidgets::pickerInput(
+                    inputId = "summarise_discontinuation_as_survival_plot_units",
+                    label = "Units",
+                    choices = c("px", "cm", "inch"),
+                    selected = "cm",
+                    multiple = FALSE,
+                    options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+                  ),
+                  shiny::numericInput(
+                    inputId = "summarise_discontinuation_as_survival_plot_dpi",
+                    label = "DPI",
+                    value = 300
+                  ),
+                  shiny::downloadButton(outputId = "summarise_discontinuation_as_survival_plot_download", label = "Download plot")
                 ),
-                shiny::downloadButton(outputId = "summarise_log_file_table_download", label = "Download table")
+                class = "text-end"
               ),
-              class = "text-end"
-            ),
-            gt::gt_output("summarise_log_file_table") |>
-              shinycssloaders::withSpinner()
-          )
-        ),
-        bslib::nav_panel(
-          title = "Plot Timing",
-          bslib::card(
-            full_screen = TRUE,
-            bslib::card_header(
-              bslib::popover(
-                shiny::icon("download"),
-                shiny::numericInput(
-                  inputId = "summarise_log_file_plot_width",
-                  label = "Width",
-                  value = 15
+              bslib::layout_sidebar(
+                sidebar = bslib::sidebar(
+                  shinyWidgets::materialSwitch(
+                    inputId = "summarise_discontinuation_as_survival_plot_interactive",
+                    label = "Interactive",
+                    value = TRUE
+                  ),
+                  shinyWidgets::pickerInput(
+                    inputId = "summarise_discontinuation_as_survival_plot_facet",
+                    label = "Facet",
+                    choices = c("cdm_name", "cohort_name", "year_group", "country", "variable_name"),
+                    selected = c("cohort_name"),
+                    multiple = TRUE,
+                    options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+                  ),
+                  shinyWidgets::pickerInput(
+                    inputId = "summarise_discontinuation_as_survival_plot_colour",
+                    label = "Colour",
+                    choices = c("cdm_name", "cohort_name", "year_group", "country"),
+                    selected = "cohort_name",
+                    multiple = TRUE,
+                    options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+                  ),
+                  shinyWidgets::pickerInput(
+                    inputId = "summarise_discontinuation_as_survival_plot_x_ax",
+                    label = "X ax",
+                    choices = c("Days", "Months", "Years"),
+                    selected = "Days",
+                    multiple = FALSE,
+                    options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+                  ),
+                  position = "right"
                 ),
-                shiny::numericInput(
-                  inputId = "summarise_log_file_plot_height",
-                  label = "Height",
-                  value = 15
-                ),
-                shinyWidgets::pickerInput(
-                  inputId = "summarise_log_file_plot_units",
-                  label = "Units",
-                  choices = c("px", "cm", "inch"),
-                  selected = "cm",
-                  multiple = FALSE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-                ),
-                shiny::numericInput(
-                  inputId = "summarise_log_file_plot_dpi",
-                  label = "DPI",
-                  value = 300
-                ),
-                shiny::downloadButton(outputId = "summarise_log_file_plot_download", label = "Download plot")
-              ),
-              class = "text-end"
-            ),
-            bslib::layout_sidebar(
-              sidebar = bslib::sidebar(
-                shinyWidgets::materialSwitch(
-                  inputId = "summarise_log_file_plot_interactive",
-                  label = "Interactive",
-                  value = TRUE
-                ),
-                shinyWidgets::pickerInput(
-                  inputId = "summarise_log_file_plot_position",
-                  label = "Columns",
-                  choices = c("dodge", "stack"),
-                  selected = "stack",
-                  multiple = FALSE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-                ),
-                position = "right"
-              ),
-              shiny::uiOutput("summarise_log_file_plot") |>
-                shinycssloaders::withSpinner()
+                shiny::uiOutput("summarise_discontinuation_as_survival_plot") |>
+                  shinycssloaders::withSpinner()
+              )
             )
           )
         )

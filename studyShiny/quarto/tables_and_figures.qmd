@@ -1,0 +1,242 @@
+---
+title: "tables_and_figures"
+format: docx
+editor: visual
+---
+
+```{r, setup, include=FALSE}
+# hide messages/warnings and set default figure size & resolution
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE,
+  # size in inches (use sensible values for Word)
+  fig.width = 9,
+  fig.height = 6,
+  dpi = 300,
+  # for Word: control rendered image size (inches); change if you prefer
+  out.width = "6in"
+)
+
+```
+
+```{r}
+library(here)
+library(visOmopResults)
+library(omopgenerics)
+library(CohortCharacteristics)
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+tableType <- "flextable"
+plotType <- "ggplot"
+setGlobalPlotOptions(type = plotType)
+setGlobalTableOptions(type = tableType)
+```
+
+```{r, echo=FALSE}
+fileData <- here("data", "studyData.RData")
+
+load(fileData)
+```
+
+## tb1
+
+```{r}
+cohort_order <- c("Methotrexate", "Sulfasalazine", "Leflunomide", "Hydroxychloroquine")
+
+variables <- c("Number subjects", "Sex", "Age", "Age group", "Race", 
+               "Townsend", "Country", "Bmi", "Bmi category", "Smoking status",
+               "Alcol consumption status", "Comorbidities (anytime prior)", "Future observation")
+
+variable_labels <- c(
+  "Number subjects" = "Number of subjects",
+  "Sex"             = "Sex",
+  "Age"             = "Age",
+  "Age group"       = "Age group",
+  "Race"            = "Ethnicity",
+  "Townsend"        = "Townsend deprivation index",
+  "Country"         = "UK Country",
+  "Bmi"             = "BMI",
+  "Bmi category"    = "BMI category",
+  "Smoking status"  = "Smoking status", 
+  "Alcol consumption status" = "Alcol consumption status", 
+  "Comorbidities (anytime prior)" = "Comorbidities (anytime prior)", 
+  "Future observation" = "Follow-up time"
+)
+
+standard_estimate_names <- c(
+  `N (%)` = "<count> (<percentage>)",
+  N = "<count>",
+  `Median [Q25 - Q75]` = "<median> [<q25> - <q75>]",
+  `Mean (SD)` = "<mean> (<sd>)",
+  Range = "<min> to <max>"
+)
+
+comorbidity_order <- c(
+  "Obesity",
+  "Dyslipidemia",
+  "Hypercholesterolaemia",
+  "Metabolic syndrome v0",
+  "Mash broad",
+  "Chronic liver disease broad",
+  "Cad nos myocardial infarction stable angina broad unstable angina",
+  "Hypertension primary",
+  "Atrial fribrillation",
+  "Cardiac arrythmia",
+  "Heart failure",
+  "T2dm",
+  "Depression",
+  "Anxiety broad",
+  "Reumathoid arthritis"
+)
+
+bmi_category_order <- c(
+  "Underweight",
+  "Healthy weight",
+  "Overweight",
+  "Obesity",
+  "Severe obesity",
+  "Missing"
+)
+
+data$summarise_characteristics |>
+  filterGroup(cohort_name != "any_csdmard") |>
+  filterStrata(country == "overall" & year_group == "overall") |>
+  splitAll() |>
+  filter(variable_name %in% variables, 
+         !(variable_level %in% c("Mash narrow", "Chronic liver disease narrow", "Hypertension wide", "Anxiety narrow"))) |>
+  mutate(
+    variable_level = if_else(.data$variable_level == "Atrial fibrilation", "Atrial fibrillation", .data$variable_level),
+    variable_name = factor(variable_name,
+                            levels = variables,
+                            labels = variable_labels[variables]),
+    variable_level = if_else(.data$variable_level == "Northern ireland", "Northern Ireland" , .data$variable_level),
+    cohort_name = stringr::str_to_sentence(.data$cohort_name),
+    cohort_name = factor(cohort_name, levels = cohort_order),
+    is_missing = coalesce(variable_level == "Missing", FALSE),
+    townsend_order = if_else(
+      variable_name == "Townsend deprivation index" & !is_missing,
+      suppressWarnings(as.numeric(variable_level)),
+      NA_real_
+    ),
+    level_order = case_when(
+      variable_name == "Comorbidities (anytime prior)" ~ match(variable_level, comorbidity_order),
+      variable_name == "BMI category" ~ match(variable_level, bmi_category_order),
+      TRUE ~ NA_integer_
+    )
+  ) |>
+  arrange(variable_name, is_missing, townsend_order, level_order, cohort_name) |>
+  select(-is_missing, -townsend_order, -level_order) |>
+  visTable(hide = c("cdm_name", "year_group", "country", "result_id", "estimate_type"),
+           header = "cohort_name",
+           estimateName = standard_estimate_names,
+           .options = list(includeHeaderName = FALSE))
+```
+## tb2
+
+```{r}
+estimateNames <- c(`Missing N (%)` = "<count_missing> (<percentage_missing>)", 
+            N = "<count>", `Mean (SD)` = "<mean> (<sd>)", `Median (Q25 - Q75)` = "<median> (<q25> - <q75>)", 
+            Range = "<min> to <max>")
+cohort_order <- c("Methotrexate", "Sulfasalazine", "Leflunomide", "Hydroxychloroquine")
+d1 <- data$summarise_drug_utilisation |>
+  filter(variable_name != "number records", variable_name != "number subjects") |>
+  filterAdditional(concept_set != "overall", ingredient != "overall") |>
+  mutate(variable_name = stringr::str_to_sentence(.data$variable_name)) |> 
+  splitAll() |>
+  filter(country == "overall", year_group == "overall") |>
+  select(-ingredient, -concept_set) |>
+  mutate(
+    estimate_value = if_else(
+      cohort_name == "methotrexate" & 
+        estimate_type == "numeric" & 
+        variable_name == "Initial daily dose milligram",
+      as.character(as.numeric(estimate_value) * 7),
+      estimate_value
+    ), 
+    variable_name = if_else(.data$variable_name == "Initial daily dose milligram", "Initial dose milligram", .data$variable_name)
+  )
+
+d2 <- data$summarise_characteristics |> 
+   filterGroup(cohort_name != "any_csdmard") |>
+   filter(variable_name %in%c( "Days in cohort", "Days from first diagnosis of psa" )) |>
+  splitAll() |>
+  filter(country == "overall", year_group == "overall")
+
+ d <-d1 |> bind_rows(d2) |>
+   mutate(cohort_name = stringr::str_to_sentence(.data$cohort_name),
+    cohort_name = factor(cohort_name, levels = cohort_order)) |>
+   arrange(cohort_name)
+visTable(d , header = c("cohort_name"), .options = list(includeHeaderName = FALSE, groupAsColumn = TRUE), 
+         hide = c("result_id", "estimate_type", "cdm_name", "variable_level", "country", "year_group"),
+         estimateName=estimateNames)
+```
+## plot1
+```{r}
+cohort_order <- c("Methotrexate", "Sulfasalazine", "Leflunomide", "Hydroxychloroquine")
+p <- data$summarise_discontinuation_as_survival |>
+  filterStrata(country == "overall", year_group == "overall") |>
+  filterGroup(cohort_name != "any_csdmard") |>
+  mutate(group_level = stringr::str_to_sentence(.data$group_level),
+    group_level = factor(group_level, levels = cohort_order)) |>
+  arrange(group_level) |>
+  DrugUtilisation::plotDiscontinuationAsSurvival(
+    facet = "cohort_name",
+    colour = c("variable_name"),
+    ribbon = TRUE
+  ) +
+  facet_wrap(~cohort_name, ncol = 2, scales = "free_x") +
+  scale_x_continuous(
+    name = "Time (months)",
+    breaks = scales::breaks_pretty(n = 10),
+    labels = function(x) round(x / 30.44)
+  ) +
+  theme(
+    legend.position = "none"
+  )
+p$data$cohort_name <- factor(p$data$cohort_name, levels = cohort_order)
+
+p +
+  facet_wrap(~cohort_name, ncol = 2, scales = "free_x") +
+  scale_x_continuous(
+    name = "Time (months)",
+    breaks = scales::breaks_pretty(n = 10),
+    labels = function(x) round(x / 30.44)
+  ) +
+  theme(legend.position = "none")
+```
+## plot2
+```{r}
+data$summarise_discontinuation_as_survival |>
+  filterStrata(country == "overall", year_group == "overall") |>
+   filterGroup(cohort_name != "any_csdmard") |>
+  mutate(group_level = stringr::str_to_sentence(.data$group_level),
+    group_level = factor(group_level, levels = cohort_order)) |>
+  arrange(group_level) |>
+  filter(estimate_name %in%c("number_records_count", "n_events_count", "median_survival", "median_survival_95CI_lower", "median_survival_95CI_higher"))|>
+  DrugUtilisation::tableDiscontinuationAsSurvival(gapSummary = F, header = "estimate_name",
+                                                  groupColumn = c(), 
+                                                  hide = c("variable_level", "competing_outcome", "estimate_gap",
+    "event_gap", "follow_up_days", "cohort_survival_version", "cdm_name", "year_group", "country", "variable_name"), 
+   .options = list(includeHeaderName = FALSE, groupAsColumn = TRUE) )
+```
+```{r}
+p <- data$summarise_characteristics |>
+  filterStrata(country == "overall", year_group == "overall") |>
+  filterGroup(cohort_name != "any_csdmard") |>
+  filter(variable_name == "Age group", estimate_name == "count") |>
+  mutate(group_level = stringr::str_to_sentence(.data$group_level),
+    group_level = factor(group_level, levels = cohort_order)) |>
+  arrange(group_level) |>
+  CohortCharacteristics::plotCharacteristics(plotType = "barplot", facet = "cohort_name", colour = "variable_level") +
+  facet_wrap(~cohort_name, ncol = 2, scales = "free_y") +
+  labs(x = "Age group", y = "Number of subjects") +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1), 
+    legend.position = "none"
+  )
+p$data$cohort_name <- factor(p$data$cohort_name, levels = cohort_order)
+p
+```
+

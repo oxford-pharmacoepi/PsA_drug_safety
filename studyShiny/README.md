@@ -1,4 +1,4 @@
-# Report PsA Drug Safety
+# Report 
 
 This project contains the code for the Shiny App and it is organised as follows:
 - The files `global.R`, `ui.R` and `server.R` contain the source code for the Shiny App.

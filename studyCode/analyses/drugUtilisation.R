@@ -6,7 +6,7 @@ ingredients <- list(
 )
 res <- purrr::map(names(codelist_drugs), \(nm){
   summariseDrugUtilisation(
-    strata = c("year_group", "country"),
+    strata = list("year_group", "country"),
     cohort = cdm$csdmard_study_cohorts,
     cohortId = nm,
     ingredientConceptId = ingredients[[nm]],
