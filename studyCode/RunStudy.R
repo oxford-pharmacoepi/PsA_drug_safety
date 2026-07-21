@@ -15,6 +15,9 @@ logMessage("LOG CREATED")
 # Define analysis settings -----
 study_period <- as.Date(c("2000-01-01", NA))
 
+pkg_version <- "0.0.1"
+pkg_name <- "PsA_drug_safety"
+
 # Initialise list to store results as we go -----
 results <- list()
 
@@ -33,7 +36,21 @@ logMessage("Run study analyses")
 source(here("analyses", "cohortCharacteristics.R"))
 source(here("analyses", "cohortSurvival.R"))
 source(here("analyses", "drugUtilisation.R"))
-source(here("analyses", "incidencePrevalence.R"))
+logMessage("Extract features")
+source(here("Analyses", "featureExtraction.R"))
+
+logMessage("Match cohorts")
+source(here("Analyses", "matching.R"))
+
+logMessage("Evaluate confounding")
+source(here("Analyses", "confounding.R"))
+
+logMessage("Analyse follow up")
+source(here("Analyses", "follow_up.R"))
+logMessage("Instantiating outcome cohorts")
+source(here("cohorts", "outcomeCohorts.R"))
+logMessage("Diagnostics outcome cohorts")
+source(here("Analyses", "diagnostics.R"))
 logMessage("Analyses finished")
 
 # Capture log file ----
