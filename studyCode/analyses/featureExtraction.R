@@ -120,7 +120,7 @@ covariatesNames <- covariates |>
   bind_rows(visits |> distinct(covariate, concept_id, window) ) |>
   inner_join(
     cdm$concept |>
-      filter(concept_id %in% covs) |>
+      filter(concept_id %in% c(covs, visit_covs)) |>
       select("concept_id", "concept_name") |>
       collect(),
     by = "concept_id"

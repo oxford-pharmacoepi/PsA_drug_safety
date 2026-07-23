@@ -46,7 +46,7 @@ logMessage("Evaluate confounding")
 source(here("analyses", "confounding.R"))
 
 logMessage("Analyse follow up")
-source(here("analyses", "follow_up.R"))
+source(here("analyses", "followUp.R"))
 logMessage("Instantiating outcome cohorts")
 source(here("cohorts", "outcomeCohorts.R"))
 logMessage("Diagnostics outcome cohorts")
