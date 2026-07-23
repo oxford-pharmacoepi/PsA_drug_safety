@@ -1,7 +1,7 @@
 logMessage("censor cohort end date and add 1 week")
 cdm <- insertTable(cdm, name = "matched_data", table = matched_data)
 cdm$tte_study_matched <- cdm$tte_study |>
-  inner_join(cdm$matched_data, by = c("subject_id" = "person_id")) |>
+  inner_join(cdm$matched_data, by = c("subject_id" = "person_id", "cohort_name")) |>
   compute(name = "tte_study_matched") |>
   newCohortTable() |>
   addCohortIntersectDate(targetCohortTable = "csdmards",
@@ -18,12 +18,11 @@ cdm$tte_study_matched <- cdm$tte_study |>
                               next_methotrexate,
                               next_sulfasalazine)) |>
   select(-starts_with("next")) |>
-  compute(name = "tte_study_matched") |> cdm$tte_study_matched |>
+  compute(name = "tte_study_matched") |>
   exitAtFirstDate(dateColumns = c("cohort_end_date", "other_csdmard"),
                   keepDateColumns = TRUE,
                   returnReason = TRUE
   )
-
 
 cdm$individuals_char <- cdm$individuals_char |>
   left_join(cdm$tte_study_matched |>

@@ -2,8 +2,8 @@ cohortCharacterisation <- function(cohort) {
 
   variables <- cdm$individuals_char |> colnames()
   variables <- variables[!variables %in% c("subject_id", "cohort_definition_id", "cohort_start_date", "cohort_end_date", "cohort_name")]
-  results[["tableone"]] <-
-    cohort |>
+
+  cohort |>
     addCohortName() |>
     left_join(cdm$individuals_char, by = c("subject_id", "cohort_name")) |>
     summariseCharacteristics(
