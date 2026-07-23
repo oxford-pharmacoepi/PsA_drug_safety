@@ -1,5 +1,7 @@
 
 results[["survival"]] <- cdm$csdmard_study_cohorts |>
+  addCohortName() |>
+  left_join(cdm$individuals_char, by = c("subject_id", "cohort_name")) |>
   summariseDiscontinuationAsSurvival(,
     followUpDays = Inf,
     competingOutcomeCohortTable = NULL,

@@ -37,20 +37,20 @@ source(here("analyses", "cohortCharacteristics.R"))
 source(here("analyses", "cohortSurvival.R"))
 source(here("analyses", "drugUtilisation.R"))
 logMessage("Extract features")
-source(here("Analyses", "featureExtraction.R"))
+source(here("analyses", "featureExtraction.R"))
 
 logMessage("Match cohorts")
-source(here("Analyses", "matching.R"))
+source(here("analyses", "matching.R"))
 
 logMessage("Evaluate confounding")
-source(here("Analyses", "confounding.R"))
+source(here("analyses", "confounding.R"))
 
 logMessage("Analyse follow up")
-source(here("Analyses", "follow_up.R"))
+source(here("analyses", "follow_up.R"))
 logMessage("Instantiating outcome cohorts")
 source(here("cohorts", "outcomeCohorts.R"))
 logMessage("Diagnostics outcome cohorts")
-source(here("Analyses", "diagnostics.R"))
+source(here("analyses", "diagnostics.R"))
 logMessage("Analyses finished")
 
 # Capture log file ----

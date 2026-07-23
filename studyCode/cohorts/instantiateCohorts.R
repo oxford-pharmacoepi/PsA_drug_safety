@@ -36,14 +36,7 @@ cdm$hydroxychloroquine <- cdm$csdmards |>
                          intersections = c(1, Inf),
                          name = "hydroxychloroquine") |>
   requireCohortIntersect(targetCohortTable = "csdmards",
-                         window = c(-Inf, -1),
-                         intersections = c(0,0),
-                         targetCohortId = c("leflunomide",
-                                            "methotrexate",
-                                            "sulfasalazine"),
-                         name = "hydroxychloroquine") |>
-  requireCohortIntersect(targetCohortTable = "csdmards",
-                         window = c(0, 0),
+                         window = c(-Inf, 0),
                          intersections = c(0,0),
                          targetCohortId = c("leflunomide",
                                             "methotrexate",
@@ -69,19 +62,13 @@ cdm$leflunomide <- cdm$csdmards |>
                          intersections = c(1, Inf),
                          name = "leflunomide") |>
   requireCohortIntersect(targetCohortTable = "csdmards",
-                         window = c(-Inf, -1),
-                         intersections = c(0,0),
-                         targetCohortId = c("hydroxychloroquine",
-                                            "methotrexate",
-                                            "sulfasalazine"),
-                         name = "leflunomide") |>
-  requireCohortIntersect(targetCohortTable = "csdmards",
-                         window = c(0, 0),
+                         window = c(-Inf, 0),
                          intersections = c(0,0),
                          targetCohortId = c("hydroxychloroquine",
                                             "methotrexate",
                                             "sulfasalazine"),
                          name = "leflunomide")
+
 
 
 
@@ -102,19 +89,13 @@ cdm$methotrexate <- cdm$csdmards |>
                          targetEndDate = NULL,
                          name = "methotrexate") |>
   requireCohortIntersect(targetCohortTable = "csdmards",
-                         window = c(-Inf, -1),
-                         intersections = c(0,0),
-                         targetCohortId = c("hydroxychloroquine",
-                                            "leflunomide",
-                                            "sulfasalazine"),
-                         name = "methotrexate") |>
-  requireCohortIntersect(targetCohortTable = "csdmards",
-                         window = c(0, 0),
+                         window = c(-Inf, 0),
                          intersections = c(0,0),
                          targetCohortId = c("hydroxychloroquine",
                                             "leflunomide",
                                             "sulfasalazine"),
                          name = "methotrexate")
+
 
 
 
@@ -135,14 +116,7 @@ cdm$sulfasalazine <- cdm$csdmards |>
                          intersections = c(1, Inf),
                          name = "sulfasalazine") |>
   requireCohortIntersect(targetCohortTable = "csdmards",
-                         window = c(-Inf, -1),
-                         intersections = c(0,0),
-                         targetCohortId = c("hydroxychloroquine",
-                                            "leflunomide",
-                                            "methotrexate"),
-                         name = "sulfasalazine") |>
-  requireCohortIntersect(targetCohortTable = "csdmards",
-                         window = c(0, 0),
+                         window = c(-Inf, 0),
                          intersections = c(0,0),
                          targetCohortId = c("hydroxychloroquine",
                                             "leflunomide",
@@ -184,7 +158,7 @@ cdm$com_cohort <- conceptCohort(cdm,
 #' Create a CHD cohort by combining CAD NOS, myocardial infarction,
 #' stable angina (broad), and unstable angina into a single union cohort.
 chd_codelist <- importCodelist(path = here::here("codelist", "Comorbidities", "CHD"), type = "csv")
-chd_codelist <- unionCodelists(chd_codelist, name)
+chd_codelist <- unionCodelists(chd_codelist)
 names(chd_codelist) <- "chd"
 cdm$chd <- conceptCohort(
   cdm = cdm,

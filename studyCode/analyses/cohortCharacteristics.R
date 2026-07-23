@@ -26,7 +26,7 @@ results[["attrition"]] <- summariseCohortAttrition(cdm$csdmard_study_cohorts)
 
 results[["overlap"]] <- summariseCohortOverlap(cdm$csdmard_study_cohorts)
 
-result[["char_baseline"]] <- cohortCharacterisation(cdm$csdmard_study_cohorts)
+results[["char_baseline"]] <- cohortCharacterisation(cdm$csdmard_study_cohorts)
 
 
 cdm$nco_find <- cdm$csdmard_study_cohorts |>

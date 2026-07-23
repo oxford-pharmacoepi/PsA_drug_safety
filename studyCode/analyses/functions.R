@@ -7,7 +7,7 @@ cohortCharacterisation <- function(cohort) {
     addCohortName() |>
     left_join(cdm$individuals_char, by = c("subject_id", "cohort_name")) |>
     summariseCharacteristics(
-      strata = list("year_group", "country"),
+      strata = list("year_group", "country", c("year_group", "country")),
       ageGroup = list(
         "18-19" = c(18, 19),
         "20-29" = c(20, 29),

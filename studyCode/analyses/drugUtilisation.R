@@ -4,9 +4,16 @@ ingredients <- list(
   methotrexate = 1305058,
   sulfasalazine = 964339
 )
+cdm$csdmard_study_cohorts <- cdm$csdmard_study_cohorts |>
+  addCohortName() |>
+  left_join(cdm$individuals_char |>
+              select("subject_id", "cohort_name", "year_group", "country"),
+            by = c("subject_id", "cohort_name")
+            ) |>
+  compute(name = "csdmard_study_cohorts")
 res <- purrr::map(names(codelist_drugs), \(nm){
   summariseDrugUtilisation(
-    strata = list("year_group", "country"),
+    strata = list("year_group", "country", c("year_group", "country")),
     cohort = cdm$csdmard_study_cohorts,
     cohortId = nm,
     ingredientConceptId = ingredients[[nm]],

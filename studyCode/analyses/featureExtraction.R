@@ -1,42 +1,16 @@
 tp <- tmpPrefix()
 nm <- uniqueTableName(prefix = tp)
 
-logMessage("censor cohort end date and add 1 week")
-
-cdm$methotrexate_tte <- cdm$csdmard_study_cohorts |>
-  subsetCohorts(cohortId = c("methotrexate"), name = "methotrexate_tte") |>
-  addCohortIntersectDate(targetCohortTable = "csdmards",
-                         targetCohortId =  c("hydroxychloroquine",
-                                             "leflunomide",
-                                             "sulfasalazine"),
-                         nameStyle = "next_{cohort_name}",
-                         order = "first") |>
-                         mutate(other_csdmard = pmin(next_hydroxychloroquine,
-                                                     next_leflunomide,
-                                                     next_sulfasalazine)) |>
-  select(-starts_with("next")) |>
-  compute(name = "methotrexate_tte")
-
-cdm$sulfasalazine_tte <- cdm$csdmard_study_cohorts |>
-  subsetCohorts(cohortId = c("sulfasalazine"), name = "sulfasalazine_tte") |>
-  addCohortIntersectDate(targetCohortTable = "csdmards",
-                         targetCohortId =  c("hydroxychloroquine",
-                                             "leflunomide",
-                                             "methotrexate"),
-                         nameStyle = "next_{cohort_name}",
-                         order = "first") |>
-  mutate(other_csdmard = pmin(next_hydroxychloroquine,
-                              next_leflunomide,
-                              next_methotrexate)) |>
-  select(-starts_with("next")) |>
-  compute(name = "sulfasalazine_tte")
 
 
-cdm <- bind(cdm$methotrexate_tte, cdm$sulfasalazine_tte, name = "tte_study")
+cdm$tte_study <- cdm$csdmard_study_cohorts |>
+  subsetCohorts(cohortId = c("sulfasalazine", "methotrexate"), name = "tte_study")
+
+
 
 
 individuals_tte <- cdm$individuals_char |>
-  inner_join(cdm$tte_study |> addCohortName() , by = c("subject_id", "cohort_name")) |>
+  inner_join(cdm$tte_study |> addCohortName()) |>
   rename("person_id" = "subject_id")
 
 ## feature extraction:: Conditions ----
@@ -102,25 +76,6 @@ drugs <- drugs |>
   distinct(person_id, concept_id, window) |>
   collect()
 
-## feature extraction:: Visits ----
-logMessage("Extract visits")
-visits <- cdm$visit_occurrence |>
-  select("person_id", "concept_id" = "visit_concept_id",  "visit_start_date") |>
-  inner_join(
-    individuals_tte |>
-      select("person_id", "cohort_start_date"),
-    by = "person_id"
-  ) |>
-  filter(visit_start_date  < cohort_start_date) |>
-  mutate(days = date_count_between(start = cohort_start_date, end = visit_start_date)) |>
-  select("person_id", "concept_id", "days") |>
-  filter(days >= -365) |>
-  group_by(person_id, concept_id) |>
-  summarise(n = n(), .groups = "drop") |>
-  mutate(window = "m365_to_m1",
-         covariate = paste0("cov_", concept_id, "_win_", window)) |>
-  compute(name = nm) |>
-  collect()
 
 covariates <- drugs |>
   union_all(conditions) |>

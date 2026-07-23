@@ -1,8 +1,7 @@
+chars_cols <- colnames(chars)
 x <- long_data |>
-  select("y", "person_id", "age", "sex", all_of(selectedLassoFeatures_original)) |>
-      inner_join(
-        chars
-      )
+  select("y", "person_id", "age", "sex", all_of(selectedLassoFeatures_original), any_of(chars_cols)) |>
+  mutate(cohort_name = if_else(.data$y == 1, "methotrexate", "sulfasalazine" ))
 
 
 col_classes <- sapply(x|> select(-any_of(c("person_id", "y", "cohort_name"))), function(col) {
@@ -26,8 +25,8 @@ binary <- names(col_classes[col_classes == "binary"])
 categorical <- names(col_classes[col_classes == "categorical"])
 numeric <- names(col_classes[col_classes == "numeric"])
 notAdjusted <- smdBinary(x, variables = binary) |>
-      bind_rows(smdCategorical(x, categorical)) |>
-      bind_rows(smdNumeric(x, numeric)) |>
+      bind_rows(smdCategorical(x, variables = categorical)) |>
+      bind_rows(smdNumeric(x, variables = numeric)) |>
       mutate(type = "crude")
 
 x <- x |>

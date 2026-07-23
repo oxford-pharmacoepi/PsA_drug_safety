@@ -1,16 +1,26 @@
-
+logMessage("censor cohort end date and add 1 week")
 cdm <- insertTable(cdm, name = "matched_data", table = matched_data)
 cdm$tte_study_matched <- cdm$tte_study |>
   inner_join(cdm$matched_data, by = c("subject_id" = "person_id")) |>
   compute(name = "tte_study_matched") |>
-  newCohortTable()
-
-
-
-
-cdm$tte_study_matched <- cdm$tte_study_matched |>
+  newCohortTable() |>
+  addCohortIntersectDate(targetCohortTable = "csdmards",
+                       targetCohortId =  c("hydroxychloroquine",
+                                           "leflunomide",
+                                           "methotrexate",
+                                           "sulfasalazine"
+                                           ),
+                       window = c(1, Inf),
+                       nameStyle = "next_{cohort_name}",
+                       order = "first") |>
+  mutate(other_csdmard = pmin(next_hydroxychloroquine,
+                              next_leflunomide,
+                              next_methotrexate,
+                              next_sulfasalazine)) |>
+  select(-starts_with("next")) |>
+  compute(name = "tte_study_matched") |> cdm$tte_study_matched |>
   exitAtFirstDate(dateColumns = c("cohort_end_date", "other_csdmard"),
-                  keepDateColumns = FALSE,
+                  keepDateColumns = TRUE,
                   returnReason = TRUE
   )
 
@@ -23,13 +33,14 @@ cdm$individuals_char <- cdm$individuals_char |>
   compute(name = "individuals_char")
 
 
-cdm$tte_study_matched <- cdm$tte_study_matched |>
-  padCohortEnd(days = 7L)
-
 res <- cdm$tte_study_matched |>
   cohortCharacterisation()
 
 sets <- settings(res) |>
   mutate("matching" = "after_matching")
+
+
+cdm$tte_study_matched <- cdm$tte_study_matched |>
+  padCohortEnd(days = 7L)
 
 results[["characterisation_matched"]] <- res |> newSummarisedResult(settings = sets)
