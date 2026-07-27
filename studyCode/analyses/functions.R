@@ -24,17 +24,6 @@ cohortCharacterisation <- function(cohort) {
   joined |>
     summariseCharacteristics(
       strata = list("year_group", "country", c("year_group", "country")),
-      ageGroup = list(
-        "18-19" = c(18, 19),
-        "20-29" = c(20, 29),
-        "30-39" = c(30, 39),
-        "40-49" = c(40, 49),
-        "50-59" = c(50, 59),
-        "60-69" = c(60, 69),
-        "70-79" = c(70, 79),
-        "80-89" = c(80, 89),
-        "90-150" = c(90, 150)
-      ),
       cohortIntersectFlag = list(
 
 
