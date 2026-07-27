@@ -411,6 +411,14 @@ cdm$individuals_char <- cdm$csdmard_study_cohorts |>
   addCohortName() |>
   addDemographics(sex = TRUE,
                   age = TRUE,
+                  ageGroup = list(
+                    "18-24" = c(18, 24),
+                    "25-34" = c(25, 34),
+                    "35-44" = c(35, 44),
+                    "45-54" = c(45, 54),
+                    "55-64" = c(55, 64),
+                    "65-150" = c(65, 150)
+                  ),
                   priorObservation = FALSE,
                   futureObservation = FALSE,
                   name = "individuals_char"
@@ -501,11 +509,12 @@ cdm$individuals_char <- cdm$csdmard_study_cohorts |>
   addCategories(variable = "bmi",
                 missingCategoryValue = "Missing",
                 categories = list("bmi_category" = list(
-                  "Underweight" = c(0, 18.5),
-                  "Healthy weight" = c(18.5, 25),
+                  "BMI <25" = c(0, 25),
                   "Overweight" = c(25, 30),
-                  "Obesity" = c(30, 40),
-                  "Severe Obesity" = c(40, Inf)
+                  "Obesity class 1" = c(30, 35),
+                  "Obesity calss 2" = c(35, 40),
+                  "Obesity calss 3" = c(40, Inf)
+
                 )),
                 includeUpperBound = FALSE,
                 name = "individuals_char"

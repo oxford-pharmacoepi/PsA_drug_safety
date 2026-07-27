@@ -38,8 +38,15 @@ res <- cdm$tte_study_matched |>
 sets <- settings(res) |>
   mutate("matching" = "after_matching")
 
+results[["characterisation_matched"]] <- res |> newSummarisedResult(settings = sets)
+
 
 cdm$tte_study_matched <- cdm$tte_study_matched |>
-  padCohortEnd(days = 7L)
+  padCohortEnd(days = 7L) |>
+  mutate("two_years" = add_years(.data$cohort_start_date, 2L)) |>
+  exitAtFirstDate(dateColumns = c("cohort_end_date", "two_years"),
+                  keepDateColumns = FALSE,
+                  returnReason = FALSE
+  )
 
-results[["characterisation_matched"]] <- res |> newSummarisedResult(settings = sets)
+

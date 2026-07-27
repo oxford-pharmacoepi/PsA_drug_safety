@@ -182,6 +182,8 @@ cdm$anaemia <- conceptCohort(cdm,
 cdm <- bind(cdm$haemoglobin_count, cdm$anaemia, name = "low_haemoglobin")
 cdm$low_haemoglobin <- cdm$low_haemoglobin |> unionCohorts(cohortName = "low_haemoglobin")
 
+
+
 ### Pancytopenia ----
 cdm$platelet_count_100 <- measurementCohort(cdm,
                                         conceptSet = codelist_outcome["platelet"],
@@ -247,6 +249,13 @@ cdm$pancytopenia <- cdm$haemoglobin_count |>
                          targetEndDate = NULL
   )
 
+
+
+cdm <- bind(cdm$liver_toxicity, cdm$leukopenia, cdm$low_neutrophils, cdm$low_platelets, cdm$low_lymphocytes, cdm$low_haemoglobin, cdm$pancytopenia, name = "abnormal_blood_test")
+
+cdm$abnormal_blood_test <- cdm$abnormal_blood_test |>
+  unionCohorts(cohortName = "any_abnormal_blood_test", keepOriginalCohorts = TRUE)
+
 # Infections cohorts ----
 
 codelist_infections <- importCodelist(path = here("codelist", "Outcome", "Infections"))
@@ -261,5 +270,5 @@ cdm$infections <- conceptCohort(cdm,
 
 # Bind all together ----
 
-cdm <- bind(cdm$liver_toxicity, cdm$leukopenia, cdm$low_neutrophils, cdm$low_platelets, cdm$low_lymphocytes, cdm$low_haemoglobin, cdm$pancytopenia, cdm$infections, name = "outcome_cohorts")
+cdm <- bind( cdm$abnormal_blood_test, cdm$infections, name = "short_term_outcomes")
 

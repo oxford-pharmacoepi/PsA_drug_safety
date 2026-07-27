@@ -60,5 +60,20 @@ codelist <- map(sheet_names, function(sh) {
 }) |>
   set_names(sheet_names)
 
+prefixes <- str_extract(sheet_names, "^[^_]+")
+
+# map short prefix -> full name
+name_lookup <- c(
+  "resp"        = "respiratory_infection",
+  "gu"          = "genitourinary_infection",
+  "gi"          = "gastrointestinal_infection",
+  "septicaemia" = "septicaemia"
+)
+
+prefixes_full <- name_lookup[prefixes]
+
+codelist_merged <- split(codelist, prefixes_full) |>
+  map(~ bind_rows(.x) |> distinct(concept_id, concept_name))
+
 path <- here("codelist", "Outcome", "Infections")
-exportCodelistWithDetails(x = codelist, path = path, type = "csv")
+exportCodelistWithDetails(x = codelist_merged, path = path, type = "csv")
