@@ -13,7 +13,8 @@ cdm$csdmard_study_cohorts <- cdm$csdmard_study_cohorts |>
   compute(name = "csdmard_study_cohorts")
 res <- purrr::map(names(codelist_drugs), \(nm){
   summariseDrugUtilisation(
-    strata = list("year_group", "country", c("year_group", "country"), "sex", "age_group"),
+    strata = list("year_group", "country", c("year_group", "country"), "sex", "age_group",
+                  c("age_group", "sex")),
     cohort = cdm$csdmard_study_cohorts,
     cohortId = nm,
     ingredientConceptId = ingredients[[nm]],
