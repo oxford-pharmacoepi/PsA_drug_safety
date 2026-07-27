@@ -26,6 +26,9 @@ results <- list()
 results[["snapshot"]] <- summariseOmopSnapshot(cdm)
 results[["obs_period"]] <- summariseObservationPeriod(cdm$observation_period)
 
+# Shared helper functions ----
+source(here("analyses", "functions.R"))
+
 # Instantiate study cohorts ----
 logMessage("Instantiating study cohorts")
 source(here("cohorts", "instantiateCohorts.R"))

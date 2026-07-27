@@ -1,11 +1,27 @@
 cohortCharacterisation <- function(cohort) {
 
-  variables <- cdm$individuals_char |> colnames()
+  cohort <- cohort |> addCohortName()
+
+  # if a column already exists on `cohort` (e.g. exit_reason added to both
+  # tte_study_matched and individuals_char), left_join() would silently
+  # suffix both copies as ".x"/".y" instead of overwriting one - keep the
+  # cohort's own version (the source of truth) and drop the duplicate from
+  # individuals_char before joining, so no variable gets silently lost
+  overlapCols <- setdiff(
+    intersect(colnames(cohort), colnames(cdm$individuals_char)),
+    c("subject_id", "cohort_name")
+  )
+
+  joined <- cohort |>
+    left_join(
+      cdm$individuals_char |> select(-any_of(overlapCols)),
+      by = c("subject_id", "cohort_name")
+    )
+
+  variables <- colnames(joined)
   variables <- variables[!variables %in% c("subject_id", "cohort_definition_id", "cohort_start_date", "cohort_end_date", "cohort_name")]
 
-  cohort |>
-    addCohortName() |>
-    left_join(cdm$individuals_char, by = c("subject_id", "cohort_name")) |>
+  joined |>
     summariseCharacteristics(
       strata = list("year_group", "country", c("year_group", "country")),
       ageGroup = list(
