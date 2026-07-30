@@ -39,6 +39,7 @@ logMessage("Run study analyses")
 source(here("analyses", "cohortCharacteristics.R"))
 source(here("analyses", "cohortSurvival.R"))
 source(here("analyses", "drugUtilisation.R"))
+
 logMessage("Extract features")
 source(here("analyses", "featureExtraction.R"))
 

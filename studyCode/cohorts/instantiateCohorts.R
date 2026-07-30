@@ -36,7 +36,14 @@ cdm$hydroxychloroquine <- cdm$csdmards |>
                          intersections = c(1, Inf),
                          name = "hydroxychloroquine") |>
   requireCohortIntersect(targetCohortTable = "csdmards",
-                         window = c(-Inf, 0),
+                         window = c(-Inf, -1),
+                         intersections = c(0,0),
+                         targetCohortId = c("leflunomide",
+                                            "methotrexate",
+                                            "sulfasalazine"),
+                         name = "hydroxychloroquine") |>
+  requireCohortIntersect(targetCohortTable = "csdmards",
+                         window = c(0, 0),
                          intersections = c(0,0),
                          targetCohortId = c("leflunomide",
                                             "methotrexate",
@@ -62,7 +69,14 @@ cdm$leflunomide <- cdm$csdmards |>
                          intersections = c(1, Inf),
                          name = "leflunomide") |>
   requireCohortIntersect(targetCohortTable = "csdmards",
-                         window = c(-Inf, 0),
+                         window = c(-Inf, -1),
+                         intersections = c(0,0),
+                         targetCohortId = c("hydroxychloroquine",
+                                            "methotrexate",
+                                            "sulfasalazine"),
+                         name = "leflunomide")|>
+  requireCohortIntersect(targetCohortTable = "csdmards",
+                         window = c(0, 0),
                          intersections = c(0,0),
                          targetCohortId = c("hydroxychloroquine",
                                             "methotrexate",
@@ -89,12 +103,20 @@ cdm$methotrexate <- cdm$csdmards |>
                          targetEndDate = NULL,
                          name = "methotrexate") |>
   requireCohortIntersect(targetCohortTable = "csdmards",
-                         window = c(-Inf, 0),
+                         window = c(-Inf, -1),
+                         intersections = c(0,0),
+                         targetCohortId = c("hydroxychloroquine",
+                                            "leflunomide",
+                                            "sulfasalazine"),
+                         name = "methotrexate") |>
+  requireCohortIntersect(targetCohortTable = "csdmards",
+                         window = c(-0,0),
                          intersections = c(0,0),
                          targetCohortId = c("hydroxychloroquine",
                                             "leflunomide",
                                             "sulfasalazine"),
                          name = "methotrexate")
+
 
 
 
@@ -116,7 +138,14 @@ cdm$sulfasalazine <- cdm$csdmards |>
                          intersections = c(1, Inf),
                          name = "sulfasalazine") |>
   requireCohortIntersect(targetCohortTable = "csdmards",
-                         window = c(-Inf, 0),
+                         window = c(-Inf, -1),
+                         intersections = c(0,0),
+                         targetCohortId = c("hydroxychloroquine",
+                                            "leflunomide",
+                                            "methotrexate"),
+                         name = "sulfasalazine") |>
+  requireCohortIntersect(targetCohortTable = "csdmards",
+                         window = c(0,0),
                          intersections = c(0,0),
                          targetCohortId = c("hydroxychloroquine",
                                             "leflunomide",
@@ -394,6 +423,31 @@ cdm$csdmard_by_route <- conceptCohort(cdm = cdm,
                                       subsetCohort = "csdmard_study_cohorts",
                                       subsetCohortId = "any_csdmard")
 
+
+# censor for initiation of another csdmard ----
+
+cdm$csdmard_study_cohorts_censored <- cdm$csdmard_study_cohorts |>
+  addCohortIntersectDate(targetCohortTable = "csdmards",
+                       targetCohortId =  c("hydroxychloroquine",
+                                           "leflunomide",
+                                           "methotrexate",
+                                           "sulfasalazine"
+                       ),
+                       window = c(1, Inf),
+                       nameStyle = "next_{cohort_name}",
+                       order = "first",
+                       name = "csdmard_study_cohorts_censored") |>
+  mutate(other_csdmard = pmin(next_hydroxychloroquine,
+                              next_leflunomide,
+                              next_methotrexate,
+                              next_sulfasalazine)) |>
+  select(-starts_with("next")) |>
+  compute(name = "csdmard_study_cohorts_censored") |>
+  exitAtFirstDate(dateColumns = c("cohort_end_date", "other_csdmard"),
+                  keepDateColumns = FALSE,
+                  returnReason = TRUE
+  )
+
 # Add characteristics ----
 
 wales_id <- cdm$location|> dplyr::filter(.data$country_source_value == "Wales") |> dplyr::pull(.data$location_id)
@@ -407,7 +461,7 @@ ni_care_sites <- cdm$care_site |> dplyr::filter(location_id %in% ni_id) |> pull(
 england_care_sites <- cdm$care_site |> dplyr::filter(location_id %in% england_id) |> pull(care_site_id)
 
 bmi_codelist <- importCodelist(here::here("codelist", "Comorbidities", "Obesity", "obesity_measurement.csv"), type = "csv")[[1]]
-cdm$individuals_char <- cdm$csdmard_study_cohorts |>
+cdm$individuals_char <- cdm$csdmard_study_cohorts_censored  |>
   addCohortName() |>
   addDemographics(sex = TRUE,
                   age = TRUE,
@@ -427,6 +481,7 @@ cdm$individuals_char <- cdm$csdmard_study_cohorts |>
                          window = c(-Inf, 0),
                          nameStyle = "days_from_first_diagnosis_of_psa",
                          name = "individuals_char" ) |>
+  mutate(days_from_first_diagnosis_of_psa = abs(.data$days_from_first_diagnosis_of_psa))|>
   addCohortIntersectFlag(targetCohortTable = "com_cohort",
                          window = list(c(-Inf, 0)),
                          targetEndDate = NULL,

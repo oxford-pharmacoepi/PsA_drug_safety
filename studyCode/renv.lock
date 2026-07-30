@@ -138,15 +138,14 @@
       "BugReports": "https://github.com/darwin-eu/CodelistGenerator/issues",
       "Language": "en-US",
       "LazyData": "true",
+      "Author": "Edward Burn [aut, cre] (<https://orcid.org/0000-0002-9286-1128>), Marta Alcalde-Herraiz [aut] (<https://orcid.org/0009-0002-4405-1814>), Martí Català [aut] (<https://orcid.org/0000-0003-3308-9905>), Xihang Chen [aut] (<https://orcid.org/0009-0001-8112-8959>), Nuria Mercade-Besora [aut] (<https://orcid.org/0009-0006-7948-3747>), Mike Du [aut] (<https://orcid.org/0000-0002-9517-8834>), Danielle Newby [aut] (<https://orcid.org/0000-0002-3001-1478>)",
+      "Maintainer": "Edward Burn <edward.burn@ndorms.ox.ac.uk>",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
       "RemoteRepo": "CodelistGenerator",
       "RemoteUsername": "darwin-eu-dev",
       "RemoteRef": "issue_403",
-      "RemoteSha": "072044f240050ee35c43e4130c180fde2c2b9eaa",
-      "NeedsCompilation": "no",
-      "Author": "Edward Burn [aut, cre] (<https://orcid.org/0000-0002-9286-1128>), Marta Alcalde-Herraiz [aut] (<https://orcid.org/0009-0002-4405-1814>), Martí Català [aut] (<https://orcid.org/0000-0003-3308-9905>), Xihang Chen [aut] (<https://orcid.org/0009-0001-8112-8959>), Nuria Mercade-Besora [aut] (<https://orcid.org/0009-0006-7948-3747>), Mike Du [aut] (<https://orcid.org/0000-0002-9517-8834>), Danielle Newby [aut] (<https://orcid.org/0000-0002-3001-1478>)",
-      "Maintainer": "Edward Burn <edward.burn@ndorms.ox.ac.uk>"
+      "RemoteSha": "072044f240050ee35c43e4130c180fde2c2b9eaa"
     },
     "CohortCharacteristics": {
       "Package": "CohortCharacteristics",

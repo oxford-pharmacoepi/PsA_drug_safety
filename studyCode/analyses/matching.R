@@ -12,7 +12,7 @@ df <- long_data |>
   ))
 dff <- model.matrix(~ ., data = df)[, -1]
 
-forced_vars <- c("age", "sex")
+forced_vars <- c("age_group", "sex", "year_group")
 
 penalty.factor <- ifelse(
   purrr::map_lgl(colnames(dff), function(cn) any(str_starts(cn, forced_vars))),

@@ -3,8 +3,10 @@ nm <- uniqueTableName(prefix = tp)
 
 
 
-cdm$tte_study <- cdm$csdmard_study_cohorts |>
-  subsetCohorts(cohortId = c("sulfasalazine", "methotrexate"), name = "tte_study")
+cdm$tte_study <- cdm$csdmard_study_cohorts_censored |>
+  subsetCohorts(cohortId = c("sulfasalazine", "methotrexate"), name = "tte_study") |>
+  select("subject_id", starts_with("cohort"))|>
+  compute(name = "tte_study")
 
 
 
@@ -93,14 +95,14 @@ visits <- cdm$visit_occurrence |>
       select("person_id", "cohort_start_date"),
     by = "person_id"
   ) |>
-  filter(visit_start_date  < cohort_start_date) |>
+  filter(visit_start_date < cohort_start_date) |>
   mutate(days = date_count_between(start = cohort_start_date, end = visit_start_date)) |>
   select("person_id", "concept_id", "days") |>
   filter(days >= -365) |>
   group_by(person_id, concept_id) |>
   summarise(value = n(), .groups = "drop") |>
   mutate(window = "m365_to_m1",
-         covariate = paste0("cov_", concept_id, "_win_", window),
+         covariate = paste0("cov_", as.character(.data$concept_id), "_win_", window),
          value = as.integer(.data$value)) |>
   compute(name = nm) |>
   collect()
@@ -135,7 +137,7 @@ covariatesNames <- covariates |>
   select("covariate", "concept_name", "window")
 
 chars <- individuals_tte |>
-  select(-"cohort_definition_id", -"cohort_start_date", -"cohort_end_date") |>
+  select(-"cohort_definition_id", -"cohort_start_date", -"cohort_end_date", -"exit_reason") |>
   collect()
 
 long_data <- covariates |>

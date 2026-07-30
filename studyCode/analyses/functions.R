@@ -1,12 +1,7 @@
-cohortCharacterisation <- function(cohort) {
+cohortCharacterisation <- function(cohort, exitReason = FALSE) {
 
   cohort <- cohort |> addCohortName()
 
-  # if a column already exists on `cohort` (e.g. exit_reason added to both
-  # tte_study_matched and individuals_char), left_join() would silently
-  # suffix both copies as ".x"/".y" instead of overwriting one - keep the
-  # cohort's own version (the source of truth) and drop the duplicate from
-  # individuals_char before joining, so no variable gets silently lost
   overlapCols <- setdiff(
     intersect(colnames(cohort), colnames(cdm$individuals_char)),
     c("subject_id", "cohort_name")
@@ -19,7 +14,7 @@ cohortCharacterisation <- function(cohort) {
     )
 
   variables <- colnames(joined)
-  variables <- variables[!variables %in% c("subject_id", "cohort_definition_id", "cohort_start_date", "cohort_end_date", "cohort_name")]
+  variables <- variables[!variables %in% c("subject_id", "cohort_definition_id", "cohort_start_date", "cohort_end_date", "cohort_name", "exit_reason"[!exitReason])]
 
   joined |>
     summariseCharacteristics(
@@ -81,9 +76,10 @@ smdBinary <- function(x, variables) {
 smdNumeric <- function(x, variables) {
   x |>
     select("cohort_name", all_of(variables)) |>
-    pivot_longer(!"cohort_name") |>
+    pivot_longer(!"cohort_name", values_transform = as.character) |>
+    mutate(value = as.numeric(value)) |>
     group_by(cohort_name, name) |>
-    summarise(mean = mean(value), var = var(value), .groups = "drop") |>
+    summarise(mean = mean(value, na.rm = TRUE), var = var(value, na.rm = TRUE), .groups = "drop") |>
     pivot_longer(!c("cohort_name", "name"), names_to = "func") |>
     pivot_wider(names_from = c("func", "cohort_name"), values_from = "value") |>
     mutate(
