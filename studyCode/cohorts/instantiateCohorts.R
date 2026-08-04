@@ -424,28 +424,37 @@ cdm$csdmard_by_route <- conceptCohort(cdm = cdm,
                                       subsetCohortId = "any_csdmard")
 
 
+
 # censor for initiation of another csdmard ----
 
 cdm$csdmard_study_cohorts_censored <- cdm$csdmard_study_cohorts |>
   addCohortIntersectDate(targetCohortTable = "csdmards",
-                       targetCohortId =  c("hydroxychloroquine",
-                                           "leflunomide",
-                                           "methotrexate",
-                                           "sulfasalazine"
-                       ),
-                       window = c(1, Inf),
-                       nameStyle = "next_{cohort_name}",
-                       order = "first",
-                       name = "csdmard_study_cohorts_censored") |>
+                         targetCohortId =  c("hydroxychloroquine",
+                                             "leflunomide",
+                                             "methotrexate",
+                                             "sulfasalazine"
+                         ),
+                         window = c(1, Inf),
+                         nameStyle = "next_{cohort_name}",
+                         order = "first",
+                         name = "csdmard_study_cohorts_censored") |>
   mutate(other_csdmard = pmin(next_hydroxychloroquine,
                               next_leflunomide,
                               next_methotrexate,
-                              next_sulfasalazine)) |>
+                              next_sulfasalazine,
+                              cohort_end_date,
+                              na.rm = TRUE),
+         switch_drug = case_when(
+           other_csdmard == next_hydroxychloroquine ~ "hydroxychloroquine",
+           other_csdmard == next_leflunomide ~ "leflunomide",
+           other_csdmard == next_methotrexate ~ "methotrexate",
+           other_csdmard == next_sulfasalazine ~ "sulfasalazine",
+           TRUE ~ "none"
+         )) |>
   select(-starts_with("next")) |>
   compute(name = "csdmard_study_cohorts_censored") |>
   exitAtFirstDate(dateColumns = c("cohort_end_date", "other_csdmard"),
-                  keepDateColumns = FALSE,
-                  returnReason = TRUE
+                  keepDateColumns = FALSE
   )
 
 # Add characteristics ----

@@ -15,7 +15,9 @@ cohortCharacterisation <- function(cohort, exitReason = FALSE) {
 
   variables <- colnames(joined)
   variables <- variables[!variables %in% c("subject_id", "cohort_definition_id", "cohort_start_date", "cohort_end_date", "cohort_name", "exit_reason"[!exitReason])]
-
+  comorbs <- variables[grepl("minf_to_0",variables)]
+  estimates <- rep(list(c("count", "percentage")), length(comorbs))
+  names(estimates) <- comorbs
   joined |>
     summariseCharacteristics(
       strata = list("year_group", "country", c("year_group", "country")),
@@ -27,7 +29,14 @@ cohortCharacterisation <- function(cohort, exitReason = FALSE) {
                        )
 
       ),
-      otherVariables = variables
+      tableIntersectCount = list(
+        "GP visits [-365, 0]" =
+          list(tableName = "visit_occurrence",
+               window = c(-365, 0)
+               )
+      ),
+      otherVariables = variables,
+      estimates = estimates
     )
 }
 
