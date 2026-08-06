@@ -3,16 +3,16 @@
 y <- long_data$y
 df <- long_data |>
   select(
-    -any_of(c("y", "person_id", "bmi")),
+    -any_of(c("y", "person_id", "bmi", "year", "switch_drug")),
   ) |>
   mutate(across(
     c(sex, townsend, race, smoking_status,
-      alcol_consumption_status, country, bmi_category, year_group),
+      alcol_consumption_status, country, bmi_category),
     as.factor
   ))
 dff <- model.matrix(~ ., data = df)[, -1]
 
-forced_vars <- c("age_group", "sex", "year_group")
+forced_vars <- c("age_group", "sex")
 
 penalty.factor <- ifelse(
   purrr::map_lgl(colnames(dff), function(cn) any(str_starts(cn, forced_vars))),
@@ -46,7 +46,7 @@ selectedLassoFeatures_original <- unique(c(selectedLassoFeatures_original, force
 propensity_scores <- predict(lasso_fit, newx = dff, s = "lambda.1se", type = "response")[, 1]
 
 x <- long_data |>
-  select("y", "person_id", "age", "sex", all_of(selectedLassoFeatures_original))
+  select("y", "person_id", "age", "sex","year", all_of(selectedLassoFeatures_original))
 x$pscore <- propensity_scores
 
 # matching
@@ -57,14 +57,14 @@ formula <- paste0(
   as.formula()
 
 match <- matchit(
-  formula = formula,
-  data = x,
+  formula     = formula,
+  data        = x,
   distance    = x$pscore,
-  method  = "nearest",
-  ratio   = 1,
-  replace = FALSE,
-  caliper = c(0.2),
-  std.caliper = c(TRUE)
+  method      = "nearest",
+  ratio       = 5,
+  replace     = FALSE,
+  caliper     = c(pscore = 0.2, year = 2),
+  std.caliper = c(TRUE, FALSE)
 )
 
 matched_data <- match.data(match) |>

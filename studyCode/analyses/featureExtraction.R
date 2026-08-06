@@ -13,7 +13,10 @@ cdm$tte_study <- cdm$csdmard_study_cohorts_censored |>
 
 individuals_tte <- cdm$individuals_char |>
   inner_join(cdm$tte_study |> addCohortName()) |>
-  rename("person_id" = "subject_id")
+  rename("person_id" = "subject_id") |>
+  select(-"year_group")|>
+  mutate(year = clock::get_year(.data$cohort_start_date)) |>
+  compute(uniqueTableName(prefix = tp))
 
 ## feature extraction:: Conditions ----
 
@@ -137,7 +140,7 @@ covariatesNames <- covariates |>
   select("covariate", "concept_name", "window")
 
 chars <- individuals_tte |>
-  select(-"cohort_definition_id", -"cohort_start_date", -"cohort_end_date", -"exit_reason") |>
+  select(-"cohort_definition_id", -"cohort_start_date", -"cohort_end_date") |>
   collect()
 
 long_data <- covariates |>

@@ -36,7 +36,7 @@ cdm$nco_find <- cdm$csdmard_study_cohorts |>
 omopgenerics::logMessage(message = "Get candidate NCO")
 
 res <- CohortCharacteristics::summariseLargeScaleCharacteristics(cdm$nco_find,
-                                                                 window = list(c(0, 180)),
+                                                                 window = list(c(0, 730)),
                                                                  eventInWindow = "condition_occurrence",
                                                                  indexDate = "cohort_start_date",
                                                                  minimumFrequency = 0.005
