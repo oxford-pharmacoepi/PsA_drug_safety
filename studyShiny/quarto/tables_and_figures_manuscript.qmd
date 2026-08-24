@@ -387,8 +387,155 @@ x |> bind_rows(perc)|>
                estimateName = c("N (%)"= "<count> (<percentage>)"))
 
 ```
+```{r}
+dat <- data$summarise_drug_utilisation |>
 
-# Same analyisis but censored cohorts
+  filterStrata(country == "overall" & year_group != "overall", sex != "overall", age_group == "overall") |>
+  filter(variable_name == "number subjects") |>
+  
+  tidy()|>
+  select(cohort_name, year_group, count, sex)
+year_group_order <- c("2000-2009", "2010-2019", "2020-2022", ">2022")
+cohort_order <- c("Hydroxychloroquine","Leflunomide", "Sulfasalazine",  "Methotrexate")
+cohort_colours <- c(
+  "Methotrexate" = "#1f77b4",       # blue
+  "Sulfasalazine" ="#ff7f0e",      # purple
+  "Leflunomide" =  "#9467bd",        # orange
+  "Hydroxychloroquine" = "#17becf"  # teal
+)
+
+dat <- dat |>
+  mutate(cohort_name = str_to_sentence(.data$cohort_name),
+    cohort_name = factor(cohort_name, levels = cohort_order), 
+    year_group = factor(year_group, levels = year_group_order)
+    )
+
+ggplot(dat, aes(x = year_group, y = count, fill = cohort_name)) +
+  geom_col(position = "fill") +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_manual(values = cohort_colours) +
+  facet_wrap(~ sex) +
+  labs(
+    x = NULL,
+    y = "Percentage of first-line csDMARD prescriptions",
+    fill = NULL
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
+```
+
+## table X: Temporal trends by sex of the first-line conventional synthetic disease-modifying antirheumatic drugs (csDMARDs) prescribing by calendar period (2000–2009, 2010–2019, 2020–2022, 2023–2025)
+
+```{r}
+cohort_order <- c("Methotrexate", "Sulfasalazine", "Leflunomide", "Hydroxychloroquine")
+
+total <- data$summarise_drug_utilisation |>
+
+  filterStrata(country == "overall" & year_group != "overall", sex != "overall",    age_group == "overall") |>
+  filter(variable_name == "number subjects") |>
+
+  tidy() |>
+  select(cohort_name, year_group, count, sex) |>
+  summarise(total = sum(.data$count, na.rm = TRUE), .by = c("year_group", "sex"))
+x <- data$summarise_drug_utilisation |>
+
+  filterStrata(country == "overall" & year_group != "overall", sex != "overall", age_group == "overall") |>
+  filter(variable_name == "number subjects") |>
+  splitStrata()
+
+perc <- x |>
+  left_join(total, by = c("year_group", "sex"))|>
+  mutate(estimate_value = as.character(as.numeric(.data$estimate_value)/total *100) , 
+         estimate_type = "numeric", 
+         estimate_name = "percentage")|>
+  select(-total)
+x |> bind_rows(perc)|>
+  splitAll() |>
+  mutate(cohort_name = str_to_sentence(.data$cohort_name), 
+         cohort_name = factor(.data$cohort_name, levels = cohort_order)) |>
+  arrange(.data$sex, .data$cohort_name) |>
+  select(sex,cohort_name, year_group, starts_with("estimate"))|>
+  visTable(hide = c("cdm_name", "country", "variable_name", "variable_level", "estimate_type", "result_id"), header = c("cohort_name", "estimate_name"), 
+               .options = list(groupAsColumn = TRUE, includeHeaderName = FALSE, 
+                               decimals = c(percentage = 2)), 
+               estimateName = c("N (%)"= "<count> (<percentage>)"))
+
+```
+## figure  X: Temporal trends by age group of the first-line conventional synthetic disease-modifying antirheumatic drugs (csDMARDs) prescribing by calendar period (2000–2009, 2010–2019, 2020–2022, 2023–2025)
+```{r}
+dat <- data$summarise_drug_utilisation |>
+
+  filterStrata(country == "overall" & year_group != "overall", sex == "overall", age_group != "overall") |>
+  filter(variable_name == "number subjects") |>
+  
+  tidy()|>
+  select(cohort_name, year_group, count, age_group)
+year_group_order <- c("2000-2009", "2010-2019", "2020-2022", ">2022")
+cohort_order <- c("Hydroxychloroquine","Leflunomide", "Sulfasalazine",  "Methotrexate")
+cohort_colours <- c(
+  "Methotrexate" = "#1f77b4",       # blue
+  "Sulfasalazine" ="#ff7f0e",      # purple
+  "Leflunomide" =  "#9467bd",        # orange
+  "Hydroxychloroquine" = "#17becf"  # teal
+)
+
+dat <- dat |>
+  mutate(cohort_name = str_to_sentence(.data$cohort_name),
+    cohort_name = factor(cohort_name, levels = cohort_order), 
+    year_group = factor(year_group, levels = year_group_order)
+    )
+
+ggplot(dat, aes(x = year_group, y = count, fill = cohort_name)) +
+  geom_col(position = "fill") +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_manual(values = cohort_colours) +
+  facet_wrap(~ age_group) +
+  labs(
+    x = NULL,
+    y = "Percentage of first-line csDMARD prescriptions",
+    fill = NULL
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
+```
+## table X: Temporal trends by age group of the first-line conventional synthetic disease-modifying antirheumatic drugs (csDMARDs) prescribing by calendar period (2000–2009, 2010–2019, 2020–2022, 2023–2025)
+
+```{r}
+cohort_order <- c("Methotrexate", "Sulfasalazine", "Leflunomide", "Hydroxychloroquine")
+
+total <- data$summarise_drug_utilisation |>
+
+  filterStrata(country == "overall" & year_group != "overall", sex == "overall",    age_group != "overall") |>
+  filter(variable_name == "number subjects") |>
+
+  tidy() |>
+  select(cohort_name, year_group, count, age_group) |>
+  summarise(total = sum(.data$count, na.rm = TRUE), .by = c("year_group", "age_group"))
+x <- data$summarise_drug_utilisation |>
+
+  filterStrata(country == "overall" & year_group != "overall", sex == "overall", age_group != "overall") |>
+  filter(variable_name == "number subjects") |>
+  splitStrata()
+
+perc <- x |>
+  left_join(total, by = c("year_group", "age_group"))|>
+  mutate(estimate_value = as.character(as.numeric(.data$estimate_value)/total *100) , 
+         estimate_type = "numeric", 
+         estimate_name = "percentage")|>
+  select(-total)
+x |> bind_rows(perc)|>
+  splitAll() |>
+  mutate(cohort_name = str_to_sentence(.data$cohort_name), 
+         cohort_name = factor(.data$cohort_name, levels = cohort_order)) |>
+  arrange(.data$age_group, .data$cohort_name) |>
+  select(age_group,cohort_name, year_group, starts_with("estimate"))|>
+  visTable(hide = c("cdm_name", "country", "variable_name", "variable_level", "estimate_type", "result_id"), header = c("cohort_name", "estimate_name"), 
+               .options = list(groupAsColumn = TRUE, includeHeaderName = FALSE, 
+                               decimals = c(percentage = 2)), 
+               estimateName = c("N (%)"= "<count> (<percentage>)"))
+
+```
+# Discontinuation with  censored cohorts
 
 ## table
 
