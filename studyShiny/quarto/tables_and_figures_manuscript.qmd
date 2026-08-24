@@ -1,0 +1,574 @@
+---
+title: "tables_and_figures_manuscipt"
+format: docx
+editor: visual
+---
+
+```{r, setup, include=FALSE}
+# hide messages/warnings and set default figure size & resolution
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE,
+  # size in inches (use sensible values for Word)
+  fig.width = 9,
+  fig.height = 6,
+  dpi = 300,
+  # for Word: control rendered image size (inches); change if you prefer
+  out.width = "6in"
+)
+
+```
+
+```{r}
+library(here)
+library(visOmopResults)
+library(omopgenerics)
+library(CohortCharacteristics)
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+tableType <- "flextable"
+plotType <- "ggplot"
+setGlobalPlotOptions(type = plotType)
+setGlobalTableOptions(type = tableType)
+```
+
+```{r, echo=FALSE}
+fileData <- here("data", "studyData.RData")
+
+load(fileData)
+```
+
+# Figures and tables for main text
+
+## Table 1: Baseline characteristics of the incident psoriatic arthritis (PsA) patients, grouped according to their prescribed first line conventional synthetic disease-modifying antirheumatic drugs (csDMARDs) use
+
+```{r}
+cohort_order <- c("Methotrexate", "Sulfasalazine", "Leflunomide", "Hydroxychloroquine")
+
+variables <- c("Number subjects", "Sex", "Age", "Age group", "Race", 
+               "Townsend", "Country",  "Bmi category", "Smoking status",
+               "Alcol consumption status", "Comorbidities (anytime prior)")
+
+variable_labels <- c(
+  "Number subjects" = "Number of subjects",
+  "Sex"             = "Sex",
+  "Age"             = "Age",
+  "Age group"       = "Age group",
+  "Race"            = "Ethnicity",
+  "Townsend"        = "Townsend deprivation index",
+  "Country"         = "UK Country",
+  "Bmi category"    = "BMI category",
+  "Smoking status"  = "Smoking status", 
+  "Alcol consumption status" = "Alcol consumption status", 
+  "Comorbidities (anytime prior)" = "Comorbidities (anytime prior)"
+)
+
+standard_estimate_names <- c(
+  `N (%)` = "<count> (<percentage>)",
+  N = "<count>",
+  `Median [Q25 - Q75]` = "<median> [<q25> - <q75>]",
+  `Mean (SD)` = "<mean> (<sd>)",
+  Range = "<min> to <max>"
+)
+
+comorbidity_order <- c(
+  "Obesity",
+  "Dyslipidemia",
+  "Hypercholesterolaemia",
+  "Metabolic syndrome v0",
+  "Mash broad",
+  "Chronic liver disease broad",
+  "Cad nos myocardial infarction stable angina broad unstable angina",
+  "Hypertension primary",
+  "Atrial fribrillation",
+  "Cardiac arrythmia",
+  "Heart failure",
+  "T2dm",
+  "Depression",
+  "Anxiety broad",
+  "Reumathoid arthritis"
+)
+
+bmi_category_order <- c(
+  "Bmi <25",
+  "Overweight",
+  "Obesity calss 1", 
+  "Obesity calss 2", 
+  "Obesity calss 3",
+  "Missing"
+)
+
+data$summarise_characteristics |>
+  filterGroup(cohort_name != "any_csdmard") |>
+  filterStrata(country == "overall" & year_group == "overall") |>
+  splitAll() |>
+  mutate(
+  variable_level = if_else(
+    grepl("minf to 0", .data$variable_name),
+    stringr::str_trim(stringr::str_remove(.data$variable_name, "minf to 0")),
+    .data$variable_level
+  ),
+  variable_name = if_else(
+    grepl("minf to 0", .data$variable_name),
+    "Comorbidities (anytime prior)",
+    .data$variable_name
+  )
+)|>
+  filter(variable_name %in% variables, 
+         !(variable_level %in% c("Mash narrow", "Chronic liver disease narrow", "Hypertension wide", "Anxiety narrow"))) |>
+  mutate(
+    variable_level = if_else(.data$variable_level == "Atrial fibrilation", "Atrial fibrillation", .data$variable_level),
+    variable_name = factor(variable_name,
+                            levels = variables,
+                            labels = variable_labels[variables]),
+    variable_level = if_else(.data$variable_level == "Northern ireland", "Northern Ireland" , .data$variable_level),
+    cohort_name = stringr::str_to_sentence(.data$cohort_name),
+    cohort_name = factor(cohort_name, levels = cohort_order),
+    is_missing = coalesce(variable_level == "Missing", FALSE),
+    townsend_order = if_else(
+      variable_name == "Townsend deprivation index" & !is_missing,
+      suppressWarnings(as.numeric(variable_level)),
+      NA_real_
+    ),
+    level_order = case_when(
+      variable_name == "Comorbidities (anytime prior)" ~ match(variable_level, comorbidity_order),
+      variable_name == "BMI category" ~ match(variable_level, bmi_category_order),
+      TRUE ~ NA_integer_
+    )
+  ) |>
+    filter(!(variable_name == "Comorbidities (anytime prior)" & !estimate_name %in% c("count", "percentage"))) |>
+
+    mutate(estimate_value = if_else(.data$estimate_value == "-", "<5", .data$estimate_value)
+         )|>
+  arrange(variable_name, is_missing, townsend_order, level_order, cohort_name) |>
+  select(-is_missing, -townsend_order, -level_order) |>
+  visTable(hide = c("cdm_name", "year_group", "country", "result_id", "estimate_type"),
+           header = "cohort_name",
+           estimateName = standard_estimate_names,
+           .options = list(includeHeaderName = FALSE))
+```
+
+## Table 2: Cumulative dose, initial dose when prescription transferred to primary care, time in cohort and time from PsA diagnosis to first-line conventional synthetic disease-modifying antirheumatic drugs (csDMARDs) prescription
+
+```{r}
+estimateNames <- c(`Missing N (%)` = "<count_missing> (<percentage_missing>)", 
+            `N (%)` = "<count> (<percentage>)", `Mean (SD)` = "<mean> (<sd>)", `Median (Q25 - Q75)` = "<median> (<q25> - <q75>)", 
+            Range = "<min> to <max>")
+cohort_order <- c("Methotrexate", "Sulfasalazine", "Leflunomide", "Hydroxychloroquine")
+d1 <- data$summarise_drug_utilisation |>
+  filter(variable_name != "number records", variable_name != "number subjects") |>
+  filterAdditional(concept_set != "overall", ingredient != "overall") |>
+  mutate(variable_name = stringr::str_to_sentence(.data$variable_name)) |> 
+  splitAll() |>
+  filter(country == "overall", year_group == "overall", sex == "overall", age_group == "overall") |>
+  select(-ingredient, -concept_set) |>
+  mutate(
+    estimate_value = if_else(
+      cohort_name == "methotrexate" & 
+        estimate_type == "numeric" & 
+        variable_name == "Initial daily dose milligram",
+      as.character(as.numeric(estimate_value) * 7),
+      estimate_value
+    ), 
+    variable_name = if_else(.data$variable_name == "Initial daily dose milligram", "Initial dose milligram", .data$variable_name)
+  ) |> select(-"sex", -"age_group", -"country", -"year_group")
+
+d2 <- data$summarise_characteristics |> 
+   filterGroup(cohort_name != "any_csdmard") |>
+   filter(variable_name %in%c( "Days in cohort", "Days from first diagnosis of psa" ,"Switch drug"    )) |>
+  splitAll() |>
+  filter(country == "overall", year_group == "overall") |>
+  select( -"country", -"year_group")
+
+d <- d1 |> 
+  bind_rows(d2) |>
+  mutate(
+    cohort_name = stringr::str_to_sentence(.data$cohort_name),
+    cohort_name = factor(cohort_name, levels = cohort_order),
+    estimate_type = "integer",
+    variable_name = factor(.data$variable_name, levels = c(
+      "Initial dose milligram", 
+      "Cumulative dose milligram", 
+      "Days in cohort",
+      "Days from first diagnosis of psa", 
+      "Switch drug"
+    )),
+    variable_level = factor(.data$variable_level, 
+                             levels = c("Methotrexate", "Sulfasalazine", 
+                                        "Leflunomide", "Hydroxychloroquine", "None"))
+  ) |>
+  filter(estimate_name %in% c("median", "q25", "q75", "count", "percentage")) |>
+  mutate(estimate_value = if_else(.data$estimate_value == "-", "<5", .data$estimate_value)) |>
+  arrange(variable_name, variable_level, cohort_name)
+visTable(d , header = c("cohort_name"), .options = list(includeHeaderName = FALSE, groupAsColumn = TRUE), 
+         hide = c("result_id", "estimate_type", "cdm_name", "country", "year_group", "age_group", "sex"),
+         estimateName=estimateNames)
+```
+
+## Table 3: Time to discontinuation of the conventional synthetic disease-modifying antirheumatic drugs (csDMARDs) 
+
+```{r}
+data$summarise_discontinuation_as_survival |>
+  filterStrata(country == "overall", year_group == "overall", sex == "overall", age_group == "overall") |>
+  filterGroup(cohort_name != "any_csdmard") |>
+  filterSettings(type == "uncensored") |>
+  mutate(group_level = stringr::str_to_sentence(.data$group_level),
+    group_level = factor(group_level, levels = cohort_order), 
+    estimate_value = dplyr::if_else(
+      estimate_name %in% c("median_survival", "median_survival_95CI_lower", "median_survival_95CI_higher"),
+      as.character(as.numeric(estimate_value) / 30.4375),
+      estimate_value
+    )) |>
+  arrange(group_level) |>
+  filter(estimate_name %in% c("median_survival", "median_survival_95CI_lower", "median_survival_95CI_higher", "number_records_count", "n_events_count" ))|>
+  DrugUtilisation::tableDiscontinuationAsSurvival(
+    gapSummary = FALSE,
+    header = c("estimate_name"), 
+    groupColumn = c(), 
+    hide = c("sex", "year_group", "age_group", "country", "cdm_name","cohort_survival_version" , "competing_outcome", "estimate_gap", "event_gap", "follow_up_days", "type", "variable_name", "variable_level"), 
+    .options = list(groupAsColumn = TRUE, includeHeaderName = FALSE)
+  )
+```
+
+## Figure 1: Kaplan–Meier curves for time to discontinuation of first-line conventional synthetic disease-modifying antirheumatic drugs (csDMARDs) therapy
+
+```{r}
+cohort_order <- c("Methotrexate", "Sulfasalazine", "Leflunomide", "Hydroxychloroquine")
+cohort_colours <- c(
+  "Methotrexate" = "#1f77b4",       # blue
+  "Sulfasalazine" ="#ff7f0e",      # purple
+  "Leflunomide" =  "#9467bd",        # orange
+  "Hydroxychloroquine" = "#17becf"  # teal
+)
+
+
+days_per_month <- 30.4375
+
+p <- data$summarise_discontinuation_as_survival |>
+  filterStrata(country == "overall", year_group == "overall", sex == "overall", age_group == "overall") |>
+  filterGroup(cohort_name != "any_csdmard") |>
+  filterSettings(type == "uncensored") |>
+  mutate(group_level = stringr::str_to_sentence(.data$group_level),
+    group_level = factor(group_level, levels = cohort_order)) |>
+  arrange(group_level) |>
+  DrugUtilisation::plotDiscontinuationAsSurvival(
+    facet = c(),
+    colour = c("cohort_name"),
+    ribbon = TRUE
+  ) +
+  scale_x_continuous(
+    name = "Time (months)",
+    breaks = function(x) seq(0, ceiling(x[2] / (12 * days_per_month)) * 12 * days_per_month, by = 12 * days_per_month),
+    labels = function(x) round(x / days_per_month)
+  ) +
+  coord_cartesian(xlim = c(0, 120 * days_per_month)) +
+  scale_colour_manual(values = cohort_colours) +
+  scale_fill_manual(values = cohort_colours) +
+  ylab("Probability of drug continuation") +
+  labs(colour = NULL, fill = NULL)
+
+p$data$cohort_name <- factor(p$data$cohort_name, levels = cohort_order)
+p
+```
+
+### version faceted
+
+```{r}
+cohort_order <- c("Methotrexate", "Sulfasalazine", "Leflunomide", "Hydroxychloroquine")
+cohort_colours <- c(
+  "Methotrexate" = "#1f77b4",       # blue
+  "Sulfasalazine" ="#ff7f0e",      # purple
+  "Leflunomide" =  "#9467bd",        # orange
+  "Hydroxychloroquine" = "#17becf"  # teal
+)
+
+days_per_month <- 30.4375
+
+p <- data$summarise_discontinuation_as_survival |>
+  filterStrata(country == "overall", year_group == "overall", sex == "overall", age_group == "overall") |>
+  filterGroup(cohort_name != "any_csdmard") |>
+  filterSettings(type == "uncensored") |>
+  mutate(group_level = stringr::str_to_sentence(.data$group_level),
+    group_level = factor(group_level, levels = cohort_order)) |>
+  arrange(group_level) |>
+  DrugUtilisation::plotDiscontinuationAsSurvival(
+    facet = c("cohort_name"),
+    colour = c("cohort_name"),
+    ribbon = TRUE
+  ) +
+  scale_x_continuous(
+    name = "Time (months)",
+    breaks = function(x) seq(0, ceiling(x[2] / (12 * days_per_month)) * 12 * days_per_month, by = 12 * days_per_month),
+    labels = function(x) round(x / days_per_month)
+  ) +
+  coord_cartesian(xlim = c(0, 120 * days_per_month)) +
+  scale_colour_manual(values = cohort_colours) +
+  scale_fill_manual(values = cohort_colours) +
+  ylab("Probability of drug continuation") +
+  theme(
+    legend.position = "none"
+  )
+
+p$data$cohort_name <- factor(p$data$cohort_name, levels = cohort_order)
+p
+```
+
+## Figure X: Temporal trends of the first-line conventional synthetic disease-modifying antirheumatic drugs (csDMARDs) prescribing by calendar period (2000–2009, 2010–2019, 2020–2022, 2023–2025)
+
+```{r}
+library(stringr)
+dat <- data$summarise_characteristics |>
+  filterGroup(cohort_name != "any_csdmard") |>
+  filterStrata(country == "overall" & year_group != "overall") |>
+  filter(variable_name == "Number subjects") |>
+  tidy()|>
+  select(cohort_name, year_group, count)
+year_group_order <- c("2000-2009", "2010-2019", "2020-2022", ">2022")
+cohort_order <- c("Hydroxychloroquine","Leflunomide", "Sulfasalazine",  "Methotrexate")
+cohort_colours <- c(
+  "Methotrexate" = "#1f77b4",       # blue
+  "Sulfasalazine" ="#ff7f0e",      # purple
+  "Leflunomide" =  "#9467bd",        # orange
+  "Hydroxychloroquine" = "#17becf"  # teal
+)
+
+dat <- dat |>
+  mutate(cohort_name = str_to_sentence(.data$cohort_name),
+    cohort_name = factor(cohort_name, levels = cohort_order), 
+    year_group = factor(year_group, levels = year_group_order)
+    )
+
+ggplot(dat, aes(x = year_group, y = count, fill = cohort_name)) +
+  geom_col(position = "fill") +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_manual(values = cohort_colours) +
+  labs(
+    x = NULL,
+    y = "Percentage of first-line csDMARD prescriptions",
+    fill = NULL
+  ) +
+  
+  theme_minimal()+
+  theme(legend.position = "top")
+```
+
+## Table 4: Temporal trends of the first-line conventional synthetic disease-modifying antirheumatic drugs (csDMARDs) prescribing by calendar period
+
+```{r}
+cohort_order <- c("Methotrexate", "Sulfasalazine", "Leflunomide", "Hydroxychloroquine")
+
+total <- data$summarise_characteristics |>
+  filterGroup(cohort_name == "any_csdmard") |>
+  filterStrata(country == "overall" & year_group != "overall") |>
+  filter(variable_name == "Number subjects") |>
+  tidy() |>
+  select(year_group, total = count)
+x <- data$summarise_characteristics |>
+  filterGroup(cohort_name != "any_csdmard") |>
+  filterStrata(country == "overall" & year_group != "overall") |>
+  filter(variable_name == "Number subjects")
+
+perc <- x |>
+  left_join(total, by = c("strata_level" = "year_group"))|>
+  mutate(estimate_value = as.character(as.numeric(.data$estimate_value)/total *100) , 
+         estimate_type = "numeric", 
+         estimate_name = "percentage")|>
+  select(-total)
+x |> bind_rows(perc)|>
+  splitAll() |>
+  mutate(cohort_name = str_to_sentence(.data$cohort_name), 
+         cohort_name = factor(.data$cohort_name, levels = cohort_order)) |>
+  arrange(.data$cohort_name) |>
+  visTable(hide = c("cdm_name", "country", "variable_name", "variable_level", "estimate_type", "result_id"), header = c("year_group", "estimate_name"), 
+               .options = list(groupAsColumn = TRUE, includeHeaderName = FALSE, 
+                               decimals = c(percentage = 2)), 
+               estimateName = c("N (%)"= "<count> (<percentage>)"))
+
+```
+
+# Same analyisis but censored cohorts
+
+## table
+
+```{r}
+data$summarise_discontinuation_as_survival |>
+  filterStrata(country == "overall", year_group == "overall", sex == "overall", age_group == "overall") |>
+  filterGroup(cohort_name != "any_csdmard") |>
+  filterSettings(type == "censored") |>
+  mutate(group_level = stringr::str_to_sentence(.data$group_level),
+    group_level = factor(group_level, levels = cohort_order), 
+    estimate_value = dplyr::if_else(
+      estimate_name %in% c("median_survival", "median_survival_95CI_lower", "median_survival_95CI_higher"),
+      as.character(as.numeric(estimate_value) / 30.4375),
+      estimate_value
+    )) |>
+  arrange(group_level) |>
+  filter(estimate_name %in% c("median_survival", "median_survival_95CI_lower", "median_survival_95CI_higher", "number_records_count", "n_events_count" ))|>
+  DrugUtilisation::tableDiscontinuationAsSurvival(
+    gapSummary = FALSE,
+    header = c("estimate_name"), 
+    groupColumn = c(), 
+    hide = c("sex", "year_group", "age_group", "country", "cdm_name","cohort_survival_version" , "competing_outcome", "estimate_gap", "event_gap", "follow_up_days", "type", "variable_name", "variable_level"), 
+    .options = list(groupAsColumn = TRUE, includeHeaderName = FALSE)
+  )
+```
+
+## figure
+
+```{r}
+cohort_order <- c("Methotrexate", "Sulfasalazine", "Leflunomide", "Hydroxychloroquine")
+cohort_colours <- c(
+  "Methotrexate" = "#1f77b4",       # blue
+  "Sulfasalazine" ="#ff7f0e",      # purple
+  "Leflunomide" =  "#9467bd",        # orange
+  "Hydroxychloroquine" = "#17becf"  # teal
+)
+
+
+days_per_month <- 30.4375
+
+p <- data$summarise_discontinuation_as_survival |>
+  filterStrata(country == "overall", year_group == "overall", sex == "overall", age_group == "overall") |>
+  filterGroup(cohort_name != "any_csdmard") |>
+  filterSettings(type == "censored") |>
+  mutate(group_level = stringr::str_to_sentence(.data$group_level),
+    group_level = factor(group_level, levels = cohort_order)) |>
+  arrange(group_level) |>
+  DrugUtilisation::plotDiscontinuationAsSurvival(
+    facet = c(),
+    colour = c("cohort_name"),
+    ribbon = TRUE
+  ) +
+  scale_x_continuous(
+    name = "Time (months)",
+    breaks = function(x) seq(0, ceiling(x[2] / (12 * days_per_month)) * 12 * days_per_month, by = 12 * days_per_month),
+    labels = function(x) round(x / days_per_month)
+  ) +
+  coord_cartesian(xlim = c(0, 120 * days_per_month)) +
+  scale_colour_manual(values = cohort_colours) +
+  scale_fill_manual(values = cohort_colours) +
+  ylab("Probability of drug continuation") +
+  labs(colour = NULL, fill = NULL)
+
+p$data$cohort_name <- factor(p$data$cohort_name, levels = cohort_order)
+p
+```
+
+### option2
+
+```{r}
+cohort_order <- c("Methotrexate", "Sulfasalazine", "Leflunomide", "Hydroxychloroquine")
+cohort_colours <- c(
+  "Methotrexate" = "#1f77b4",       # blue
+  "Sulfasalazine" ="#ff7f0e",      # purple
+  "Leflunomide" =  "#9467bd",        # orange
+  "Hydroxychloroquine" = "#17becf"  # teal
+)
+
+
+days_per_month <- 30.4375
+
+p <- data$summarise_discontinuation_as_survival |>
+  filterStrata(country == "overall", year_group == "overall", sex == "overall", age_group == "overall") |>
+  filterGroup(cohort_name != "any_csdmard") |>
+  filterSettings(type == "censored") |>
+  mutate(group_level = stringr::str_to_sentence(.data$group_level),
+    group_level = factor(group_level, levels = cohort_order)) |>
+  arrange(group_level) |>
+  DrugUtilisation::plotDiscontinuationAsSurvival(
+    facet = c("cohort_name"),
+    colour = c("cohort_name"),
+    ribbon = TRUE
+  ) +
+  scale_x_continuous(
+    name = "Time (months)",
+    breaks = function(x) seq(0, ceiling(x[2] / (12 * days_per_month)) * 12 * days_per_month, by = 12 * days_per_month),
+    labels = function(x) round(x / days_per_month)
+  ) +
+  coord_cartesian(xlim = c(0, 120 * days_per_month)) +
+  scale_colour_manual(values = cohort_colours) +
+  scale_fill_manual(values = cohort_colours) +
+  ylab("Probability of drug continuation") +
+  theme(
+    legend.position = "none"
+  )
+
+p$data$cohort_name <- factor(p$data$cohort_name, levels = cohort_order)
+p
+```
+
+## table
+
+```{r}
+data$summarise_discontinuation_as_survival |>
+  filter(strata_level!= "overall") |>
+  filterStrata(country == "overall", year_group == "overall", sex != "overall", age_group != "overall") |>
+  filterGroup(cohort_name %in% c("methotrexate", "sulfasalazine")) |>
+  filterSettings(type == "uncensored") |>
+  mutate(group_level = stringr::str_to_sentence(.data$group_level)) |>
+  mutate(
+    estimate_value = dplyr::if_else(
+      estimate_name %in% c("median_survival", "median_survival_95CI_lower", "median_survival_95CI_higher"),
+      as.character(as.numeric(estimate_value) / 30.4375),
+      estimate_value
+    )) |>
+  filter(estimate_name %in% c("median_survival", "median_survival_95CI_lower", "median_survival_95CI_higher", "number_records_count", "n_events_count" ), 
+         is.na(.data$variable_level))|>
+  
+  splitAll() |>
+  arrange(sex, age_group)|>
+  visTable(
+    header = c("estimate_name"), 
+    groupColumn = c("cohort_name"), 
+    hide = c("year_group", "country", "cdm_name","cohort_survival_version" , "competing_outcome", "estimate_gap", "event_gap", "follow_up_days", "type", "variable_name", "variable_level", "result_id", "estimate_type"), 
+     estimateName = c(`Number records` = "<number_records_count>", 
+            `N events` = "<n_events_count>", `Median survival (95% CI)` = "<median_survival> (<median_survival_95CI_lower>, <median_survival_95CI_higher>)"),
+    .options = list(groupAsColumn = FALSE, includeHeaderName = FALSE)
+  )
+```
+
+## figure
+
+```{r}
+cohort_order <- c("Methotrexate", "Sulfasalazine")
+cohort_colours <- c(
+  "Methotrexate" = "#1f77b4",       # blue
+  "Sulfasalazine" ="#ff7f0e"   # purple
+
+)
+days_per_month <- 30.4375
+
+p <- data$summarise_discontinuation_as_survival |>
+  filter(strata_level!= "overall") |>
+  filterStrata(country == "overall", year_group == "overall", sex != "overall", age_group != "overall") |>
+  filterGroup(cohort_name %in% c("methotrexate", "sulfasalazine")) |>
+  filterSettings(type == "uncensored") |>
+  mutate(group_level = stringr::str_to_sentence(.data$group_level),
+    group_level = factor(group_level, levels = cohort_order)) |>
+  arrange(group_level) |>
+  DrugUtilisation::plotDiscontinuationAsSurvival(
+    facet = c("age_group", "sex"),
+    colour = c("cohort_name"),
+    ribbon = TRUE
+  ) +
+  scale_x_continuous(
+    name = "Time (months)",
+    breaks = function(x) seq(0, ceiling(x[2] / (24 * days_per_month)) * 24 * days_per_month, by = 24 * days_per_month),
+    labels = function(x) round(x / days_per_month)
+  ) +
+  coord_cartesian(xlim = c(0, 120 * days_per_month)) +
+  scale_colour_manual(values = cohort_colours) +
+  scale_fill_manual(values = cohort_colours) +
+  ylab("Probability of drug continuation") +
+  labs(colour = NULL, fill = NULL) +
+  facet_grid(rows = vars(sex), cols = vars(age_group)) +
+  theme(
+    legend.position = "top",
+    axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)
+  )
+
+p$data$cohort_name <- factor(p$data$cohort_name, levels = cohort_order)
+p
+```
