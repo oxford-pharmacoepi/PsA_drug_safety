@@ -15,6 +15,9 @@ logMessage("LOG CREATED")
 # Define analysis settings -----
 study_period <- as.Date(c("2000-01-01", NA))
 
+pkg_version <- "0.0.1"
+pkg_name <- "PsA_drug_safety"
+
 # Initialise list to store results as we go -----
 results <- list()
 
@@ -22,6 +25,9 @@ results <- list()
 # CDM summary -----
 results[["snapshot"]] <- summariseOmopSnapshot(cdm)
 results[["obs_period"]] <- summariseObservationPeriod(cdm$observation_period)
+
+# Shared helper functions ----
+source(here("analyses", "functions.R"))
 
 # Instantiate study cohorts ----
 logMessage("Instantiating study cohorts")
@@ -33,7 +39,22 @@ logMessage("Run study analyses")
 source(here("analyses", "cohortCharacteristics.R"))
 source(here("analyses", "cohortSurvival.R"))
 source(here("analyses", "drugUtilisation.R"))
-source(here("analyses", "incidencePrevalence.R"))
+
+logMessage("Extract features")
+source(here("analyses", "featureExtraction.R"))
+
+logMessage("Match cohorts")
+source(here("analyses", "matching.R"))
+
+logMessage("Evaluate confounding")
+source(here("analyses", "confounding.R"))
+
+logMessage("Analyse follow up")
+source(here("analyses", "followUp.R"))
+logMessage("Instantiating outcome cohorts")
+source(here("cohorts", "outcomeCohorts.R"))
+logMessage("Diagnostics outcome cohorts")
+source(here("analyses", "diagnostics.R"))
 logMessage("Analyses finished")
 
 # Capture log file ----

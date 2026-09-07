@@ -36,3 +36,44 @@ for (sh in sheet_names) {
 # save everything back to Excel (each list element -> its own sheet)
 output_path <- here("codelist", "Source", "infections_read_standard.xlsx")
 write_xlsx(all_sheets, path = output_path)
+
+
+
+
+file_path <- here("codelist", "Source", "infections.xlsx")
+# get all sheet names
+sheet_names <- excel_sheets(file_path)
+
+# read every sheet into a named list of data frames
+all_sheets <- map(sheet_names, ~ read_excel(file_path, sheet = .x))
+sheet_names <- str_to_snake(sheet_names)
+names(all_sheets) <- sheet_names
+codelist <- map(sheet_names, function(sh) {
+  all_sheets[[sh]] |>
+    dplyr::select(concept_id, concept_name) |>
+    dplyr::mutate(
+      concept_id = stringr::str_squish(concept_id),   # trims \r\n, tabs, extra whitespace
+      concept_id = as.integer(concept_id),
+      concept_name = stringr::str_squish(concept_name)
+    ) |>
+    dplyr::filter(!is.na(concept_id), !is.na(concept_name))
+}) |>
+  set_names(sheet_names)
+
+prefixes <- str_extract(sheet_names, "^[^_]+")
+
+# map short prefix -> full name
+name_lookup <- c(
+  "resp"        = "respiratory_infection",
+  "gu"          = "genitourinary_infection",
+  "gi"          = "gastrointestinal_infection",
+  "septicaemia" = "septicaemia"
+)
+
+prefixes_full <- name_lookup[prefixes]
+
+codelist_merged <- split(codelist, prefixes_full) |>
+  map(~ bind_rows(.x) |> distinct(concept_id, concept_name))
+
+path <- here("codelist", "Outcome", "Infections")
+exportCodelistWithDetails(x = codelist_merged, path = path, type = "csv")

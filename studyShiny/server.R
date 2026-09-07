@@ -15,14 +15,145 @@ server <- function(input, output, session) {
   )
   # update buttons ----
   updateButtons <- shiny::reactiveValues(
+    orphan_code_use = FALSE,
+    cohort_code_use = FALSE,
     summarise_cohort_overlap = FALSE,
+    summarise_cohort_count = FALSE,
     summarise_cohort_attrition = FALSE,
     summarise_characteristics = FALSE,
+    summarise_large_scale_characteristics = FALSE,
     summarise_drug_utilisation = FALSE,
     summarise_log_file = FALSE,
-    summarise_discontinuation_as_survival = FALSE
+    summarise_discontinuation_as_survival = FALSE,
+    coefficients = FALSE,
+    distribution_ps = FALSE,
+    smd = FALSE,
+    summarise_characteristics_matched = FALSE
   )
 
+
+  # orphan_code_use -----
+  ## update message if filter is changed
+  shiny::observe({
+    updateButtons$orphan_code_use <- TRUE
+  }) |>
+    shiny::bindEvent(
+      input$orphan_code_use_cdm_name,
+      input$orphan_code_use_codelist_name,
+      input$orphan_code_use_domain_id,
+      input$orphan_code_use_vocabulary_id,
+      ignoreInit = TRUE
+    )
+  shiny::observeEvent(updateButtons$orphan_code_use, {
+    if (updateButtons$orphan_code_use == TRUE) {
+      output$update_message_orphan_code_use <- shiny::renderUI(updateMessage) # defined in functions.R
+    } else {
+      output$update_message_orphan_code_use <- shiny::renderUI(NULL)
+    }
+  })
+  shiny::observeEvent(input$update_orphan_code_use, {
+    updateButtons$orphan_code_use <- FALSE
+  })
+
+  ## get orphan_code_use data
+  getOrphanCodeUseData <- shiny::eventReactive(input$update_orphan_code_use, {
+    data[["orphan_code_use"]] |>
+      dplyr::filter(.data$cdm_name %in% input$orphan_code_use_cdm_name) |>
+      omopgenerics::filterGroup(.data$codelist_name %in% input$orphan_code_use_codelist_name) |>
+      omopgenerics::filterStrata(.data$domain_id %in% input$orphan_code_use_domain_id) |>
+      omopgenerics::filterAdditional(.data$vocabulary_id %in% input$orphan_code_use_vocabulary_id)
+  })
+  getOrphanCodeUseTableReact <- shiny::reactive({
+    getOrphanCodeUseData() |>
+      CodelistGenerator::tableOrphanCodes(
+        type = "reactable",
+        header = "cdm_name"
+      )
+  })
+  output$orphan_code_use_table_react <- reactable::renderReactable({
+    getOrphanCodeUseTableReact()
+  })
+  getOrphanCodeUseTableGt <- shiny::reactive({
+    getOrphanCodeUseData() |>
+      CodelistGenerator::tableOrphanCodes(
+        header = input$orphan_code_use_table_gt_header,
+        groupColumn = input$orphan_code_use_table_gt_group_column,
+        hide = input$orphan_code_use_table_gt_hide
+      )
+  })
+  output$orphan_code_use_table_gt <- gt::render_gt({
+    getOrphanCodeUseTableGt()
+  })
+  output$orphan_code_use_table_gt_download <- shiny::downloadHandler(
+    filename = paste0("table_orphan_codes.", input$orphan_code_use_table_gt_format),
+    content = function(file) {
+      gt::gtsave(getOrphanCodeUseTableGt(), file)
+    }
+  )
+
+  # cohort_code_use -----
+  ## update message if filter is changed
+  shiny::observe({
+    updateButtons$cohort_code_use <- TRUE
+  }) |>
+    shiny::bindEvent(
+      input$cohort_code_use_cdm_name,
+      input$cohort_code_use_cohort_name,
+      input$cohort_code_use_codelist_name,
+      input$cohort_code_use_estimate_name,
+      ignoreInit = TRUE
+    )
+  shiny::observeEvent(updateButtons$cohort_code_use, {
+    if (updateButtons$cohort_code_use == TRUE) {
+      output$update_message_cohort_code_use <- shiny::renderUI(updateMessage) # defined in functions.R
+    } else {
+      output$update_message_cohort_code_use <- shiny::renderUI(NULL)
+    }
+  })
+  shiny::observeEvent(input$update_cohort_code_use, {
+    updateButtons$cohort_code_use <- FALSE
+  })
+
+  ## get cohort_code_use data
+  getCohortCodeUseData <- shiny::eventReactive(input$update_cohort_code_use, {
+    data[["cohort_code_use"]] |>
+      dplyr::filter(
+        .data$cdm_name %in% input$cohort_code_use_cdm_name,
+        .data$estimate_name %in% input$cohort_code_use_estimate_name
+      ) |>
+      omopgenerics::filterGroup(
+        .data$cohort_name %in% input$cohort_code_use_cohort_name,
+        .data$codelist_name %in% input$cohort_code_use_codelist_name
+      )
+  })
+  getCohortCodeUseTableReact <- shiny::reactive({
+    getCohortCodeUseData() |>
+      CodelistGenerator::tableCohortCodeUse(
+        type = "reactable",
+        header = "cdm_name"
+      )
+  })
+  output$cohort_code_use_table_react <- reactable::renderReactable({
+    getCohortCodeUseTableReact()
+  })
+  getCohortCodeUseTableGt <- shiny::reactive({
+    getCohortCodeUseData() |>
+      CodelistGenerator::tableCohortCodeUse(
+        timing = TRUE,
+        header = input$cohort_code_use_table_gt_header,
+        groupColumn = input$cohort_code_use_table_gt_group_column,
+        hide = input$cohort_code_use_table_gt_hide
+      )
+  })
+  output$cohort_code_use_table_gt <- gt::render_gt({
+    getCohortCodeUseTableGt()
+  })
+  output$cohort_code_use_table_gt_download <- shiny::downloadHandler(
+    filename = paste0("table_cohort_code_use.", input$cohort_code_use_table_gt_format),
+    content = function(file) {
+      gt::gtsave(getCohortCodeUseTableGt(), file)
+    }
+  )
 
   # summarise_cohort_overlap -----
   ## update message if filter is changed
@@ -101,6 +232,81 @@ server <- function(input, output, session) {
         height = as.numeric(input$summarise_cohort_overlap_plot_height),
         units = input$summarise_cohort_overlap_plot_units,
         dpi = as.numeric(input$summarise_cohort_overlap_plot_dpi)
+      )
+    }
+  )
+
+  # summarise_cohort_count -----
+  ## update message if filter is changed
+  shiny::observe({
+    updateButtons$summarise_cohort_count <- TRUE
+  }) |>
+    shiny::bindEvent(
+      input$summarise_cohort_count_cdm_name,
+      input$summarise_cohort_count_cohort_name,
+      input$summarise_cohort_count_variable_name,
+      input$summarise_cohort_count_table_name,
+      ignoreInit = TRUE
+    )
+  shiny::observeEvent(updateButtons$summarise_cohort_count, {
+    if (updateButtons$summarise_cohort_count == TRUE) {
+      output$update_message_summarise_cohort_count <- shiny::renderUI(updateMessage) # defined in functions.R
+    } else {
+      output$update_message_summarise_cohort_count <- shiny::renderUI(NULL)
+    }
+  })
+  shiny::observeEvent(input$update_summarise_cohort_count, {
+    updateButtons$summarise_cohort_count <- FALSE
+  })
+
+  ## get summarise_cohort_count data
+  getSummariseCohortCountData <- shiny::eventReactive(input$update_summarise_cohort_count, {
+    data[["summarise_cohort_count"]] |>
+      dplyr::filter(
+        .data$cdm_name %in% input$summarise_cohort_count_cdm_name,
+        .data$variable_name %in% input$summarise_cohort_count_variable_name
+      ) |>
+      omopgenerics::filterGroup(.data$cohort_name %in% input$summarise_cohort_count_cohort_name) |>
+      omopgenerics::filterSettings(.data$table_name %in% input$summarise_cohort_count_table_name)
+  })
+  getSummariseCohortCountTable <- shiny::reactive({
+    getSummariseCohortCountData() |>
+      CohortCharacteristics::tableCohortCount(
+        header = input$summarise_cohort_count_table_header,
+        groupColumn = input$summarise_cohort_count_table_group_column,
+        hide = input$summarise_cohort_count_table_hide
+      )
+  })
+  output$summarise_cohort_count_table <- gt::render_gt({
+    getSummariseCohortCountTable()
+  })
+  output$summarise_cohort_count_table_download <- shiny::downloadHandler(
+    filename = paste0("table_count.", input$summarise_cohort_count_table_format),
+    content = function(file) {
+      gt::gtsave(getSummariseCohortCountTable(), file)
+    }
+  )
+  getSummariseCohortCountPlot <- shiny::reactive({
+    getSummariseCohortCountData() |>
+      CohortCharacteristics::plotCohortCount(
+        facet = input$summarise_cohort_count_plot_facet,
+        colour = input$summarise_cohort_count_plot_colour
+      )
+  })
+  output$summarise_cohort_count_plot <- shiny::renderUI({
+    x <- getSummariseCohortCountPlot()
+    renderInteractivePlot(x, input$summarise_cohort_count_plot_interactive)
+  })
+  output$summarise_cohort_count_plot_download <- shiny::downloadHandler(
+    filename = "plot_count.png",
+    content = function(file) {
+      ggplot2::ggsave(
+        filename = file,
+        plot = getSummariseCohortCountPlot(),
+        width = as.numeric(input$summarise_cohort_count_plot_width),
+        height = as.numeric(input$summarise_cohort_count_plot_height),
+        units = input$summarise_cohort_count_plot_units,
+        dpi = as.numeric(input$summarise_cohort_count_plot_dpi)
       )
     }
   )
@@ -252,6 +458,128 @@ server <- function(input, output, session) {
     }
   )
 
+  # summarise_large_scale_characteristics -----
+  ## update message if filter is changed
+  shiny::observe({
+    updateButtons$summarise_large_scale_characteristics <- TRUE
+  }) |>
+    shiny::bindEvent(
+      input$summarise_large_scale_characteristics_cdm_name,
+      input$summarise_large_scale_characteristics_cohort_name,
+      input$summarise_large_scale_characteristics_variable_level,
+      input$summarise_large_scale_characteristics_analysis,
+      input$summarise_large_scale_characteristics_table_name,
+      input$summarise_large_scale_characteristics_type,
+      ignoreInit = TRUE
+    )
+  shiny::observeEvent(updateButtons$summarise_large_scale_characteristics, {
+    if (updateButtons$summarise_large_scale_characteristics == TRUE) {
+      output$update_message_summarise_large_scale_characteristics <- shiny::renderUI(updateMessage) # defined in functions.R
+    } else {
+      output$update_message_summarise_large_scale_characteristics <- shiny::renderUI(NULL)
+    }
+  })
+  shiny::observeEvent(input$update_summarise_large_scale_characteristics, {
+    updateButtons$summarise_large_scale_characteristics <- FALSE
+  })
+
+  ## get summarise_large_scale_characteristics data
+  getSummariseLargeScaleCharacteristicsData <- shiny::eventReactive(input$update_summarise_large_scale_characteristics, {
+    data[["summarise_large_scale_characteristics"]] |>
+      dplyr::filter(
+        .data$cdm_name %in% input$summarise_large_scale_characteristics_cdm_name,
+        .data$variable_level %in% input$summarise_large_scale_characteristics_variable_level
+      ) |>
+      omopgenerics::filterGroup(.data$cohort_name %in% input$summarise_large_scale_characteristics_cohort_name) |>
+      omopgenerics::filterSettings(
+        .data$analysis %in% input$summarise_large_scale_characteristics_analysis,
+        .data$table_name %in% input$summarise_large_scale_characteristics_table_name,
+        .data$type %in% input$summarise_large_scale_characteristics_type
+      )
+  })
+  getSummariseLargeScaleCharacteristicsTableLsc <- shiny::reactive({
+    if (identical(input$summarise_large_scale_characteristics_table_lsc_compare_by, "no compare")) {
+      cb <- NULL
+    } else {
+      cb <- input$summarise_large_scale_characteristics_table_lsc_compare_by
+    }
+    if (identical(input$summarise_large_scale_characteristics_table_lsc_smd_reference, "no SMD")) {
+      sr <- NULL
+    } else {
+      sr <- input$summarise_large_scale_characteristics_table_lsc_smd_reference
+    }
+    getSummariseLargeScaleCharacteristicsData() |>
+      CohortCharacteristics::tableLargeScaleCharacteristics(
+        compareBy = cb,
+        hide = input$summarise_large_scale_characteristics_table_lsc_hide,
+        smdReference = sr
+      )
+  })
+  output$summarise_large_scale_characteristics_table_lsc <- reactable::renderReactable({
+    getSummariseLargeScaleCharacteristicsTableLsc()
+  })
+  shiny::observeEvent(input$summarise_large_scale_characteristics_table_lsc_compare_by, {
+    opts <- values[[paste0("summarise_large_scale_characteristics_", input$summarise_large_scale_characteristics_table_lsc_compare_by)]]
+    opts <- c("no SMD", opts)
+    shinyWidgets::updatePickerInput(
+      inputId = "summarise_large_scale_characteristics_table_lsc_smd_reference",
+      choices = opts,
+      selected = "no SMD"
+    )
+  })
+  output$summarise_large_scale_characteristics_table_lsc_download <- shiny::downloadHandler(
+    filename = "smd_results.csv",
+    content = function(file) {
+      rt <- getSummariseLargeScaleCharacteristicsTableLsc()
+      rt$x$tag$attribs$data |>
+        unclass() |>
+        jsonlite::fromJSON() |>
+        dplyr::as_tibble() |>
+        readr::write_csv(file)
+    }
+  )
+  getSummariseLargeScaleCharacteristicsTableMostCommon <- shiny::reactive({
+    getSummariseLargeScaleCharacteristicsData() |>
+      CohortCharacteristics::tableTopLargeScaleCharacteristics(
+        topConcepts = input$summarise_large_scale_characteristics_table_most_common_top_concepts,
+        type = "gt"
+      )
+  })
+  output$summarise_large_scale_characteristics_table_most_common <- gt::render_gt({
+    getSummariseLargeScaleCharacteristicsTableMostCommon()
+  })
+  output$summarise_large_scale_characteristics_table_most_common_download <- shiny::downloadHandler(
+    filename = paste0("top_concepts.", input$summarise_large_scale_characteristics_table_most_common_format),
+    content = function(file) {
+      gt::gtsave(getSummariseLargeScaleCharacteristicsTableMostCommon(), file)
+    }
+  )
+  getSummariseLargeScaleCharacteristicsPlotCompared <- shiny::reactive({
+    if (input$summarise_large_scale_characteristics_plot_compared_missings) {
+      mis <- 0
+    } else {
+      mis <- NULL
+    }
+    getSummariseLargeScaleCharacteristicsData() |>
+      CohortCharacteristics::plotComparedLargeScaleCharacteristics(
+        colour = input$summarise_large_scale_characteristics_plot_compared_colour,
+        reference = input$summarise_large_scale_characteristics_plot_compared_reference,
+        facet = input$summarise_large_scale_characteristics_plot_compared_facet,
+        missings = mis
+      )
+  })
+  output$summarise_large_scale_characteristics_plot_compared <- plotly::renderPlotly({
+    getSummariseLargeScaleCharacteristicsPlotCompared()
+  })
+  shiny::observeEvent(input$summarise_large_scale_characteristics_plot_compared_colour, {
+    opts <- values[[paste0("summarise_large_scale_characteristics_", input$summarise_large_scale_characteristics_plot_compared_colour)]]
+    shinyWidgets::updatePickerInput(
+      inputId = "summarise_large_scale_characteristics_plot_compared_reference",
+      choices = opts,
+      selected = opts[1]
+    )
+  })
+
   # summarise_drug_utilisation -----
   ## update message if filter is changed
   shiny::observe({
@@ -260,8 +588,10 @@ server <- function(input, output, session) {
     shiny::bindEvent(
       input$summarise_drug_utilisation_cdm_name,
       input$summarise_drug_utilisation_cohort_name,
-      input$summarise_drug_utilisation_year_group,
+      input$summarise_drug_utilisation_age_group,
+      input$summarise_drug_utilisation_sex,
       input$summarise_drug_utilisation_country,
+      input$summarise_drug_utilisation_year_group,
       input$summarise_drug_utilisation_concept_set,
       input$summarise_drug_utilisation_ingredient,
       input$summarise_drug_utilisation_variable_name,
@@ -289,15 +619,15 @@ server <- function(input, output, session) {
       ) |>
       omopgenerics::filterGroup(.data$cohort_name %in% input$summarise_drug_utilisation_cohort_name) |>
       omopgenerics::filterStrata(
-        .data$year_group %in% input$summarise_drug_utilisation_year_group,
-        .data$country %in% input$summarise_drug_utilisation_country
+        .data$age_group %in% input$summarise_drug_utilisation_age_group,
+        .data$sex %in% input$summarise_drug_utilisation_sex,
+        .data$country %in% input$summarise_drug_utilisation_country,
+        .data$year_group %in% input$summarise_drug_utilisation_year_group
       ) |>
       omopgenerics::filterAdditional(
         .data$concept_set %in% input$summarise_drug_utilisation_concept_set,
         .data$ingredient %in% input$summarise_drug_utilisation_ingredient
       ) 
-    
-    
   })
   getSummariseDrugUtilisationTable <- shiny::reactive({
     getSummariseDrugUtilisationData() |>
@@ -343,7 +673,80 @@ server <- function(input, output, session) {
     }
   )
 
-  
+  # summarise_log_file -----
+  ## update message if filter is changed
+  shiny::observe({
+    updateButtons$summarise_log_file <- TRUE
+  }) |>
+    shiny::bindEvent(
+      input$summarise_log_file_cdm_name,
+      input$summarise_log_file_variable_name,
+      ignoreInit = TRUE
+    )
+  shiny::observeEvent(updateButtons$summarise_log_file, {
+    if (updateButtons$summarise_log_file == TRUE) {
+      output$update_message_summarise_log_file <- shiny::renderUI(updateMessage) # defined in functions.R
+    } else {
+      output$update_message_summarise_log_file <- shiny::renderUI(NULL)
+    }
+  })
+  shiny::observeEvent(input$update_summarise_log_file, {
+    updateButtons$summarise_log_file <- FALSE
+  })
+
+  ## get summarise_log_file data
+  getSummariseLogFileData <- shiny::eventReactive(input$update_summarise_log_file, {
+    data[["summarise_log_file"]] |>
+      dplyr::filter(
+        .data$cdm_name %in% input$summarise_log_file_cdm_name,
+        .data$variable_name %in% input$summarise_log_file_variable_name
+      )
+  })
+  getSummariseLogFileTable <- shiny::reactive({
+    getSummariseLogFileData() |>
+      dplyr::filter(.data$estimate_name == "date_time") |>
+      visOmopResults::visOmopTable(
+        header = "cdm_name",
+        hide = c("variable_level", "estimate_name")
+      )
+  })
+  output$summarise_log_file_table <- gt::render_gt({
+    getSummariseLogFileTable()
+  })
+  output$summarise_log_file_table_download <- shiny::downloadHandler(
+    filename = paste0("table_log.", input$summarise_log_file_table_format),
+    content = function(file) {
+      gt::gtsave(getSummariseLogFileTable(), file)
+    }
+  )
+  getSummariseLogFilePlot <- shiny::reactive({
+    getSummariseLogFileData() |>
+      dplyr::filter(.data$estimate_name == "elapsed_time") |>
+      visOmopResults::barPlot(
+        x = c("log_id", "variable_name"),
+        y = "elapsed_time",
+        colour = "cdm_name",
+        position = input$summarise_log_file_plot_position
+      )
+  })
+  output$summarise_log_file_plot <- shiny::renderUI({
+    x <- getSummariseLogFilePlot()
+    renderInteractivePlot(x, input$summarise_log_file_plot_interactive)
+  })
+  output$summarise_log_file_plot_download <- shiny::downloadHandler(
+    filename = "plot_logs.png",
+    content = function(file) {
+      ggplot2::ggsave(
+        filename = file,
+        plot = getSummariseLogFilePlot(),
+        width = as.numeric(input$summarise_log_file_plot_width),
+        height = as.numeric(input$summarise_log_file_plot_height),
+        units = input$summarise_log_file_plot_units,
+        dpi = as.numeric(input$summarise_log_file_plot_dpi)
+      )
+    }
+  )
+
   # summarise_discontinuation_as_survival -----
   ## update message if filter is changed
   shiny::observe({
@@ -354,6 +757,8 @@ server <- function(input, output, session) {
       input$summarise_discontinuation_as_survival_cohort_name,
       input$summarise_discontinuation_as_survival_year_group,
       input$summarise_discontinuation_as_survival_country,
+      input$summarise_discontinuation_as_survival_sex,
+      input$summarise_discontinuation_as_survival_age_group,
       input$summarise_discontinuation_as_survival_estimate_name,
       input$summarise_discontinuation_as_survival_cohort_survival_version,
       input$summarise_discontinuation_as_survival_competing_outcome,
@@ -372,7 +777,7 @@ server <- function(input, output, session) {
   shiny::observeEvent(input$update_summarise_discontinuation_as_survival, {
     updateButtons$summarise_discontinuation_as_survival <- FALSE
   })
-
+  
   ## get summarise_discontinuation_as_survival data
   getSummariseDiscontinuationAsSurvivalData <- shiny::eventReactive(input$update_summarise_discontinuation_as_survival, {
     data[["summarise_discontinuation_as_survival"]] |>
@@ -383,7 +788,9 @@ server <- function(input, output, session) {
       omopgenerics::filterGroup(.data$cohort_name %in% input$summarise_discontinuation_as_survival_cohort_name) |>
       omopgenerics::filterStrata(
         .data$year_group %in% input$summarise_discontinuation_as_survival_year_group,
-        .data$country %in% input$summarise_discontinuation_as_survival_country
+        .data$country %in% input$summarise_discontinuation_as_survival_country, 
+        .data$sex %in% input$summarise_discontinuation_as_survival_sex,
+        .data$age_group %in% input$summarise_discontinuation_as_survival_age_group
       )
   })
   getSummariseDiscontinuationAsSurvivalTable <- shiny::reactive({
@@ -413,7 +820,7 @@ server <- function(input, output, session) {
       ribbon = TRUE,
       style = NULL
     )
-     if(input$summarise_discontinuation_as_survival_plot_x_ax == "Months"){
+    if(input$summarise_discontinuation_as_survival_plot_x_ax == "Months"){
       p <-p +
         scale_x_continuous(
           name = "Time (months)",
@@ -445,6 +852,223 @@ server <- function(input, output, session) {
         height = as.numeric(input$summarise_discontinuation_as_survival_plot_height),
         units = input$summarise_discontinuation_as_survival_plot_units,
         dpi = as.numeric(input$summarise_discontinuation_as_survival_plot_dpi)
+      )
+    }
+  )
+
+  # coefficients -----
+  ## update message if filter is changed
+  shiny::observe({
+    updateButtons$coefficients <- TRUE
+  }) |>
+    shiny::bindEvent(
+      input$lasso_cdm_name,
+      ignoreInit = TRUE
+    )
+  shiny::observeEvent(updateButtons$coefficients, {
+    if (updateButtons$coefficients == TRUE) {
+      output$update_message_coefficients <- shiny::renderUI(updateMessage) # defined in functions.R
+    } else {
+      output$update_message_coefficients <- shiny::renderUI(NULL)
+    }
+  })
+  shiny::observeEvent(input$update_coefficients, {
+    updateButtons$coefficients <- FALSE
+  })
+
+  ## get coefficients data
+  getCoefficientsData <- shiny::eventReactive(input$update_coefficients, {
+    data[["coefficients"]] |>
+      dplyr::filter(
+        .data$cdm_name %in% input$lasso_cdm_name,
+
+      ) 
+  })
+  getCoefficientsTidy <- shiny::reactive({
+    tidyDT(getCoefficientsData(), input$coefficients_tidy_columns, input$coefficients_tidy_pivot_estimates)
+  })
+  output$coefficients_tidy <- DT::renderDT({
+    getCoefficientsTidy()
+  })
+  output$coefficients_tidy_download <- shiny::downloadHandler(
+    filename = "tidy_results.csv",
+    content = function(file) {
+      getCoefficientsData() |>
+        omopgenerics::tidy() |>
+        readr::write_csv(file = file)
+    }
+  )
+
+
+
+
+  ## get distribution_ps data
+  getDistributionPsData <- shiny::eventReactive(input$update_coefficients, {
+    data[["distribution_ps"]] |>
+      dplyr::filter(
+        .data$cdm_name %in% input$lasso_cdm_name,
+      ) 
+  })
+  getDistributionPsPlot <- shiny::reactive({
+    plot_df <- getDistributionPsData() |>
+      tidy()
+      ggplot2::ggplot(plot_df, aes(x = .data$density_x, y = .data$density_y,
+                                   fill = .data$cohort_name, colour = .data$cohort_name, group = .data$cohort_name)) +
+      ggplot2::geom_area(alpha = 0.25, position = "identity", colour = NA) +
+      ggplot2::geom_line() +
+      ggplot2::scale_x_continuous(limits = c(0, 1)) +
+      ggplot2::labs(x = "Propensity score", y = "Density", colour = "Drug", fill = "Drug") +
+      ggplot2::theme_minimal() 
+  })
+  output$distribution_ps_plot <- shiny::renderUI({
+    x <- getDistributionPsPlot()
+    renderInteractivePlot(x, TRUE)
+  })
+  output$distribution_ps_plot_download <- shiny::downloadHandler(
+    filename = "plot_distribution_ps.png",
+    content = function(file) {
+      ggplot2::ggsave(
+        filename = file,
+        plot = getDistributionPsPlot(),
+        width = as.numeric(input$distribution_ps_plot_width),
+        height = as.numeric(input$distribution_ps_plot_height),
+        units = input$distribution_ps_plot_units,
+        dpi = as.numeric(input$distribution_ps_plot_dpi)
+      )
+    }
+  )
+
+  # smd -----
+  ## update message if filter is changed
+  shiny::observe({
+    updateButtons$smd <- TRUE
+  }) |>
+    shiny::bindEvent(
+      input$smd_cdm_name,
+      input$smd_reference,
+      input$smd_comparator,
+      input$smd_type,
+      input$smd_estimate_name,
+      ignoreInit = TRUE
+    )
+  shiny::observeEvent(updateButtons$smd, {
+    if (updateButtons$smd == TRUE) {
+      output$update_message_smd <- shiny::renderUI(updateMessage) # defined in functions.R
+    } else {
+      output$update_message_smd <- shiny::renderUI(NULL)
+    }
+  })
+  shiny::observeEvent(input$update_smd, {
+    updateButtons$smd <- FALSE
+  })
+
+  ## get smd data
+  getSmdData <- shiny::eventReactive(input$update_smd, {
+    data[["smd"]] |>
+      dplyr::filter(
+        .data$cdm_name %in% input$smd_cdm_name,
+        .data$estimate_name %in% input$smd_estimate_name
+      ) |>
+      omopgenerics::filterStrata(.data$type %in% input$smd_type) |>
+      mutate(estimate_name = paste0(.data$estimate_name, "_", .data$strata_level), 
+             strata_name = "overall", 
+             strata_level = "overall") 
+
+  })
+  getSmdTidy <- shiny::reactive({
+    tidyDT(getSmdData(), input$smd_tidy_columns, TRUE)
+  })
+  output$smd_tidy <- DT::renderDT({
+    getSmdTidy()
+  })
+  output$smd_tidy_download <- shiny::downloadHandler(
+    filename = "tidy_results.csv",
+    content = function(file) {
+      getSmdData() |>
+        omopgenerics::tidy() |>
+        readr::write_csv(file = file)
+    }
+  )
+  
+
+  # summarise_characteristics_matched -----
+  ## update message if filter is changed
+  shiny::observe({
+    updateButtons$summarise_characteristics_matched <- TRUE
+  }) |>
+    shiny::bindEvent(
+      input$summarise_characteristics_matched_cdm_name,
+      input$summarise_characteristics_matched_cohort_name,
+      input$summarise_characteristics_matched_year_group,
+      input$summarise_characteristics_matched_country,
+      input$summarise_characteristics_matched_variable_name,
+      input$summarise_characteristics_matched_estimate_name,
+      ignoreInit = TRUE
+    )
+  shiny::observeEvent(updateButtons$summarise_characteristics_matched, {
+    if (updateButtons$summarise_characteristics_matched == TRUE) {
+      output$update_message_summarise_characteristics_matched <- shiny::renderUI(updateMessage) # defined in functions.R
+    } else {
+      output$update_message_summarise_characteristics_matched <- shiny::renderUI(NULL)
+    }
+  })
+  shiny::observeEvent(input$update_summarise_characteristics_matched, {
+    updateButtons$summarise_characteristics_matched <- FALSE
+  })
+
+  ## get summarise_characteristics_matched data
+  getSummariseCharacteristicsMatchedData <- shiny::eventReactive(input$update_summarise_characteristics_matched, {
+    data[["summarise_characteristics_matched"]] |>
+      dplyr::filter(
+        .data$cdm_name %in% input$summarise_characteristics_matched_cdm_name,
+        .data$variable_name %in% input$summarise_characteristics_matched_variable_name,
+        .data$estimate_name %in% input$summarise_characteristics_matched_estimate_name
+      ) |>
+      omopgenerics::filterGroup(.data$cohort_name %in% input$summarise_characteristics_matched_cohort_name) |>
+      omopgenerics::filterStrata(
+        .data$year_group %in% input$summarise_characteristics_matched_year_group,
+        .data$country %in% input$summarise_characteristics_matched_country
+      )
+  })
+  getSummariseCharacteristicsMatchedTable <- shiny::reactive({
+    getSummariseCharacteristicsMatchedData() |>
+      CohortCharacteristics::tableCharacteristics(
+        header = input$summarise_characteristics_matched_table_header,
+        groupColumn = input$summarise_characteristics_matched_table_group_column,
+        hide = input$summarise_characteristics_matched_table_hide
+      )
+  })
+  output$summarise_characteristics_matched_table <- gt::render_gt({
+    getSummariseCharacteristicsMatchedTable()
+  })
+  output$summarise_characteristics_matched_table_download <- shiny::downloadHandler(
+    filename = paste0("table_characteristics.", input$summarise_characteristics_matched_table_format),
+    content = function(file) {
+      gt::gtsave(getSummariseCharacteristicsMatchedTable(), file)
+    }
+  )
+  getSummariseCharacteristicsMatchedPlot <- shiny::reactive({
+    getSummariseCharacteristicsMatchedData() |>
+      CohortCharacteristics::plotCharacteristics(
+        plotType = input$summarise_characteristics_matched_plot_plot_type,
+        facet = input$summarise_characteristics_matched_plot_facet,
+        colour = input$summarise_characteristics_matched_plot_colour
+      )
+  })
+  output$summarise_characteristics_matched_plot <- shiny::renderUI({
+    x <- getSummariseCharacteristicsMatchedPlot()
+    renderInteractivePlot(x, input$summarise_characteristics_matched_plot_interactive)
+  })
+  output$summarise_characteristics_matched_plot_download <- shiny::downloadHandler(
+    filename = "plot_characteristics.png",
+    content = function(file) {
+      ggplot2::ggsave(
+        filename = file,
+        plot = getSummariseCharacteristicsMatchedPlot(),
+        width = as.numeric(input$summarise_characteristics_matched_plot_width),
+        height = as.numeric(input$summarise_characteristics_matched_plot_height),
+        units = input$summarise_characteristics_matched_plot_units,
+        dpi = as.numeric(input$summarise_characteristics_matched_plot_dpi)
       )
     }
   )

@@ -26,41 +26,35 @@ results[["attrition"]] <- summariseCohortAttrition(cdm$csdmard_study_cohorts)
 
 results[["overlap"]] <- summariseCohortOverlap(cdm$csdmard_study_cohorts)
 
+results[["char_baseline"]] <- cohortCharacterisation(cdm$csdmard_study_cohorts)
 
-#AV cohort characteristics (aka table 1)
 
-# table one for comorbidities
-results[["tableone"]] <-
-  cdm$csdmard_study_cohorts |>
-  CohortCharacteristics::summariseCharacteristics(
-    strata = list("year_group", "country"),
-    ageGroup = list(
-      "18-19" = c(18, 19),
-      "20-29" = c(20, 29),
-      "30-39" = c(30, 39),
-      "40-49" = c(40, 49),
-      "50-59" = c(50, 59),
-      "60-69" = c(60, 69),
-      "70-79" = c(70, 79),
-      "80-89" = c(80, 89),
-      "90-150" = c(90, 150)
-    ),
-    cohortIntersectFlag = list(
-      "Comorbidities (anytime prior)" = list(targetCohortTable = "com_cohort", #com_cohort = instanciated tables with your comorbidities
-                                             window = list(c(-Inf, 0)),
-                                             targetEndDate = NULL),
-      "Route" = list(targetCohortTable = "csdmard_by_route",
-                     window = c(0, 0)
-                     )
-    ),
-    cohortIntersectDays = list(
-      "Days from first diagnosis of PsA" = list(targetCohortTable = "psa",
-                                                window = list(c(-Inf, 0))
+cdm$nco_find <- cdm$csdmard_study_cohorts |>
+  unionCohorts(cohortId = c("methotrexate", "sulfasalazine"), name = "nco_find" ) |>
+  requireIsFirstEntry()
 
-    )
-  ),
-  otherVariables = c("townsend", "race", "smoking_status", "alcol_consumption_status", "country","bmi", "bmi_category")
-  )
+omopgenerics::logMessage(message = "Get candidate NCO")
+
+res <- CohortCharacteristics::summariseLargeScaleCharacteristics(cdm$nco_find,
+                                                                 window = list(c(0, 730)),
+                                                                 eventInWindow = "condition_occurrence",
+                                                                 indexDate = "cohort_start_date",
+                                                                 minimumFrequency = 0.005
+)
+
+set <- omopgenerics::settings(res) |>
+  dplyr::mutate(analysis = "nco_candidates")
+results[["lsc"]] <- res |>
+  omopgenerics::tidy() |>
+  dplyr::arrange(.data$count) |>
+  dplyr::slice_head(n = 200) |>
+  omopgenerics::transformToSummarisedResult(
+    group = "cohort_name",
+    additional = "concept_id",
+    estimates = c("count", "percentage")
+  ) |>
+  omopgenerics::newSummarisedResult(settings = set)
+
 
 
 
