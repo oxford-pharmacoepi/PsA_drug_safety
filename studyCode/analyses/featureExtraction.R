@@ -1,8 +1,9 @@
 tp <- tmpPrefix()
 nm <- uniqueTableName(prefix = tp)
 
+instrumental_variables <- importCodelist(path = here("codelist", "InstrumentalVariables"))
 
-
+concepts_to_exclude <- instrumental_variables |> unlist() |> unname()
 cdm$tte_study <- cdm$csdmard_study_cohorts_censored |>
   subsetCohorts(cohortId = c("sulfasalazine", "methotrexate"), name = "tte_study") |>
   select("subject_id", starts_with("cohort"))|>
@@ -146,6 +147,7 @@ chars <- individuals_tte |>
 long_data <- covariates |>
   select(!c("concept_id", "window")) |>
   distinct() |>
+  filter(!(.data$concept_id %in% concepts_to_exclude)) |>
   mutate(value = 1) |>
   bind_rows(visits |>
               select(!c("concept_id", "window")) |>

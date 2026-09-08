@@ -77,3 +77,22 @@ codelist_merged <- split(codelist, prefixes_full) |>
 
 path <- here("codelist", "Outcome", "Infections")
 exportCodelistWithDetails(x = codelist_merged, path = path, type = "csv")
+
+
+### instrumental variables: folic acid ----
+
+library(CodelistGenerator)
+
+x <- getDrugIngredientCodes(
+  cdm,
+  name = "folic acid",
+  nameStyle = "{concept_name}",
+  doseForm = NULL,
+  doseUnit = NULL,
+  routeCategory = NULL,
+  ingredientRange = c(1, Inf),
+  type = "codelist_with_details"
+)
+
+path <- here("codelist", "InstrumentalVariables")
+exportCodelistWithDetails(x = x, path = path, type = "csv")
