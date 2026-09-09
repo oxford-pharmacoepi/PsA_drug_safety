@@ -1,4 +1,5 @@
 chars_cols <- colnames(chars)
+chars_cols <- chars_cols[chars_cols!="switch_drug"]
 x <- long_data |>
   select("y", "person_id", "age", "sex", all_of(selectedLassoFeatures_original), any_of(chars_cols)) |>
   mutate(cohort_name = if_else(.data$y == 1, "methotrexate", "sulfasalazine" ))
