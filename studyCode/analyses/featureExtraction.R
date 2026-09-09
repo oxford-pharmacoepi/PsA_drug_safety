@@ -145,9 +145,9 @@ chars <- individuals_tte |>
   collect()
 
 long_data <- covariates |>
+  filter(!(.data$concept_id %in% concepts_to_exclude)) |>
   select(!c("concept_id", "window")) |>
   distinct() |>
-  filter(!(.data$concept_id %in% concepts_to_exclude)) |>
   mutate(value = 1) |>
   bind_rows(visits |>
               select(!c("concept_id", "window")) |>
