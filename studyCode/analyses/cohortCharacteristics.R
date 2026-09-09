@@ -1,6 +1,6 @@
 #Write code for characterisation of cohort- for how long they stay in the cohort
 
-results <- list()
+
 
 #Attrition: When patients have been excluded
 cohort_names <- settings(cdm$csdmard_study_cohorts ) |> pull(cohort_name)
