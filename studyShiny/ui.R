@@ -27,6 +27,284 @@ ui <- bslib::page_navbar(
     backgroundCard("background.md")
   ),
   bslib::nav_menu(
+    title = "Database",
+    icon = shiny::icon("list"),
+    bslib::nav_panel(
+      title = "Snapshot",
+      icon = shiny::icon("camera"),
+      bslib::layout_sidebar(
+        sidebar = bslib::sidebar(
+          bslib::card(
+            class = "sticky-top-btn",
+            bslib::card_body(
+              shiny::actionButton(
+                inputId = "update_summarise_omop_snapshot",
+                label = "Update content",
+                width = "100%"
+              ),
+              uiOutput(outputId = "update_message_summarise_omop_snapshot")
+            )
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "summarise_omop_snapshot_cdm_name",
+            label = "CDM name",
+            choices = choices$summarise_omop_snapshot_cdm_name,
+            selected = selected$summarise_omop_snapshot_cdm_name,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "summarise_omop_snapshot_variable_name",
+            label = "Variable name",
+            choices = choices$summarise_omop_snapshot_variable_name,
+            selected = selected$summarise_omop_snapshot_variable_name,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          position = "left"
+        ),
+        bslib::navset_card_tab(
+          bslib::nav_panel(
+            title = "Table Snapshot",
+            bslib::card(
+              full_screen = TRUE,
+              bslib::card_header(
+                bslib::popover(
+                  shiny::icon("download"),
+                  shinyWidgets::pickerInput(
+                    inputId = "summarise_omop_snapshot_table_format",
+                    label = "Format",
+                    choices = c("docx", "png", "pdf", "html"),
+                    selected = "docx",
+                    multiple = FALSE,
+                    options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+                  ),
+                  shiny::downloadButton(outputId = "summarise_omop_snapshot_table_download", label = "Download table")
+                ),
+                class = "text-end"
+              ),
+              bslib::layout_sidebar(
+                sidebar = bslib::sidebar(
+                  sortable::bucket_list(
+                    header = NULL,
+                    sortable::add_rank_list(
+                      text = "None",
+                      labels = "estimate_name",
+                      input_id = "summarise_omop_snapshot_table_none"
+                    ),
+                    sortable::add_rank_list(
+                      text = "Header",
+                      labels = "cdm_name",
+                      input_id = "summarise_omop_snapshot_table_header"
+                    ),
+                    sortable::add_rank_list(
+                      text = "Group columns",
+                      labels = "variable_name",
+                      input_id = "summarise_omop_snapshot_table_group_column"
+                    ),
+                    sortable::add_rank_list(
+                      text = "Hide",
+                      labels = "variable_level",
+                      input_id = "summarise_omop_snapshot_table_hide"
+                    )
+                  ),
+                  position = "right"
+                ),
+                gt::gt_output("summarise_omop_snapshot_table") |>
+                  shinycssloaders::withSpinner()
+              )
+            )
+          )
+        )
+      )
+    ),
+    bslib::nav_panel(
+      title = "Observation period Summary",
+      icon = shiny::icon("eye"),
+      bslib::layout_sidebar(
+        sidebar = bslib::sidebar(
+          bslib::card(
+            class = "sticky-top-btn",
+            bslib::card_body(
+              shiny::actionButton(
+                inputId = "update_summarise_observation_period",
+                label = "Update content",
+                width = "100%"
+              ),
+              uiOutput(outputId = "update_message_summarise_observation_period")
+            )
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "summarise_observation_period_cdm_name",
+            label = "CDM name",
+            choices = choices$summarise_observation_period_cdm_name,
+            selected = selected$summarise_observation_period_cdm_name,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "summarise_observation_period_observation_period_ordinal",
+            label = "Observation period ordinal",
+            choices = choices$summarise_observation_period_observation_period_ordinal,
+            selected = selected$summarise_observation_period_observation_period_ordinal,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "summarise_observation_period_variable_name",
+            label = "Variable name",
+            choices = choices$summarise_observation_period_variable_name,
+            selected = selected$summarise_observation_period_variable_name,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "summarise_observation_period_estimate_name",
+            label = "Estimate name",
+            choices = choices$summarise_observation_period_estimate_name,
+            selected = selected$summarise_observation_period_estimate_name,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          position = "left"
+        ),
+        bslib::navset_card_tab(
+          bslib::nav_panel(
+            title = "Table Observation period",
+            bslib::card(
+              full_screen = TRUE,
+              bslib::card_header(
+                bslib::popover(
+                  shiny::icon("download"),
+                  shinyWidgets::pickerInput(
+                    inputId = "summarise_observation_period_table_format",
+                    label = "Format",
+                    choices = c("docx", "png", "pdf", "html"),
+                    selected = "docx",
+                    multiple = FALSE,
+                    options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+                  ),
+                  shiny::downloadButton(outputId = "summarise_observation_period_table_download", label = "Download table")
+                ),
+                class = "text-end"
+              ),
+              bslib::layout_sidebar(
+                sidebar = bslib::sidebar(
+                  sortable::bucket_list(
+                    header = NULL,
+                    sortable::add_rank_list(
+                      text = "None",
+                      labels = c("observation_period_ordinal", "variable_name", "variable_level", "estimate_name", "is_required"),
+                      input_id = "summarise_observation_period_table_none"
+                    ),
+                    sortable::add_rank_list(
+                      text = "Header",
+                      labels = "cdm_name",
+                      input_id = "summarise_observation_period_table_header"
+                    ),
+                    sortable::add_rank_list(
+                      text = "Group columns",
+                      labels = character(),
+                      input_id = "summarise_observation_period_table_group_column"
+                    ),
+                    sortable::add_rank_list(
+                      text = "Hide",
+                      labels = character(),
+                      input_id = "summarise_observation_period_table_hide"
+                    )
+                  ),
+                  position = "right"
+                ),
+                gt::gt_output("summarise_observation_period_table") |>
+                  shinycssloaders::withSpinner()
+              )
+            )
+          ),
+          bslib::nav_panel(
+            title = "Plot Observation period",
+            bslib::card(
+              full_screen = TRUE,
+              bslib::card_header(
+                bslib::popover(
+                  shiny::icon("download"),
+                  shiny::numericInput(
+                    inputId = "summarise_observation_period_plot_width",
+                    label = "Width",
+                    value = 15
+                  ),
+                  shiny::numericInput(
+                    inputId = "summarise_observation_period_plot_height",
+                    label = "Height",
+                    value = 15
+                  ),
+                  shinyWidgets::pickerInput(
+                    inputId = "summarise_observation_period_plot_units",
+                    label = "Units",
+                    choices = c("px", "cm", "inch"),
+                    selected = "cm",
+                    multiple = FALSE,
+                    options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+                  ),
+                  shiny::numericInput(
+                    inputId = "summarise_observation_period_plot_dpi",
+                    label = "DPI",
+                    value = 300
+                  ),
+                  shiny::downloadButton(outputId = "summarise_observation_period_plot_download", label = "Download plot")
+                ),
+                class = "text-end"
+              ),
+              bslib::layout_sidebar(
+                sidebar = bslib::sidebar(
+                  shinyWidgets::materialSwitch(
+                    inputId = "summarise_observation_period_plot_interactive",
+                    label = "Interactive",
+                    value = TRUE
+                  ),
+                  shinyWidgets::pickerInput(
+                    inputId = "summarise_observation_period_plot_variable",
+                    label = "Variable",
+                    choices = c("Number subjects", "Records per person", "Duration in days", "Days to next observation period"),
+                    selected = "Number subjects",
+                    multiple = FALSE,
+                    options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+                  ),
+                  shinyWidgets::pickerInput(
+                    inputId = "summarise_observation_period_plot_plot_type",
+                    label = "Plot type",
+                    choices = c("boxplot", "barplot", "densityplot"),
+                    selected = "barplot",
+                    multiple = FALSE,
+                    options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+                  ),
+                  shinyWidgets::pickerInput(
+                    inputId = "summarise_observation_period_plot_facet",
+                    label = "Facet",
+                    choices = c("cdm_name", "observation_period_ordinal", "is_required"),
+                    selected = "cdm_name",
+                    multiple = TRUE,
+                    options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+                  ),
+                  shinyWidgets::pickerInput(
+                    inputId = "summarise_observation_period_plot_colour",
+                    label = "Colour",
+                    choices = c("cdm_name", "observation_period_ordinal", "is_required"),
+                    selected = "observation_period_ordinal",
+                    multiple = TRUE,
+                    options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+                  ),
+                  position = "right"
+                ),
+                shiny::uiOutput("summarise_observation_period_plot") |>
+                  shinycssloaders::withSpinner()
+              )
+            )
+          )
+        )
+      )
+    )
+  ),
+  bslib::nav_menu(
     title = "Characterisation",
     icon = shiny::icon("list"),
     bslib::nav_panel(

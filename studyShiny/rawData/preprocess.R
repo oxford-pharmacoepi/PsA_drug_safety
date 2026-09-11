@@ -1,5 +1,7 @@
 # shiny is prepared to work with this resultList:
 resultList <- list(
+  summarise_omop_snapshot = list(result_type = "summarise_omop_snapshot"),
+  summarise_observation_period = list(result_type = "summarise_observation_period"),
   orphan_code_use = list(result_type = "orphan_code_use"),
   cohort_code_use = list(result_type = "cohort_code_use"),
   summarise_cohort_overlap = list(result_type = "summarise_cohort_overlap"),
@@ -19,15 +21,7 @@ resultList <- list(
 source(file.path(getwd(), "functions.R"))
 csv_files <- list.files(path = file.path(getwd(), "rawData"), pattern = "\\.csv$", full.names = TRUE)
 result <- purrr::map(csv_files, \(csv_file){
-  if(grepl("results_CPRD Gold_2026_08_06.csv", csv_file)) {
-  omopgenerics::importSummarisedResult(csv_file) |>
-      omopgenerics::filterSettings(result_type != "summarise_discontinuation_as_survival")
-  }
-  else{
-    omopgenerics::importSummarisedResult(csv_file) |>
-      omopgenerics::filterSettings(result_type != "summarise_log_file")
-  }
-
+  omopgenerics::importSummarisedResult(csv_file) 
 }) |> omopgenerics::bind()
 data <- prepareResult(result, resultList)
 values <- getValues(result, resultList)

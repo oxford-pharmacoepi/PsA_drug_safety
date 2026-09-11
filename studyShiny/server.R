@@ -28,9 +28,135 @@ server <- function(input, output, session) {
     coefficients = FALSE,
     distribution_ps = FALSE,
     smd = FALSE,
-    summarise_characteristics_matched = FALSE
+    summarise_characteristics_matched = FALSE,
+    summarise_omop_snapshot = FALSE,
+    summarise_observation_period = FALSE
   )
 
+
+  # summarise_omop_snapshot -----
+  ## update message if filter is changed
+  shiny::observe({
+    updateButtons$summarise_omop_snapshot <- TRUE
+  }) |>
+    shiny::bindEvent(
+      input$summarise_omop_snapshot_cdm_name,
+      input$summarise_omop_snapshot_variable_name,
+      ignoreInit = TRUE
+    )
+  shiny::observeEvent(updateButtons$summarise_omop_snapshot, {
+    if (updateButtons$summarise_omop_snapshot == TRUE) {
+      output$update_message_summarise_omop_snapshot <- shiny::renderUI(updateMessage) # defined in functions.R
+    } else {
+      output$update_message_summarise_omop_snapshot <- shiny::renderUI(NULL)
+    }
+  })
+  shiny::observeEvent(input$update_summarise_omop_snapshot, {
+    updateButtons$summarise_omop_snapshot <- FALSE
+  })
+  
+  ## get summarise_omop_snapshot data
+  getSummariseOmopSnapshotData <- shiny::eventReactive(input$update_summarise_omop_snapshot, {
+    data[["summarise_omop_snapshot"]] |>
+      dplyr::filter(
+        .data$cdm_name %in% input$summarise_omop_snapshot_cdm_name,
+        .data$variable_name %in% input$summarise_omop_snapshot_variable_name
+      )
+  })
+  getSummariseOmopSnapshotTable <- shiny::reactive({
+    getSummariseOmopSnapshotData() |>
+      OmopSketch::tableOmopSnapshot(
+        header = input$summarise_omop_snapshot_table_header,
+        groupColumn = input$summarise_omop_snapshot_table_group_column,
+        hide = input$summarise_omop_snapshot_table_hide
+      )
+  })
+  output$summarise_omop_snapshot_table <- gt::render_gt({
+    getSummariseOmopSnapshotTable()
+  })
+  output$summarise_omop_snapshot_table_download <- shiny::downloadHandler(
+    filename = paste0("table_snapshot.", input$summarise_omop_snapshot_table_format),
+    content = function(file) {
+      gt::gtsave(getSummariseOmopSnapshotTable(), file)
+    }
+  )
+  
+  # summarise_observation_period -----
+  ## update message if filter is changed
+  shiny::observe({
+    updateButtons$summarise_observation_period <- TRUE
+  }) |>
+    shiny::bindEvent(
+      input$summarise_observation_period_cdm_name,
+      input$summarise_observation_period_observation_period_ordinal,
+      input$summarise_observation_period_variable_name,
+      input$summarise_observation_period_estimate_name,
+      ignoreInit = TRUE
+    )
+  shiny::observeEvent(updateButtons$summarise_observation_period, {
+    if (updateButtons$summarise_observation_period == TRUE) {
+      output$update_message_summarise_observation_period <- shiny::renderUI(updateMessage) # defined in functions.R
+    } else {
+      output$update_message_summarise_observation_period <- shiny::renderUI(NULL)
+    }
+  })
+  shiny::observeEvent(input$update_summarise_observation_period, {
+    updateButtons$summarise_observation_period <- FALSE
+  })
+  
+  ## get summarise_observation_period data
+  getSummariseObservationPeriodData <- shiny::eventReactive(input$update_summarise_observation_period, {
+    data[["summarise_observation_period"]] |>
+      dplyr::filter(
+        .data$cdm_name %in% input$summarise_observation_period_cdm_name,
+        .data$variable_name %in% input$summarise_observation_period_variable_name,
+        .data$estimate_name %in% input$summarise_observation_period_estimate_name
+      ) |>
+      omopgenerics::filterGroup(.data$observation_period_ordinal %in% input$summarise_observation_period_observation_period_ordinal)
+  })
+  getSummariseObservationPeriodTable <- shiny::reactive({
+    getSummariseObservationPeriodData() |>
+      OmopSketch::tableObservationPeriod(
+        header = input$summarise_observation_period_table_header,
+        groupColumn = input$summarise_observation_period_table_group_column,
+        hide = input$summarise_observation_period_table_hide
+      )
+  })
+  output$summarise_observation_period_table <- gt::render_gt({
+    getSummariseObservationPeriodTable()
+  })
+  output$summarise_observation_period_table_download <- shiny::downloadHandler(
+    filename = paste0("table_obsevation_period.", input$summarise_observation_period_table_format),
+    content = function(file) {
+      gt::gtsave(getSummariseObservationPeriodTable(), file)
+    }
+  )
+  getSummariseObservationPeriodPlot <- shiny::reactive({
+    getSummariseObservationPeriodData() |>
+      OmopSketch::plotObservationPeriod(
+        variableName = input$summarise_observation_period_plot_variable,
+        plotType = input$summarise_observation_period_plot_plot_type,
+        facet = input$summarise_observation_period_plot_facet,
+        colour = input$summarise_observation_period_plot_colour
+      )
+  })
+  output$summarise_observation_period_plot <- shiny::renderUI({
+    x <- getSummariseObservationPeriodPlot()
+    renderInteractivePlot(x, input$summarise_observation_period_plot_interactive)
+  })
+  output$summarise_observation_period_plot_download <- shiny::downloadHandler(
+    filename = "plot_observation_period.png",
+    content = function(file) {
+      ggplot2::ggsave(
+        filename = file,
+        plot = getSummariseObservationPeriodPlot(),
+        width = as.numeric(input$summarise_observation_period_plot_width),
+        height = as.numeric(input$summarise_observation_period_plot_height),
+        units = input$summarise_observation_period_plot_units,
+        dpi = as.numeric(input$summarise_observation_period_plot_dpi)
+      )
+    }
+  )
 
   # orphan_code_use -----
   ## update message if filter is changed
