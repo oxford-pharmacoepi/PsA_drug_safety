@@ -1,4 +1,4 @@
-codelist_outcome <- importCodelist(type="csv", path=here("codelist", "Outcome", "ADR"))
+codelist_outcome <- importCodelist(type="csv", path=here("codelist", "Outcome", "Blood_tests"))
 names(codelist_outcome) <- str_to_snake(gsub("_v[0-9]+$", "", names(codelist_outcome)))
 
 codelist_exclude <- importCodelist(type="csv", path=here("codelist", "Outcome-Exclude"))

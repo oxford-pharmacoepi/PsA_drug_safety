@@ -56,7 +56,7 @@ formula <- paste0(
 ) |>
   as.formula()
 
-match <- matchit(
+match_obj <- matchit(
   formula     = formula,
   data        = x,
   distance    = x$pscore,
@@ -67,11 +67,21 @@ match <- matchit(
   std.caliper = c(TRUE, FALSE)
 )
 
-matched_data <- match.data(match) |>
-  mutate(cohort_name = if_else(y == 0, "sulfasalazine", "methotrexate"),
-         cluster_id = as.numeric(.data$subclass)) |>
-  select("cohort_name", "person_id", "cluster_id")
-
+matched_data <- match.data(match_obj) |>
+  mutate(
+    cohort_name = if_else(
+      y == 0,
+      "sulfasalazine",
+      "methotrexate"
+    ),
+    cluster_id = as.numeric(.data$subclass)
+  ) |>
+  select(
+    "cohort_name",
+    "person_id",
+    "cluster_id",
+    "weights"
+  )
 
 results[["coefficients"]] <- tibble::enframe(coefs[selectedLassoFeatures, ],
                                              name = "term",

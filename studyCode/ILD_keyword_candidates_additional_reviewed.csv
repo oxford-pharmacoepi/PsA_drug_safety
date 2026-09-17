@@ -1,0 +1,29 @@
+concept_id,found_from,concept_name,vocabulary_version,domain_id,vocabulary_id,concept_class_id,standard_concept,concept_code,valid_start_date,valid_end_date,invalid_reason,include,reason
+253797,From initial search,Post-inflammatory pulmonary fibrosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,266368002,31/01/2002,31/12/2099,,Yes,Pulmonary fibrosis; fits broad ILD/fibrosis outcome
+254320,In synonyms,Cystic fibrosis of the lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,86555001,31/01/2002,31/12/2099,,No,"Cystic fibrosis is a distinct inherited disease, not intended ILD phenotype"
+258335,From descendants,Tuberculous fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,90117007,31/01/2002,31/12/2099,,Yes,Tuberculous pulmonary fibrosis; genuine pulmonary fibrosis
+1340517,From descendants,Progression of massive fibrosis of lung,v5.0 27-FEB-25,Condition,OMOP Extension,Disorder,S,OMOP5166172,06/05/2022,31/12/2099,,Yes,Progression of massive pulmonary fibrosis; represents pulmonary fibrosis
+4027868,From descendants,Atrophic fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,13274008,31/01/2002,31/12/2099,,Yes,Pulmonary fibrosis; fits broad fibrosis outcome
+4045227,From initial search,Respiratory bronchiolitis associated interstitial lung disease,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,129451001,31/01/2002,31/12/2099,,Yes,Interstitial lung disease
+4066407,From descendants,Graphite fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,17385007,31/01/2002,31/12/2099,,Yes,Occupational pulmonary fibrosis; genuine pulmonary fibrosis
+4119935,In synonyms,Stage 4 pulmonary sarcoidosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,233770009,31/01/2002,31/12/2099,,No,Advanced pulmonary sarcoidosis; not itself a clear ILD diagnosis for this phenotype
+4146744,From descendants,Confluent fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,30042003,31/01/2002,31/12/2099,,Yes,Pulmonary fibrosis
+4148685,From descendants,Peribronchial fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,3514002,31/01/2002,31/12/2099,,Yes,Pulmonary fibrosis
+4173590,From descendants,Perialveolar fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,50196008,31/01/2002,31/12/2099,,Yes,Pulmonary fibrosis
+4197819,In synonyms,Fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,51615001,31/01/2002,31/12/2099,,Yes,Fibrosis of lung; direct fit
+4209871,From descendants,Massive fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,56841008,31/01/2002,31/12/2099,,Yes,Massive pulmonary fibrosis
+4230447,From descendants,Massive silicotic fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,40640008,31/01/2002,31/12/2099,,Yes,Silicotic pulmonary fibrosis
+4236182,From initial search,Interstitial pulmonary fibrosis of prematurity,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,90610005,31/01/2002,31/12/2099,,No,Prematurity-specific condition; not appropriate for adult incident ILD
+4236725,From initial search,Pulmonary fibrosis due to and following radiotherapy,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,405570007,31/01/2004,31/12/2099,,Yes,Pulmonary fibrosis following radiotherapy; genuine ILD/fibrosis
+4262577,From descendants,Idiopathic hilar fibrosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,361196000,31/01/2002,31/12/2099,,Yes,Idiopathic hilar fibrosis; fibrosis of lung
+4263343,From descendants,Perinatal pulmonary fibroplasia,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,361194002,31/01/2002,31/12/2099,,No,Perinatal pulmonary fibroplasia; not appropriate for adult cohort
+4263344,From descendants,Pulmonary fibroplasia,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,361195001,31/01/2002,31/12/2099,,Yes,Pulmonary fibroplasia; pulmonary fibrotic condition
+4275496,From descendants,Chronic fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,36599006,31/01/2002,31/12/2099,,Yes,Chronic fibrosis of lung
+4322799,In synonyms,Fibrosis of lung caused by radiation,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,71193007,31/01/2002,31/12/2099,,Yes,Pulmonary fibrosis caused by radiation; genuine fibrosis
+36675042,From initial search,"Hereditary fibrosing poikiloderma, tendon contractures, myopathy, pulmonary fibrosis syndrome",v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,771306007,31/01/2019,31/12/2099,,No,Rare hereditary syndrome with pulmonary fibrosis; not an appropriate adult incident ILD phenotype
+36716112,From descendants,"Lung fibrosis, immunodeficiency, 46,XX gonadal dysgenesis syndrome",v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,721977007,31/01/2017,31/12/2099,,No,Rare congenital/genetic syndrome; not appropriate adult incident ILD phenotype
+37160739,From descendants,Chronic fibrosing pulmonary aspergillosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,1163147006,30/09/2021,31/12/2099,,Yes,Chronic fibrosing pulmonary aspergillosis; genuine fibrosing pulmonary disease
+37161110,From initial search,Pulmonary fibrosis due to paracoccidioidomycosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,1177007001,31/10/2021,31/12/2099,,Yes,Pulmonary fibrosis due to infection; genuine pulmonary fibrosis
+44783629,From initial search,Pulmonary hypertension due to interstitial lung disease,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,697912009,31/01/2014,31/12/2099,,No,"Pulmonary hypertension due to ILD is a complication, not ILD itself"
+45768903,From initial search,Pulmonary fibrosis due to Hermansky-Pudlak syndrome,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,707434003,31/01/2015,31/12/2099,,No,Hereditary syndrome with pulmonary fibrosis; not appropriate adult incident ILD phenotype
+45769389,From initial search,Pulmonary emphysema co-occurrent with fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,708030004,31/01/2015,31/12/2099,,Yes,"Fibrosis of lung is present, but emphysema-fibrosis combined diagnosis; include if broad fibrosis phenotype is intended"

@@ -1,0 +1,50 @@
+concept_id,concept_name,domain_id,vocabulary_id,concept_class_id,standard_concept,concept_code,reason
+4110182,Acute drug-induced interstitial lung disorder,Condition,SNOMED,Disorder,S,196052005,Drug-induced interstitial lung disorder
+37312199,Acute exacerbation of idiopathic pulmonary fibrosis,Condition,SNOMED,Disorder,S,789574002,Idiopathic pulmonary fibrosis
+4027868,Atrophic fibrosis of lung,Condition,SNOMED,Disorder,S,13274008,Pulmonary fibrosis; fits broad fibrosis outcome
+37163922,"Autoimmune interstitial lung disease, arthritis syndrome",Condition,SNOMED,Disorder,S,1222679006,Autoimmune ILD
+4032314,Bauxite fibrosis of lung,Condition,SNOMED,Disorder,S,14700006,Fibrotic lung disease
+4112814,Chronic drug-induced interstitial lung disorders,Condition,SNOMED,Disorder,S,196053000,Chronic drug-induced interstitial lung disorder
+37160739,Chronic fibrosing pulmonary aspergillosis,Condition,SNOMED,Disorder,S,1163147006,Chronic fibrosing pulmonary aspergillosis; genuine fibrosing pulmonary disease
+4275496,Chronic fibrosis of lung,Condition,SNOMED,Disorder,S,36599006,Chronic fibrosis of lung
+762964,Chronic interstitial lung disease,Condition,SNOMED,Disorder,S,4.34301E+14,Chronic interstitial lung disease
+4112681,Chronic pulmonary fibrosis caused by chemical fumes,Condition,SNOMED,Disorder,S,196028003,Chronic pulmonary fibrosis
+1076486,Chronic pulmonary fibrosis caused by vapor,Condition,SNOMED,Disorder,S,1344640009,Pulmonary fibrosis
+4146744,Confluent fibrosis of lung,Condition,SNOMED,Disorder,S,30042003,Pulmonary fibrosis
+4025168,Diffuse interstitial pulmonary fibrosis,Condition,SNOMED,Disorder,S,196125002,Diffuse interstitial pulmonary fibrosis
+4028118,Diffuse interstitial rheumatoid disease of lung,Condition,SNOMED,Disorder,S,10713006,Interstitial rheumatoid lung disease
+37017059,Drug induced pulmonary fibrosis,Condition,SNOMED,Disorder,S,713244007,Drug-induced pulmonary fibrosis
+4112813,Drug-induced interstitial lung disorder,Condition,SNOMED,Disorder,S,196051003,Drug-induced interstitial lung disorder
+4140134,Familial idiopathic pulmonary fibrosis,Condition,SNOMED,Disorder,S,426437004,Familial idiopathic pulmonary fibrosis
+4197819,Fibrosis of lung,Condition,SNOMED,Disorder,S,51615001,Fibrosis of lung; direct fit
+4322799,Fibrosis of lung caused by radiation,Condition,SNOMED,Disorder,S,71193007,Pulmonary fibrosis caused by radiation; genuine fibrosis
+4066407,Graphite fibrosis of lung,Condition,SNOMED,Disorder,S,17385007,Occupational pulmonary fibrosis; genuine pulmonary fibrosis
+4262577,Idiopathic hilar fibrosis,Condition,SNOMED,Disorder,S,361196000,Idiopathic hilar fibrosis; fibrosis of lung
+37160946,Idiopathic pleuroparenchymal fibroelastosis,Condition,SNOMED,Disorder,S,1172606002,Fibrotic ILD
+45763750,Idiopathic pulmonary fibrosis,Condition,SNOMED,Disorder,S,700250006,Idiopathic pulmonary fibrosis
+4119786,Interstitial lung disease,Condition,SNOMED,Disorder,S,233703007,Core ILD diagnosis
+37168511,Interstitial lung disease due to and following radiotherapy,Condition,SNOMED,Disorder,S,1284850005,Genuine ILD
+4140605,Interstitial lung disease due to collagen vascular disease,Condition,SNOMED,Disorder,S,427123006,ILD due to collagen vascular disease
+46272927,Interstitial lung disease due to connective tissue disease,Condition,SNOMED,Disorder,S,711379004,Secondary ILD
+42539687,Interstitial lung disease due to granulomatous disease,Condition,SNOMED,Disorder,S,737182002,Secondary ILD
+42537658,Interstitial lung disease due to metabolic disease,Condition,SNOMED,Disorder,S,737183007,Secondary ILD
+42537657,Interstitial lung disease due to systemic disease,Condition,SNOMED,Disorder,S,737181009,Secondary ILD
+42539090,Interstitial lung disease with systemic vasculitis,Condition,SNOMED,Disorder,S,737184001,Secondary ILD
+37172216,Interstitial lung disorder due to dabbing,Condition,SNOMED,Disorder,S,4.70101E+17,Explicit ILD
+37172934,Interstitial lung disorder due to vaping,Condition,SNOMED,Disorder,S,5.56179E+17,Explicit ILD
+600563,Interstitial pulmonary fibrosis due to inhalation of drug,Condition,SNOMED,Disorder,S,1017197007,Explicit interstitial pulmonary fibrosis
+600562,Interstitial pulmonary fibrosis due to inhalation of substance,Condition,SNOMED,Disorder,S,1017196003,Explicit interstitial pulmonary fibrosis
+4120272,Localized pulmonary fibrosis,Condition,SNOMED,Disorder,S,233726000,Localized pulmonary fibrosis
+4209871,Massive fibrosis of lung,Condition,SNOMED,Disorder,S,56841008,Massive pulmonary fibrosis
+4230447,Massive silicotic fibrosis of lung,Condition,SNOMED,Disorder,S,40640008,Silicotic pulmonary fibrosis
+37208102,PF-ILD-progressive fibrosing interstitial lung disease,Condition,SNOMED,Disorder,S,4.60561E+14,Progressive fibrosing ILD
+4173590,Perialveolar fibrosis of lung,Condition,SNOMED,Disorder,S,50196008,Pulmonary fibrosis
+4148685,Peribronchial fibrosis of lung,Condition,SNOMED,Disorder,S,3514002,Pulmonary fibrosis
+253797,Post-inflammatory pulmonary fibrosis,Condition,SNOMED,Disorder,S,266368002,Pulmonary fibrosis; fits broad ILD/fibrosis outcome
+1340517,Progression of massive fibrosis of lung,Condition,OMOP Extension,Disorder,S,OMOP5166172,Progression of massive pulmonary fibrosis; represents pulmonary fibrosis
+45769389,Pulmonary emphysema co-occurrent with fibrosis of lung,Condition,SNOMED,Disorder,S,708030004,"Fibrosis of lung is present, but emphysema-fibrosis combined diagnosis; include if broad fibrosis phenotype is intended"
+4263344,Pulmonary fibroplasia,Condition,SNOMED,Disorder,S,361195001,Pulmonary fibroplasia; pulmonary fibrotic condition
+4236725,Pulmonary fibrosis due to and following radiotherapy,Condition,SNOMED,Disorder,S,405570007,Pulmonary fibrosis following radiotherapy; genuine ILD/fibrosis
+37161110,Pulmonary fibrosis due to paracoccidioidomycosis,Condition,SNOMED,Disorder,S,1177007001,Pulmonary fibrosis due to infection; genuine pulmonary fibrosis
+4045227,Respiratory bronchiolitis associated interstitial lung disease,Condition,SNOMED,Disorder,S,129451001,Interstitial lung disease
+258335,Tuberculous fibrosis of lung,Condition,SNOMED,Disorder,S,90117007,Tuberculous pulmonary fibrosis; genuine pulmonary fibrosis

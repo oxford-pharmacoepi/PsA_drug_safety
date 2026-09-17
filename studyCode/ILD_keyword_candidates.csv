@@ -1,0 +1,93 @@
+concept_id,found_from,concept_name,vocabulary_version,domain_id,vocabulary_id,concept_class_id,standard_concept,concept_code,valid_start_date,valid_end_date,invalid_reason
+253797,From initial search,Post-inflammatory pulmonary fibrosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,266368002,2002-01-31,2099-12-31,NA
+254320,In synonyms,Cystic fibrosis of the lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,86555001,2002-01-31,2099-12-31,NA
+258335,From descendants,Tuberculous fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,90117007,2002-01-31,2099-12-31,NA
+258564,From descendants,Perinatal interstitial emphysema,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,60125001,2002-01-31,2099-12-31,NA
+438782,From descendants,Idiopathic pulmonary hemosiderosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,40527005,2002-01-31,2099-12-31,NA
+438791,From descendants,Pulmonary congestion and hypostasis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,196115007,2002-01-31,2099-12-31,NA
+440748,In synonyms,Interstitial emphysema of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,77690003,2002-01-31,2099-12-31,NA
+600562,From initial search,Interstitial pulmonary fibrosis due to inhalation of substance,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,1017196003,2021-01-31,2099-12-31,NA
+600563,From initial search,Interstitial pulmonary fibrosis due to inhalation of drug,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,1017197007,2021-01-31,2099-12-31,NA
+762964,From initial search,Chronic interstitial lung disease,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,434301000124102,2013-03-01,2099-12-31,NA
+1076486,From initial search,Chronic pulmonary fibrosis caused by vapor,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,1344640009,2024-08-01,2099-12-31,NA
+1340509,From descendants,Progression of acute respiratory distress syndrome,v5.0 27-FEB-25,Condition,OMOP Extension,Disorder,S,OMOP5166164,2022-05-06,2099-12-31,NA
+1340517,From descendants,Progression of massive fibrosis of lung,v5.0 27-FEB-25,Condition,OMOP Extension,Disorder,S,OMOP5166172,2022-05-06,2099-12-31,NA
+3655347,In synonyms,Fetal interstitial neoplasm of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,860890006,2020-07-31,2099-12-31,NA
+3655634,From initial search,Interstitial lung disease due to juvenile polymyositis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,866103007,2020-07-31,2099-12-31,NA
+3661406,From descendants,Acute respiratory distress syndrome due to COVID-19,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,674814021000119106,2020-07-31,2099-12-31,NA
+4024112,From descendants,Pulmonary hypostasis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,196116008,2002-01-31,2099-12-31,NA
+4024117,From descendants,Pulmonary insufficiency following surgery,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,196152007,2002-01-31,2099-12-31,NA
+4024118,From descendants,Pulmonary insufficiency following trauma,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,196153002,2002-01-31,2099-12-31,NA
+4025168,From initial search,Diffuse interstitial pulmonary fibrosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,196125002,2002-01-31,2099-12-31,NA
+4025173,From descendants,Pulmonary insufficiency following shock,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,196151000,2002-01-31,2099-12-31,NA
+4027868,From descendants,Atrophic fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,13274008,2002-01-31,2099-12-31,NA
+4028118,From initial search,Diffuse interstitial rheumatoid disease of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,10713006,2002-01-31,2099-12-31,NA
+4032314,In synonyms,Bauxite fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,14700006,2002-01-31,2099-12-31,NA
+4045227,From initial search,Respiratory bronchiolitis associated interstitial lung disease,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,129451001,2002-01-31,2099-12-31,NA
+4066407,From descendants,Graphite fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,17385007,2002-01-31,2099-12-31,NA
+4084955,From descendants,Malarial shock lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,240629003,2002-01-31,2099-12-31,NA
+4110182,From initial search,Acute drug-induced interstitial lung disorder,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,196052005,2002-01-31,2099-12-31,NA
+4112681,From initial search,Chronic pulmonary fibrosis caused by chemical fumes,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,196028003,2002-01-31,2099-12-31,NA
+4112813,From initial search,Drug-induced interstitial lung disorder,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,196051003,2002-01-31,2099-12-31,NA
+4112814,From initial search,Chronic drug-induced interstitial lung disorders,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,196053000,2002-01-31,2099-12-31,NA
+4116317,From descendants,Diffuse pulmonary calcinosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,302913000,2002-01-31,2099-12-31,NA
+4119786,From initial search,Interstitial lung disease,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,233703007,2002-01-31,2099-12-31,NA
+4119935,In synonyms,Stage 4 pulmonary sarcoidosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,233770009,2002-01-31,2099-12-31,NA
+4120270,From descendants,Diffuse pulmonary neurofibromatosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,233717003,2002-01-31,2099-12-31,NA
+4120272,From initial search,Localized pulmonary fibrosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,233726000,2002-01-31,2099-12-31,NA
+4140134,From initial search,Familial idiopathic pulmonary fibrosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,426437004,2007-07-31,2099-12-31,NA
+4140605,From initial search,Interstitial lung disease due to collagen vascular disease,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,427123006,2007-07-31,2099-12-31,NA
+4146744,From descendants,Confluent fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,30042003,2002-01-31,2099-12-31,NA
+4148685,From descendants,Peribronchial fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,3514002,2002-01-31,2099-12-31,NA
+4173590,From descendants,Perialveolar fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,50196008,2002-01-31,2099-12-31,NA
+4174275,From descendants,Pulmonary lymphangioleiomyomatosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,277844007,2002-01-31,2099-12-31,NA
+4195694,From descendants,Acute respiratory distress syndrome,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,67782005,2002-01-31,2099-12-31,NA
+4197819,In synonyms,Fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,51615001,2002-01-31,2099-12-31,NA
+4209871,From descendants,Massive fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,56841008,2002-01-31,2099-12-31,NA
+4230447,From descendants,Massive silicotic fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,40640008,2002-01-31,2099-12-31,NA
+4232327,From descendants,Postimmersion-submersion syndrome,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,89687005,2002-01-31,2099-12-31,NA
+4236182,From initial search,Interstitial pulmonary fibrosis of prematurity,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,90610005,2002-01-31,2099-12-31,NA
+4236725,From initial search,Pulmonary fibrosis due to and following radiotherapy,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,405570007,2004-01-31,2099-12-31,NA
+4262577,From descendants,Idiopathic hilar fibrosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,361196000,2002-01-31,2099-12-31,NA
+4263343,From descendants,Perinatal pulmonary fibroplasia,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,361194002,2002-01-31,2099-12-31,NA
+4263344,From descendants,Pulmonary fibroplasia,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,361195001,2002-01-31,2099-12-31,NA
+4275496,From descendants,Chronic fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,36599006,2002-01-31,2099-12-31,NA
+4322799,In synonyms,Fibrosis of lung caused by radiation,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,71193007,2002-01-31,2099-12-31,NA
+36674196,From descendants,16q24.1 microdeletion syndrome,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,770760006,2019-01-31,2099-12-31,NA
+36675042,From initial search,"Hereditary fibrosing poikiloderma, tendon contractures, myopathy, pulmonary fibrosis syndrome",v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,771306007,2019-01-31,2099-12-31,NA
+36716112,From descendants,"Lung fibrosis, immunodeficiency, 46,XX gonadal dysgenesis syndrome",v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,721977007,2017-01-31,2099-12-31,NA
+37017059,From initial search,Drug induced pulmonary fibrosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,713244007,2016-01-31,2099-12-31,NA
+37109889,From initial search,"Pulmonary fibrosis, hepatic hyperplasia, bone marrow hypoplasia syndrome",v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,723829000,2017-07-31,2099-12-31,NA
+37116655,From initial search,"Congenital nephrotic syndrome, interstitial lung disease, epidermolysis bullosa syndrome",v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,733453005,2017-07-31,2099-12-31,NA
+37160739,From descendants,Chronic fibrosing pulmonary aspergillosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,1163147006,2021-09-30,2099-12-31,NA
+37160946,From descendants,Idiopathic pleuroparenchymal fibroelastosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,1172606002,2021-09-30,2099-12-31,NA
+37161110,From initial search,Pulmonary fibrosis due to paracoccidioidomycosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,1177007001,2021-10-31,2099-12-31,NA
+37163920,From initial search,Interstitial lung disease due to surfactant protein C deficiency,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,1222677008,2022-05-31,2099-12-31,NA
+37163921,From initial search,Interstitial lung disease due to ABCA3 deficiency,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,1222678003,2022-05-31,2099-12-31,NA
+37163922,From initial search,"Autoimmune interstitial lung disease, arthritis syndrome",v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,1222679006,2022-05-31,2099-12-31,NA
+37164100,In synonyms,Severe early-onset pulmonary alveolar proteinosis due to MARS deficiency,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,1228876007,2022-05-31,2099-12-31,NA
+37168511,From initial search,Interstitial lung disease due to and following radiotherapy,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,1284850005,2023-05-31,2099-12-31,NA
+37171442,From descendants,Acute respiratory distress syndrome due to vaping,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,352269591000119107,2023-06-30,2099-12-31,NA
+37171533,From descendants,Acute respiratory distress syndrome due to dabbing,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,370658281000119103,2023-06-30,2099-12-31,NA
+37172216,From initial search,Interstitial lung disorder due to dabbing,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,470101491000119107,2022-12-31,2099-12-31,NA
+37172934,From initial search,Interstitial lung disorder due to vaping,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,556179491000119104,2022-12-31,2099-12-31,NA
+37174147,From descendants,Diffuse pulmonary meningotheliomatosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,684633371000119107,2022-10-31,2099-12-31,NA
+37204512,From descendants,Chronic respiratory distress with surfactant metabolism deficiency,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,783182004,2019-07-31,2099-12-31,NA
+37208102,From initial search,PF-ILD-progressive fibrosing interstitial lung disease,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,460561000124109,2019-03-01,2099-12-31,NA
+37312199,From initial search,Acute exacerbation of idiopathic pulmonary fibrosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,789574002,2020-01-31,2099-12-31,NA
+42537657,From initial search,Interstitial lung disease due to systemic disease,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,737181009,2018-01-31,2099-12-31,NA
+42537658,From initial search,Interstitial lung disease due to metabolic disease,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,737183007,2018-01-31,2099-12-31,NA
+42539090,From initial search,Interstitial lung disease with systemic vasculitis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,737184001,2018-01-31,2099-12-31,NA
+42539687,From initial search,Interstitial lung disease due to granulomatous disease,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,737182002,2018-01-31,2099-12-31,NA
+44783629,From initial search,Pulmonary hypertension due to interstitial lung disease,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,697912009,2014-01-31,2099-12-31,NA
+44783638,From descendants,Pulmonary hypertension in lymphangioleiomyomatosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,697923008,2014-01-31,2099-12-31,NA
+45763750,From initial search,Idiopathic pulmonary fibrosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,700250006,2014-07-31,2099-12-31,NA
+45768902,From descendants,Lymphangioleiomyomatosis due to tuberous sclerosis syndrome,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,707433009,2015-01-31,2099-12-31,NA
+45768903,From initial search,Pulmonary fibrosis due to Hermansky-Pudlak syndrome,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,707434003,2015-01-31,2099-12-31,NA
+45768986,From descendants,Acute respiratory distress in newborn with surfactant disorder,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,707541006,2015-01-31,2099-12-31,NA
+45768996,From descendants,Pulmonary interstitial glycogenosis,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,707551007,2015-01-31,2099-12-31,NA
+45769389,From initial search,Pulmonary emphysema co-occurrent with fibrosis of lung,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,708030004,2015-01-31,2099-12-31,NA
+45771019,From descendants,Neuroendocrine cell hyperplasia of infancy,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,707435002,2015-01-31,2099-12-31,NA
+46270493,From initial search,Interstitial lung disease of childhood,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,328661000119108,2015-07-31,2099-12-31,NA
+46272927,From initial search,Interstitial lung disease due to connective tissue disease,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,711379004,2015-07-31,2099-12-31,NA
+46273640,From descendants,Genetic disorder of surfactant dysfunction,v5.0 27-FEB-25,Condition,SNOMED,Disorder,S,328641000119109,2015-07-31,2099-12-31,NA
