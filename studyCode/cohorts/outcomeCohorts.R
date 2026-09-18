@@ -233,21 +233,55 @@ cdm$neutrophil_count_1_5 <- measurementCohort(cdm,
 
 cdm <- bind(cdm$neutrophil_count_1_5, cdm$white_blood_cell_count_4, name = "neutrophil_count_or_white_blood_cell_count" )
 
+
+# ============================================================
+# Pancytopenia
+# ============================================================
+#
+# Definition:
+#   haemoglobin <10
+#       AND
+#   platelets <100
+#       AND
+#   (WBC <4 OR neutrophils <1.5)
+#
+# All component abnormalities must occur on the SAME DATE
+# (window = 0 to 0 days).
+
 cdm$pancytopenia <- cdm$haemoglobin_count |>
-  requireCohortIntersect(targetCohortTable = "neutrophil_count_or_white_blood_cell_count",
-                         intersections = c(1,Inf),
-                         window = c(0,0),
-                         cohortCombinationCriteria = "any",
-                         name = "pancytopenia",
-                         targetEndDate = NULL
-                         ) |>
-  requireCohortIntersect(targetCohortTable = "platelet_count_100",
-                         intersections = c(1,Inf),
-                         window = c(0,0),
-                         cohortCombinationCriteria = "any",
-                         name = "pancytopenia",
-                         targetEndDate = NULL
+
+  # Require either low WBC or low neutrophils on the same date
+  # as the low haemoglobin measurement.
+  requireCohortIntersect(
+    targetCohortTable =
+      "neutrophil_count_or_white_blood_cell_count",
+    intersections = c(1, Inf),
+    window = c(0, 0),
+    cohortCombinationCriteria = "any",
+    name = "pancytopenia",
+    targetEndDate = NULL
+  ) |>
+
+  # Also require low platelets on that same date.
+  requireCohortIntersect(
+    targetCohortTable = "platelet_count_100",
+    intersections = c(1, Inf),
+    window = c(0, 0),
+    cohortCombinationCriteria = "any",
+    name = "pancytopenia",
+    targetEndDate = NULL
+  ) |>
+
+  # Explicitly rename the resulting derived cohort.
+  #
+  # The intersect operations correctly restrict the records but
+  # otherwise retain the name/settings of the starting
+  # haemoglobin<10 cohort.
+  unionCohorts(
+    cohortName = "pancytopenia"
   )
+
+
 
 
 
