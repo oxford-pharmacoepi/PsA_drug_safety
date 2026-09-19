@@ -1573,3 +1573,158 @@ blood_test_washout_summary <- dplyr::bind_rows(
 )
 
 blood_test_washout_summary
+
+# ============================================================
+# 17. Long-term outcome populations
+# ============================================================
+
+
+# ============================================================
+# 17a. Chronic liver disease (CLD)
+# ============================================================
+#
+# PURPOSE:
+# Create the outcome-specific population for incident chronic
+# liver disease.
+#
+# Unlike infections and blood-test abnormalities, CLD does not
+# use a fixed 90-day or 365-day washout.
+#
+# Instead, participants are excluded if they have ANY recorded
+# history of CLD before csDMARD initiation.
+#
+# PRIOR-HISTORY WINDOW:
+#
+#   -Inf to -1
+#
+# This means:
+#   - search all available history before treatment initiation
+#   - do not include day 0
+#
+# MATCHED-SET RULE:
+#
+# If MTX has prior CLD:
+#   -> remove the entire matched cluster
+#
+# If SSZ has prior CLD:
+#   -> remove only that SSZ participant
+#
+# If no eligible SSZ remains:
+#   -> remove the matched cluster
+#
+# Remaining matched sets are then reweighted.
+#
+# POST-INDEX OUTCOME:
+#
+# Incident CLD is identified from day +1 through the
+# participant's cohort_end_date.
+# ============================================================
+
+
+cld_with_event <-
+  createOutcomePopulationWithEvent(
+    cdm = cdm,
+    cohort = cdm$matched_population,
+    target_cohort_table = "cld",
+    target_cohort_id = 1,
+    outcome_name = "cld",
+    washout_window = c(-Inf, -1)
+  )
+
+# ============================================================
+# CLD population counts after prior-history exclusions
+# ============================================================
+
+cld_with_event |>
+  dplyr::count(cohort_name)
+
+# ============================================================
+# Check retained CLD matched sets
+# ============================================================
+#
+# Every retained cluster should contain:
+#   - one MTX participant
+#   - at least one SSZ comparator
+
+cld_with_event |>
+  dplyr::group_by(cluster_id) |>
+  dplyr::summarise(
+    n_mtx = sum(cohort_name == "methotrexate"),
+    n_ssz = sum(cohort_name == "sulfasalazine"),
+    .groups = "drop"
+  ) |>
+  dplyr::count(n_mtx, n_ssz)
+
+
+checkOutcomeWeights(
+  cld_with_event,
+  "cld"
+)
+
+
+# ============================================================
+# CLD post-index event summary
+# ============================================================
+#
+# This reports the eligible population and number developing
+# CLD during follow-up.
+#
+# The percentage is descriptive only and is not the final
+# comparative treatment-effect estimate.
+
+cld_event_summary <-
+  summariseOutcomeEvents(
+    cld_with_event,
+    "cld_event",
+    "cld"
+  )
+
+cld_event_summary
+
+
+# ============================================================
+# Validate CLD outcome population
+# ============================================================
+#
+# PURPOSE:
+# Confirm that the any-prior-history exclusion has preserved
+# valid matched sets and that the outcome-specific weights have
+# been recalculated correctly.
+#
+# Every retained cluster should contain:
+#   - exactly one MTX participant
+#   - at least one SSZ comparator
+#
+# The outcome-specific weights should satisfy:
+#   - MTX weight = 1
+#   - SSZ weights sum to 1 within each matched cluster.
+
+
+# ------------------------------------------------------------
+# Check retained matched-set structure
+# ------------------------------------------------------------
+
+cld_with_event |>
+  dplyr::group_by(cluster_id) |>
+  dplyr::summarise(
+    n_mtx = sum(cohort_name == "methotrexate"),
+    n_ssz = sum(cohort_name == "sulfasalazine"),
+    .groups = "drop"
+  ) |>
+  dplyr::count(
+    n_mtx,
+    n_ssz
+  )
+
+
+# ------------------------------------------------------------
+# Check outcome-specific matching weights
+# ------------------------------------------------------------
+
+cld_weight_check <- checkOutcomeWeights(
+  cld_with_event,
+  "cld"
+)
+
+cld_weight_check
+

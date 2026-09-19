@@ -306,3 +306,86 @@ cdm$infections <- conceptCohort(cdm,
 
 cdm <- bind( cdm$abnormal_blood_test, cdm$infections, name = "short_term_outcomes")
 
+
+# ============================================================
+# Long-term outcomes
+# ============================================================
+
+
+# ============================================================
+# Chronic liver disease (CLD)
+# ============================================================
+#
+# PURPOSE:
+# Create the broad chronic liver disease outcome cohort.
+#
+# The final CLD codelist contains 129 Condition concepts.
+#
+# During validation, one Observation concept representing
+# "Chronic hepatitis annual review" was identified and removed
+# because an annual review should not itself define CLD.
+#
+# Unlike the short-term blood-test and infection outcomes,
+# CLD will subsequently use ANY PREVIOUS HISTORY before
+# csDMARD initiation as the exclusion criterion.
+#
+# This section only creates the CLD outcome cohort.
+# The prior-history exclusion is applied later in
+# outcomePopulations.R.
+# ============================================================
+
+# ------------------------------------------------------------
+# 1. Import the broad CLD codelist
+# ------------------------------------------------------------
+#
+# PURPOSE:
+# Import the final broad chronic liver disease codelist.
+#
+# The codelist contains 129 Condition concepts after removing
+# the non-diagnostic "Chronic hepatitis annual review"
+# Observation concept.
+#
+# The codelist is stored as:
+# codelist/Outcome/CLD/cld_broad.csv
+
+codelist_cld <- importCodelist(
+  type = "csv",
+  path = here(
+    "codelist",
+    "Outcome",
+    "CLD"
+  )
+)
+
+
+# ------------------------------------------------------------
+# 2. Create the chronic liver disease outcome cohort
+# ------------------------------------------------------------
+#
+# PURPOSE:
+# Identify records of broad chronic liver disease among
+# participants in the study population.
+#
+# conceptSet:
+#   Uses the validated "cld_broad" codelist.
+#
+# subsetCohort:
+#   Restricts cohort creation to participants in tte_study,
+#   consistent with the other study outcome cohorts.
+#
+# IMPORTANT:
+# This step only creates the CLD outcome cohort.
+#
+# It does NOT yet exclude participants with previous CLD.
+# The "any previous history" exclusion will be applied later
+# in outcomePopulations.R.
+
+cdm$cld <- conceptCohort(
+  cdm = cdm,
+  conceptSet = codelist_cld["cld_broad"],
+  subsetCohort = "tte_study",
+  name = "cld"
+)
+
+
+
