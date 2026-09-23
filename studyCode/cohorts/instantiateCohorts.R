@@ -183,6 +183,33 @@ cdm$com_cohort <- conceptCohort(cdm,
 )
 
 
+
+# ============================================================
+# Psoriasis cohort
+# ============================================================
+#
+# PURPOSE:
+# Create a dedicated psoriasis cohort so that we can calculate
+# time since the patient's first recorded psoriasis diagnosis
+# at csDMARD initiation.
+#
+# Psoriasis is also included in com_cohort, which will provide
+# the yes/no prior psoriasis indicator used in Table 1 and
+# potentially in propensity-score matching.
+
+cdm$psoriasis <- conceptCohort(
+  cdm = cdm,
+  conceptSet = como_codes["psoriasis"],
+  name = "psoriasis",
+  exit = "event_start_date",
+  subsetCohort = "csdmard_study_cohorts",
+  subsetCohortId = "any_csdmard"
+)
+
+
+
+
+
 # ---- CHD cohort (Coronary Heart Disease composite) ---------------------------
 #' Create a CHD cohort by combining CAD NOS, myocardial infarction,
 #' stable angina (broad), and unstable angina into a single union cohort.
@@ -491,6 +518,34 @@ cdm$individuals_char <- cdm$csdmard_study_cohorts_censored  |>
                          nameStyle = "days_from_first_diagnosis_of_psa",
                          name = "individuals_char" ) |>
   mutate(days_from_first_diagnosis_of_psa = abs(.data$days_from_first_diagnosis_of_psa))|>
+
+
+# ----------------------------------------------------------
+# Time since first recorded psoriasis diagnosis
+# ----------------------------------------------------------
+#
+# Identify psoriasis recorded on or before csDMARD initiation
+# and calculate the number of days between the psoriasis
+# diagnosis and treatment index.
+#
+# This follows the same approach used immediately above for
+# time since first PsA diagnosis.
+
+addCohortIntersectDays(
+  targetCohortTable = "psoriasis",
+  window = c(-Inf, 0),
+  nameStyle = "days_from_first_diagnosis_of_psoriasis",
+  name = "individuals_char"
+) |>
+
+  # Pre-index dates are returned as negative day differences.
+  # Convert these to a positive "days since diagnosis" value.
+  mutate(
+    days_from_first_diagnosis_of_psoriasis =
+      abs(.data$days_from_first_diagnosis_of_psoriasis)
+  ) |>
+
+
   addCohortIntersectFlag(targetCohortTable = "com_cohort",
                          window = list(c(-Inf, 0)),
                          targetEndDate = NULL,
