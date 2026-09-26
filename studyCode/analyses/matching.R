@@ -97,6 +97,35 @@ propensity_scores <- predict(lasso_fit, newx = dff, s = "lambda.1se", type = "re
 # required for exact matching, regardless of whether psoriasis
 # is selected by LASSO.
 
+
+# ============================================================
+# Create dataset for propensity-score matching
+# ============================================================
+#
+# Final matching direction:
+#   1 SSZ : up to 5 MTX
+#
+# long_data coding remains:
+#   y = 1 -> MTX
+#   y = 0 -> SSZ
+#
+# Create a separate treatment indicator for MatchIt so that
+# SSZ is the focal/treated group.
+
+# ============================================================
+# Create dataset for propensity-score matching
+# ============================================================
+#
+# Final matching direction:
+#   1 SSZ : up to 5 MTX
+#
+# long_data coding remains:
+#   y = 1 -> MTX
+#   y = 0 -> SSZ
+#
+# Create a separate treatment indicator for MatchIt so that
+# SSZ is the focal/treated group.
+
 x <- long_data |>
   dplyr::select(
     y,
@@ -107,9 +136,18 @@ x <- long_data |>
     psoriasis_minf_to_0,
     dplyr::all_of(selectedLassoFeatures_original)
   ) |>
-  dplyr::distinct()
+  dplyr::distinct() |>
+  dplyr::mutate(
+    match_treatment = dplyr::if_else(
+      y == 0,
+      1,
+      0
+    )
+  )
 
-x$pscore <- propensity_scores
+# LASSO estimated P(MTX)
+# Convert this to P(SSZ) for the reversed matching direction.
+x$pscore <- 1 - propensity_scores
 
 
 # Previous matching specification — retained for reference only- can delete
@@ -138,45 +176,54 @@ x$pscore <- propensity_scores
 # Revised propensity-score matching
 # ============================================================
 #
-# PURPOSE:
-# Revised following the supervisor meeting:
+# Final specification following supervisor discussion:
 #
-#   - MTX is the focal/treated group (y = 1)
-#   - match each MTX participant to up to 5 SSZ participants
+#   - SSZ is the focal/treated group
+#   - match each SSZ participant to up to 5 MTX participants
 #   - exact match on prior psoriasis status
-#   - retain the existing propensity-score caliper
-#   - retain the existing +/-2 year calendar-time restriction
+#   - retain existing propensity-score caliper
+#   - retain existing +/-2 year calendar-time restriction
 #   - no replacement
 #
-# Prior psoriasis is used for exact matching below.
+# Prior psoriasis is used for exact matching.
 # It is not forced into the LASSO model.
 # ============================================================
 
-formula <- paste0(
-  "y ~ ",
+formula_match <- paste0(
+  "match_treatment ~ ",
   paste0(selectedLassoFeatures_original, collapse = " + ")
 ) |>
   as.formula()
 
+
+# ============================================================
+# Final propensity-score matching specification
+# ============================================================
+#
+#   - 1 SSZ : up to 5 MTX
+#   - exact matching on prior psoriasis only
+#   - no replacement
+#   - propensity-score caliper = 0.2 SD
+#   - calendar-time restriction = +/- 2 years
+
 match_obj <- matchit(
-  formula     = formula,
+  formula     = formula_match,
   data        = x,
   distance    = x$pscore,
   method      = "nearest",
 
-  # MTX (y = 1) is the focal treatment group.
+  # SSZ is the focal/treated group
   estimand    = "ATT",
 
-  # Match each MTX patient to up to five SSZ patients.
+  # Up to 5 MTX comparators per SSZ
   ratio       = 5,
 
   replace     = FALSE,
 
-  # Require matched MTX and SSZ patients to have the same
-  # prior psoriasis status.
-  exact       = ~ psoriasis_minf_to_0,
+  # Exact matching on prior psoriasis only
+  exact = ~ psoriasis_minf_to_0,
 
-  # Existing propensity-score and calendar-time restrictions.
+  # Existing restrictions
   caliper     = c(
     pscore = 0.2,
     year   = 2
@@ -209,10 +256,10 @@ matched_data <- match.data(match_obj) |>
 # ============================================================
 #
 # PURPOSE:
-# Check the structure of the revised matching following:
+# Check the structure of the final matching:
 #
-#   - MTX as the focal treatment group
-#   - up to 5 SSZ comparators per MTX
+#   - SSZ as the focal treatment group
+#   - up to 5 MTX comparators per SSZ
 #   - exact matching on prior psoriasis
 #
 # These checks do not alter the matched population.
@@ -234,8 +281,8 @@ matched_counts
 # ------------------------------------------------------------
 #
 # Expected:
-#   - exactly 1 MTX per matched set
-#   - between 1 and 5 SSZ per matched set
+#   - exactly 1 SSZ per matched set
+#   - between 1 and 5 MTX per matched set
 
 matched_set_structure <- matched_data |>
   dplyr::group_by(cluster_id) |>
@@ -248,7 +295,7 @@ matched_set_structure <- matched_data |>
     n_mtx,
     n_ssz
   ) |>
-  dplyr::arrange(n_ssz)
+  dplyr::arrange(n_mtx)
 
 matched_set_structure
 
@@ -309,8 +356,8 @@ results[["coefficients"]] <- tibble::enframe(coefs[selectedLassoFeatures, ],
     result_type = "coefficients",
     package_name = pkg_name,
     package_version = pkg_version,
-    comparator = "sulfasalazine",
-    reference = "methotrexate"
+    comparator = "methotrexate",
+    reference = "sulfasalazine"
   ) |>
   select(!c("term","concept_name", "window")) |>
   transformToSummarisedResult(
@@ -343,3 +390,15 @@ results[["density_points"]] <- export_ps_density(plot_data) |>
   transformToSummarisedResult(group = c("cohort_name"),
                               estimates = c("density_x", "density_y"),
                               settings = c("result_type", "package_name", "package_version"))
+
+matched_counts_pso_only <- matched_counts
+matched_set_structure_pso_only <- matched_set_structure
+pso_match_validation_pso_only <- pso_match_validation
+
+# ============================================================
+# Save final matching diagnostics
+# ============================================================
+
+matched_counts_final <- matched_counts
+matched_set_structure_final <- matched_set_structure
+pso_match_validation_final <- pso_match_validation

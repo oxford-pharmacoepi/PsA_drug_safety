@@ -51,10 +51,16 @@ source(here("analyses", "confounding.R"))
 
 logMessage("Analyse follow up")
 source(here("analyses", "followUp.R"))
+
 logMessage("Instantiating outcome cohorts")
 source(here("cohorts", "outcomeCohorts.R"))
-# logMessage("Diagnostics outcome cohorts")
-# source(here("analyses", "diagnostics.R"))
+
+logMessage("Create outcome-specific populations")
+source(here("analyses", "outcomePopulations.R"))
+
+logMessage("Diagnostics outcome cohorts")
+source(here("analyses", "diagnostics.R"))
+
 logMessage("Analyses finished")
 
 # Capture log file ----

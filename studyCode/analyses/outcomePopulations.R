@@ -8,24 +8,27 @@
 # after applying the prespecified pre-index washout period.
 #
 # Washout periods:
-#   Blood-test outcomes: 365 days before index (-365 to -1)
-#   Infection outcomes:   90 days before index (-90 to -1)
-#   CLD / ILD:            any previous history
+#   Blood-test outcomes: 365 days before/on index (-365 to 0)
+#   Infection outcomes:   90 days before/on index (-90 to 0)
+#   CLD / ILD:            any previous history through day 0
+#
+# Post-index outcome ascertainment begins on day +1.
 #
 # MATCHED-SET RULE:
-# Matching was performed as 1 MTX : up to 5 SSZ.
+# Matching was performed as 1 SSZ : up to 5 MTX.
 #
 # After applying an outcome-specific washout:
-#   - If the MTX patient fails the washout:
+#   - If the SSZ focal participant fails the washout:
 #       exclude the entire matched cluster.
 #
-#   - If an SSZ patient fails the washout:
-#       exclude only that SSZ patient.
+#   - If an MTX comparator fails the washout:
+#       exclude only that MTX participant.
 #
-#   - For the remaining eligible SSZ patients in each cluster:
-#       outcome-specific weight = 1 / number of remaining SSZ.
+#   - For the remaining eligible MTX comparators:
+#       outcome-specific weight =
+#         1 / number of remaining MTX.
 #
-#   - The MTX patient's outcome-specific weight remains 1.
+#   - The SSZ focal participant's outcome-specific weight = 1.
 #
 # NOTE:
 # This script creates outcome-specific populations only.
@@ -49,29 +52,67 @@
 # subject_id is converted to integer64 so that it has the expected
 # OMOP cohort-table datatype when inserted back into the CDM.
 
+# ============================================================
+# 1. Create working matched population
+# ============================================================
+#
+# PURPOSE:
+# Combine the matched study cohort, which contains the index and
+# follow-up dates, with the final MatchIt information.
+#
+# cdm$tte_study_matched is a standard cohort table and therefore
+# contains the cohort dates but does not retain the additional
+# matching variables.
+#
+# Join these variables back from matched_data:
+#
+#   - treatment group
+#   - matched-set ID
+#   - original MatchIt weight
+#
+# Final matching structure:
+#   1 SSZ : up to 5 MTX
+# ============================================================
+
 matched_population <- cdm$tte_study_matched |>
   dplyr::collect() |>
+  dplyr::mutate(
+    subject_id = bit64::as.integer64(subject_id),
+    cohort_start_date = as.Date(cohort_start_date),
+    cohort_end_date = as.Date(cohort_end_date)
+  ) |>
   dplyr::left_join(
     matched_data |>
-      dplyr::select(
-        person_id,
+      dplyr::transmute(
+        subject_id = bit64::as.integer64(person_id),
         cohort_name,
         cluster_id,
         weights
       ),
-    by = c("subject_id" = "person_id")
-  ) |>
-  dplyr::mutate(
-    subject_id = bit64::as.integer64(subject_id)
+    by = "subject_id"
   )
+
+
+# ============================================================
+# Require at least 1 day of post-index follow-up
+# ============================================================
+#
+# Outcome ascertainment begins on day +1 after csDMARD
+# initiation. Participants must therefore have at least
+# one day of follow-up after index.
+#
+# Validation showed that all 5,899 matched participants meet
+# this requirement, so no participants are excluded here.
+
+matched_population <- matched_population |>
+  dplyr::filter(
+    cohort_end_date >= cohort_start_date + 1
+  )
+
 
 # ============================================================
 # 2. Add the matched working population to the CDM
 # ============================================================
-#
-# PatientProfiles operates on CDM cohort tables.
-# Therefore, insert the working matched population into the CDM
-# before applying the outcome washout.
 
 cdm <- omopgenerics::insertTable(
   cdm = cdm,
@@ -82,6 +123,7 @@ cdm <- omopgenerics::insertTable(
 cdm$matched_population <- omopgenerics::newCohortTable(
   cdm$matched_population
 )
+
 
 
 # ============================================================
@@ -106,9 +148,9 @@ cdm$matched_population <- omopgenerics::newCohortTable(
 #
 # WINDOW:
 #   -90 = 90 days before csDMARD initiation
-#   -1  = day immediately before csDMARD initiation
+#    0  = csDMARD initiation date
 #
-# Day 0 (treatment initiation) is NOT included in the washout.
+# Day 0 IS included in the washout.
 #
 # IMPORTANT:
 # This step only FLAGS participants who fail the washout.
@@ -122,7 +164,7 @@ cdm$matched_population <-
     indexDate = "cohort_start_date",
     targetStartDate = "cohort_start_date",
     targetEndDate = "cohort_end_date",
-    window = list(c(-90, -1)),
+    window = list(c(-90, 0)),
     nameStyle = "respiratory_infection_washout",
     type = "numeric"
   )
@@ -152,21 +194,25 @@ respiratory_washout_counts
 # 4. Apply matched-set washout rule: respiratory infection
 # ============================================================
 #
+
 # MATCHED-SET RULE:
 #
 # Matching was performed as:
-#   1 MTX : up to 5 SSZ
+#   1 SSZ : up to 5 MTX
 #
-# If the MTX participant fails the washout:
+# If the SSZ focal participant fails the washout:
 #   -> exclude the ENTIRE matched cluster.
 #
-# If an SSZ participant fails the washout:
-#   -> exclude only that SSZ participant.
+# If an MTX comparator fails the washout:
+#   -> exclude only that MTX participant.
 #
 # After exclusions:
-#   -> MTX weight = 1
-#   -> each remaining SSZ weight =
-#        1 / number of eligible SSZ participants in that cluster
+#   -> SSZ weight = 1
+#   -> each remaining MTX weight =
+#        1 / number of eligible MTX comparators in that cluster
+
+
+
 #
 # This creates the final outcome-specific matched population for
 # respiratory infection.
@@ -183,22 +229,26 @@ respiratory_data <- cdm$matched_population |>
   dplyr::collect()
 
 # ------------------------------------------------------------
-# 4b. Identify matched clusters where MTX fails the washout
+# 4b. Identify matched clusters where SSZ fails the washout
 # ------------------------------------------------------------
 #
-# If the MTX participant had a respiratory infection during the
+# SSZ is the focal participant in each matched set.
+#
+# If the SSZ participant had a respiratory infection during the
 # previous 90 days, the whole matched set must be excluded.
 #
-# We therefore identify the cluster_id for every MTX participant
+# We therefore identify the cluster_id for every SSZ participant
 # with respiratory_infection_washout == 1.
 
-mtx_clusters_to_exclude <- respiratory_data |>
+ssz_clusters_to_exclude <- respiratory_data |>
   dplyr::filter(
-    cohort_name == "methotrexate",
+    cohort_name == "sulfasalazine",
     respiratory_infection_washout == 1
   ) |>
   dplyr::distinct(cluster_id) |>
   dplyr::pull(cluster_id)
+
+
 
 # ------------------------------------------------------------
 # 5. Apply the outcome-specific exclusions
@@ -206,34 +256,35 @@ mtx_clusters_to_exclude <- respiratory_data |>
 #
 # Exclude:
 #
-# 1. EVERY participant belonging to a cluster where the MTX
-#    participant failed the respiratory infection washout.
+# 1. EVERY participant belonging to a cluster where the SSZ
+#    focal participant failed the respiratory infection washout.
 #
-# 2. Individual SSZ participants who themselves failed the
+# 2. Individual MTX comparators who themselves failed the
 #    respiratory infection washout.
 #
-# An SSZ washout failure does NOT cause the entire matched set
+# An MTX washout failure does NOT cause the entire matched set
 # to be removed.
+
 
 respiratory_infection_population <- respiratory_data |>
   dplyr::filter(
-    !(cluster_id %in% mtx_clusters_to_exclude)
+    !(cluster_id %in% ssz_clusters_to_exclude)
   ) |>
   dplyr::filter(
     !(
-      cohort_name == "sulfasalazine" &
+      cohort_name == "methotrexate" &
         respiratory_infection_washout == 1
     )
   )
 
 
 # ------------------------------------------------------------
-# 5a. Remove clusters with no eligible SSZ comparator remaining
+# 5a. Remove clusters with no eligible MTX comparator remaining
 # ------------------------------------------------------------
 #
-# After removing SSZ participants who fail the washout, it is
-# theoretically possible for a cluster to contain the MTX
-# participant but no remaining SSZ comparator.
+# After removing MTX comparators who fail the washout, it is
+# theoretically possible for a cluster to contain the SSZ focal
+# participant but no remaining MTX comparator.
 #
 # Such a cluster can no longer contribute to the matched
 # comparison and is therefore removed.
@@ -242,31 +293,31 @@ respiratory_infection_population <-
   respiratory_infection_population |>
   dplyr::group_by(cluster_id) |>
   dplyr::filter(
-    any(cohort_name == "methotrexate"),
-    any(cohort_name == "sulfasalazine")
+    any(cohort_name == "sulfasalazine"),
+    any(cohort_name == "methotrexate")
   ) |>
   dplyr::ungroup()
-
 
 # ============================================================
 # 6. Recalculate matching weights after the washout
 # ============================================================
 #
-# The weights now need to reflect the number of eligible SSZ
+# The weights now need to reflect the number of eligible MTX
 # comparators remaining in each matched cluster.
 #
 # For every retained cluster:
 #
-#   MTX weight = 1
+#   SSZ weight = 1
 #
-#   SSZ weight =
-#       1 / number of remaining eligible SSZ participants
+#   MTX weight =
+#       1 / number of remaining eligible MTX comparators
 #
 # Examples:
 #
-#   1 MTX + 1 SSZ -> SSZ weight = 1
-#   1 MTX + 2 SSZ -> SSZ weight = 0.5 each
-#   1 MTX + 3 SSZ -> SSZ weight = 1/3 each
+#   1 SSZ + 1 MTX -> MTX weight = 1
+#   1 SSZ + 2 MTX -> MTX weight = 0.5 each
+#   1 SSZ + 3 MTX -> MTX weight = 1/3 each
+#   1 SSZ + 5 MTX -> MTX weight = 0.2 each
 #
 # These are outcome-specific weights and are separate from the
 # original MatchIt weights.
@@ -275,12 +326,12 @@ respiratory_infection_population <-
   respiratory_infection_population |>
   dplyr::group_by(cluster_id) |>
   dplyr::mutate(
-    n_ssz_remaining = sum(cohort_name == "sulfasalazine"),
+    n_mtx_remaining = sum(cohort_name == "methotrexate"),
 
     outcome_weight = dplyr::if_else(
-      cohort_name == "methotrexate",
+      cohort_name == "sulfasalazine",
       1,
-      1 / n_ssz_remaining
+      1 / n_mtx_remaining
     )
   ) |>
   dplyr::ungroup()
@@ -303,24 +354,42 @@ respiratory_infection_population |>
   ) |>
   dplyr::count(n_mtx, n_ssz)
 
-# Check that the SSZ weights sum to 1 within every retained cluster
+# ------------------------------------------------------------
+# Validate outcome-specific weights
+# ------------------------------------------------------------
+#
+# Final matching structure:
+#   1 SSZ : up to 5 MTX
+#
+# Therefore:
+#   - SSZ focal participant has weight = 1
+#   - MTX comparator weights sum to 1 within each cluster
+
+
+# Check that MTX comparator weights sum to 1
+# within every retained cluster
 
 respiratory_infection_population |>
-  dplyr::filter(cohort_name == "sulfasalazine") |>
+  dplyr::filter(
+    cohort_name == "methotrexate"
+  ) |>
   dplyr::group_by(cluster_id) |>
   dplyr::summarise(
-    sum_ssz_weights = sum(outcome_weight),
+    sum_mtx_weights = sum(outcome_weight),
     .groups = "drop"
   ) |>
   dplyr::summarise(
-    minimum = min(sum_ssz_weights),
-    maximum = max(sum_ssz_weights)
+    minimum = min(sum_mtx_weights),
+    maximum = max(sum_mtx_weights)
   )
 
-# Check that all MTX weights are exactly 1
+
+# Check that all SSZ focal weights are exactly 1
 
 respiratory_infection_population |>
-  dplyr::filter(cohort_name == "methotrexate") |>
+  dplyr::filter(
+    cohort_name == "sulfasalazine"
+  ) |>
   dplyr::count(outcome_weight)
 
 
@@ -331,36 +400,53 @@ respiratory_infection_population |>
 #
 # This distinguishes:
 #
-# 1. Clusters excluded because the MTX participant failed the
-#    respiratory infection washout.
+# 1. Clusters excluded because the SSZ focal participant
+#    failed the respiratory-infection washout.
 #
-# 2. Clusters in which MTX passed the washout but all matched
-#    SSZ comparators failed, leaving no eligible comparator.
-#
-# This is useful for documenting how the final outcome-specific
-# population was derived.
+# 2. Clusters in which SSZ passed the washout but all matched
+#    MTX comparators failed, leaving no eligible comparator.
 
-n_mtx_fail_clusters <- length(mtx_clusters_to_exclude)
 
-n_original_clusters <- dplyr::n_distinct(
-  respiratory_data$cluster_id
-)
+n_ssz_fail_clusters <-
+  length(ssz_clusters_to_exclude)
 
-n_final_clusters <- dplyr::n_distinct(
-  respiratory_infection_population$cluster_id
-)
 
-n_clusters_no_ssz_remaining <-
+n_original_clusters <-
+  dplyr::n_distinct(
+    respiratory_data$cluster_id
+  )
+
+
+n_final_clusters <-
+  dplyr::n_distinct(
+    respiratory_infection_population$cluster_id
+  )
+
+
+n_clusters_no_mtx_remaining <-
   n_original_clusters -
-  n_mtx_fail_clusters -
+  n_ssz_fail_clusters -
   n_final_clusters
 
-tibble::tibble(
-  original_matched_clusters = n_original_clusters,
-  excluded_mtx_failed_washout = n_mtx_fail_clusters,
-  excluded_no_ssz_remaining = n_clusters_no_ssz_remaining,
-  final_matched_clusters = n_final_clusters
-)
+
+respiratory_cluster_loss_summary <-
+  tibble::tibble(
+    original_matched_clusters =
+      n_original_clusters,
+
+    excluded_ssz_failed_washout =
+      n_ssz_fail_clusters,
+
+    excluded_no_mtx_remaining =
+      n_clusters_no_mtx_remaining,
+
+    final_matched_clusters =
+      n_final_clusters
+  )
+
+
+respiratory_cluster_loss_summary
+
 
 # ============================================================
 # 8. Reusable function for creating outcome-specific populations
@@ -395,33 +481,43 @@ tibble::tibble(
 #   Number of days before treatment initiation to search for
 #   the outcome.
 #   Example:
-#     c(-90, -1)  for infections
-#     c(-365, -1) for abnormal blood-test outcomes
+#     c(-90, 0)  for infections
+#     c(-365, 0) for abnormal blood-test outcomes
 #
 #
-# MATCHED-SET RULE:
-#
-# Matching is 1 MTX : up to 5 SSZ.
-#
-# If MTX fails the outcome-specific washout:
-#   -> remove the entire matched cluster.
-#
-# If SSZ fails:
-#   -> remove only that SSZ participant.
-#
-# If no eligible SSZ comparator remains:
-#   -> remove the matched cluster.
-#
-# Recalculate outcome-specific weights:
-#   MTX = 1
-#   SSZ = 1 / number of remaining SSZ in that cluster.
-#
-# NOTE:
-# This function creates the eligible outcome population only.
-# It does NOT perform the Cox analysis.
+
+
+
 # ============================================================
-
-
+# Reusable function for creating outcome-specific populations
+# ============================================================
+#
+# FINAL MATCHING STRUCTURE:
+#
+#   1 SSZ : up to 5 MTX
+#
+# Outcome-specific washout rule:
+#
+#   - If the SSZ focal participant fails the washout:
+#       remove the entire matched cluster.
+#
+#   - If an MTX comparator fails the washout:
+#       remove only that MTX participant.
+#
+#   - If no eligible MTX comparator remains:
+#       remove the matched cluster.
+#
+# Outcome-specific weights after exclusions:
+#
+#   - SSZ weight = 1
+#
+#   - MTX weight =
+#       1 / number of eligible MTX participants remaining
+#       in that matched cluster.
+#
+# The original MatchIt weight is retained separately in
+# the variable 'weights'.
+# ============================================================
 
 createOutcomePopulation <- function(
     cohort,
@@ -432,13 +528,8 @@ createOutcomePopulation <- function(
 ) {
 
   # ----------------------------------------------------------
-  # A. Create the washout variable name
+  # A. Create washout variable name
   # ----------------------------------------------------------
-  #
-  # Example:
-  # respiratory_infection
-  # becomes:
-  # respiratory_infection_washout
 
   washout_name <- paste0(
     outcome_name,
@@ -447,19 +538,8 @@ createOutcomePopulation <- function(
 
 
   # ----------------------------------------------------------
-  # B. Identify the outcome during the pre-index washout
+  # B. Identify outcome during the pre-index washout
   # ----------------------------------------------------------
-  #
-  # PatientProfiles checks whether each participant had the
-  # specified outcome during the prespecified washout period.
-  #
-  # Examples:
-  #   infections:  -90 to -1 days
-  #   blood tests: -365 to -1 days
-  #
-  # Result:
-  #   0 = no outcome during washout -> passes washout
-  #   1 = outcome during washout    -> fails washout
 
   cohort_with_washout <- cohort |>
     PatientProfiles::addCohortIntersectFlag(
@@ -476,17 +556,18 @@ createOutcomePopulation <- function(
 
 
   # ----------------------------------------------------------
-  # C. Identify matched clusters where MTX fails washout
+  # C. Identify clusters where the SSZ focal participant
+  #    fails the washout
   # ----------------------------------------------------------
   #
-  # Matching is 1 MTX : up to 5 SSZ.
+  # There is exactly one SSZ focal participant per matched set.
   #
-  # Therefore, if the MTX participant fails the washout,
-  # the entire matched cluster is excluded.
+  # If that SSZ participant fails the outcome-specific washout,
+  # the whole matched set is removed.
 
-  mtx_clusters_to_exclude <- cohort_with_washout |>
+  ssz_clusters_to_exclude <- cohort_with_washout |>
     dplyr::filter(
-      cohort_name == "methotrexate",
+      cohort_name == "sulfasalazine",
       .data[[washout_name]] == 1
     ) |>
     dplyr::distinct(cluster_id) |>
@@ -499,44 +580,41 @@ createOutcomePopulation <- function(
   #
   # Remove:
   #
-  # 1. ALL participants in a cluster where MTX failed washout.
+  # 1. Everyone in a cluster where the SSZ focal participant
+  #    failed the washout.
   #
-  # 2. Individual SSZ participants who themselves failed
-  #    washout.
+  # 2. Individual MTX comparators who failed the washout.
   #
-  # An SSZ washout failure does NOT remove the whole cluster.
+  # An MTX washout failure does NOT remove the entire cluster.
 
   outcome_population <- cohort_with_washout |>
     dplyr::filter(
-      !(cluster_id %in% mtx_clusters_to_exclude)
+      !(cluster_id %in% ssz_clusters_to_exclude)
     ) |>
     dplyr::filter(
       !(
-        cohort_name == "sulfasalazine" &
+        cohort_name == "methotrexate" &
           .data[[washout_name]] == 1
       )
     )
 
 
   # ----------------------------------------------------------
-  # E. Remove clusters with no eligible SSZ remaining
+  # E. Remove clusters with no eligible MTX comparator
   # ----------------------------------------------------------
   #
-  # It is possible that MTX passes washout but every SSZ
-  # comparator in that matched cluster fails.
-  #
-  # The MTX participant would then have no eligible comparator,
-  # so that matched cluster cannot contribute to the comparison.
+  # After removing MTX participants who fail the washout,
+  # some SSZ participants may have no eligible MTX comparator.
   #
   # Retain only clusters containing:
-  #   - one MTX participant
-  #   - at least one SSZ participant
+  #   - the SSZ focal participant
+  #   - at least one MTX comparator
 
   outcome_population <- outcome_population |>
     dplyr::group_by(cluster_id) |>
     dplyr::filter(
-      any(cohort_name == "methotrexate"),
-      any(cohort_name == "sulfasalazine")
+      any(cohort_name == "sulfasalazine"),
+      any(cohort_name == "methotrexate")
     ) |>
     dplyr::ungroup()
 
@@ -545,64 +623,62 @@ createOutcomePopulation <- function(
   # F. Recalculate outcome-specific matching weights
   # ----------------------------------------------------------
   #
-  # After the washout exclusions, the number of SSZ comparators
-  # in a cluster may have changed.
+  # Final matching direction:
   #
-  # Apply the agreed reweighting:
+  #   1 SSZ : up to 5 MTX
   #
-  #   MTX weight = 1
+  # Therefore:
   #
-  #   SSZ weight =
-  #     1 / number of eligible SSZ participants remaining
+  #   SSZ weight = 1
+  #
+  #   MTX weight =
+  #     1 / number of eligible MTX comparators remaining
   #
   # Examples:
   #
-  #   1 MTX + 1 SSZ -> SSZ weight = 1
-  #   1 MTX + 2 SSZ -> SSZ weight = 0.5 each
-  #   1 MTX + 3 SSZ -> SSZ weight = 1/3 each
+  #   1 SSZ + 1 MTX -> MTX weight = 1
+  #   1 SSZ + 2 MTX -> MTX weight = 0.5 each
+  #   1 SSZ + 3 MTX -> MTX weight = 1/3 each
+  #   1 SSZ + 5 MTX -> MTX weight = 0.2 each
   #
-  # IMPORTANT:
-  # The original MatchIt variable `weights` is retained.
-  #
-  # `outcome_weight` is a NEW variable containing the
-  # outcome-specific weight after washout.
+  # 'weights' retains the original MatchIt weight.
+  # 'outcome_weight' is the recalculated outcome-specific weight.
 
   outcome_population <- outcome_population |>
     dplyr::group_by(cluster_id) |>
     dplyr::mutate(
-
-      n_ssz_remaining =
-        sum(cohort_name == "sulfasalazine"),
+      n_mtx_remaining =
+        sum(cohort_name == "methotrexate"),
 
       outcome_weight =
         dplyr::if_else(
-          cohort_name == "methotrexate",
+          cohort_name == "sulfasalazine",
           1,
-          1 / n_ssz_remaining
+          1 / n_mtx_remaining
         )
-
     ) |>
     dplyr::ungroup()
 
 
   # ----------------------------------------------------------
-  # G. Return the final eligible outcome-specific population
+  # G. Return final eligible outcome-specific population
   # ----------------------------------------------------------
-  #
-  # This population now contains:
-  #
-  #   - participants who passed the outcome-specific washout
-  #   - intact eligible matched sets
-  #   - cluster_id
-  #   - original MatchIt weights
-  #   - recalculated outcome_weight
-  #
-  # Post-index events are added separately in Section 9.
 
   return(outcome_population)
 }
 
+# ============================================================
+# Validate reusable function against manual respiratory analysis
+# ============================================================
 
+respiratory_infection_population_function <-
+  createOutcomePopulation(
+    cohort = cdm$matched_population,
+    target_cohort_table = "infections",
+    target_cohort_id = 3,
+    outcome_name = "respiratory_infection",
+    washout_window = c(-90, 0)
+  )
 
 # ============================================================
 # 9. Add post-index outcome events to an eligible population
@@ -842,7 +918,7 @@ identical(manual_weights, function_weights)
 #
 # For all infection outcomes:
 #
-#   Pre-index washout = -90 to -1 days
+#   Pre-index washout = -90 to 0 days
 #   Day 0             = csDMARD initiation
 #   Outcome follow-up = day +1 to cohort_end_date
 #
@@ -866,7 +942,7 @@ gastrointestinal_with_event <-
     target_cohort_table = "infections",
     target_cohort_id = 1,
     outcome_name = "gastrointestinal_infection",
-    washout_window = c(-90, -1)
+    washout_window = c(-90, 0)
   )
 
 
@@ -882,16 +958,24 @@ genitourinary_with_event <-
     target_cohort_table = "infections",
     target_cohort_id = 2,
     outcome_name = "genitourinary_infection",
-    washout_window = c(-90, -1)
+    washout_window = c(-90, 0)
   )
 
 
 # ------------------------------------------------------------
 # Respiratory infection
 # cohort_definition_id = 3
-#
-# Already validated above, so use the existing object.
 # ------------------------------------------------------------
+
+respiratory_with_event <-
+  createOutcomePopulationWithEvent(
+    cdm = cdm,
+    cohort = cdm$matched_population,
+    target_cohort_table = "infections",
+    target_cohort_id = 3,
+    outcome_name = "respiratory_infection",
+    washout_window = c(-90, 0)
+  )
 
 # respiratory_with_event already exists
 
@@ -908,8 +992,33 @@ septicaemia_with_event <-
     target_cohort_table = "infections",
     target_cohort_id = 4,
     outcome_name = "septicaemia",
-    washout_window = c(-90, -1)
+    washout_window = c(-90, 0)
   )
+
+
+# ------------------------------------------------------------
+# Any infection
+# cohort_definition_id = 5
+# ------------------------------------------------------------
+#
+# Includes any of the infection outcomes combined in the
+# infections cohort.
+#
+# Washout includes day 0:
+#   -90 to 0
+#
+# Post-index events are identified from day +1 onwards.
+
+any_infection_with_event <-
+  createOutcomePopulationWithEvent(
+    cdm = cdm,
+    cohort = cdm$matched_population,
+    target_cohort_table = "infections",
+    target_cohort_id = 5,
+    outcome_name = "any_infection",
+    washout_window = c(-90, 0)
+  )
+
 
 # ============================================================
 # 11. Infection outcome population and event summary
@@ -971,7 +1080,6 @@ summariseOutcomeEvents <- function(
     )
 }
 
-
 infection_event_summary <- dplyr::bind_rows(
 
   summariseOutcomeEvents(
@@ -996,51 +1104,77 @@ infection_event_summary <- dplyr::bind_rows(
     septicaemia_with_event,
     "septicaemia_event",
     "septicaemia"
+  ),
+
+  # Combined any-infection outcome
+  summariseOutcomeEvents(
+    any_infection_with_event,
+    "any_infection_event",
+    "any_infection"
   )
 )
 
 infection_event_summary
 
-
 # ============================================================
-# 12. Validate infection outcome-specific weights
+# Validate outcome-specific matching weights
 # ============================================================
-
-# PURPOSE:
-# Confirm that adding post-index event ascertainment has not
-# affected the outcome-specific matching weights.
 #
-# For every retained matched set:
-#   - MTX weight should equal 1
-#   - SSZ weights should sum to 1
+# Final matching structure:
+#   1 SSZ : up to 5 MTX
+#
+# Therefore:
+#   - SSZ focal participant weight = 1
+#   - MTX comparator weights sum to 1 within each cluster
 
+checkOutcomeWeights <- function(
+    population,
+    outcome_name
+) {
 
-checkOutcomeWeights <- function(population, outcome_name) {
-
-  mtx_check <- population |>
-    dplyr::filter(cohort_name == "methotrexate") |>
-    dplyr::summarise(
-      all_mtx_weights_one = all(outcome_weight == 1)
-    ) |>
-    dplyr::pull(all_mtx_weights_one)
+  # Check SSZ focal weights are exactly 1
 
   ssz_check <- population |>
-    dplyr::filter(cohort_name == "sulfasalazine") |>
+    dplyr::filter(
+      cohort_name == "sulfasalazine"
+    ) |>
+    dplyr::summarise(
+      all_ssz_weights_one =
+        all(outcome_weight == 1)
+    ) |>
+    dplyr::pull(
+      all_ssz_weights_one
+    )
+
+
+  # Check MTX comparator weights sum to 1
+  # within every retained matched cluster
+
+  mtx_check <- population |>
+    dplyr::filter(
+      cohort_name == "methotrexate"
+    ) |>
     dplyr::group_by(cluster_id) |>
     dplyr::summarise(
-      sum_ssz_weights = sum(outcome_weight),
+      sum_mtx_weights =
+        sum(outcome_weight),
       .groups = "drop"
     ) |>
     dplyr::summarise(
-      all_ssz_weights_sum_to_one =
-        all(abs(sum_ssz_weights - 1) < 1e-10)
+      all_mtx_weights_sum_to_one =
+        all(
+          abs(sum_mtx_weights - 1) < 1e-10
+        )
     ) |>
-    dplyr::pull(all_ssz_weights_sum_to_one)
+    dplyr::pull(
+      all_mtx_weights_sum_to_one
+    )
+
 
   tibble::tibble(
     outcome = outcome_name,
-    mtx_weights_correct = mtx_check,
-    ssz_weights_correct = ssz_check
+    ssz_weights_correct = ssz_check,
+    mtx_weights_correct = mtx_check
   )
 }
 
@@ -1062,14 +1196,20 @@ infection_weight_checks <- dplyr::bind_rows(
     "respiratory_infection"
   ),
 
+
   checkOutcomeWeights(
     septicaemia_with_event,
     "septicaemia"
+  ),
+
+  # Any infection
+  checkOutcomeWeights(
+    any_infection_with_event,
+    "any_infection"
   )
 )
 
 infection_weight_checks
-
 
 # ============================================================
 # 13. Create blood-test outcome populations with post-index events
@@ -1081,18 +1221,19 @@ infection_weight_checks
 #
 # For all blood-test outcomes:
 #
-#   Pre-index washout = -365 to -1 days
+#   Pre-index washout = -365 to 0 days
 #   Day 0             = csDMARD initiation
 #   Outcome follow-up = day +1 to cohort_end_date
 #
+
 # The same matched-set rules are applied:
 #
-#   - If MTX fails washout -> remove the whole matched cluster
-#   - If SSZ fails washout -> remove that SSZ participant only
-#   - If no eligible SSZ remains -> remove the cluster
-#   - MTX outcome weight = 1
-#   - SSZ outcome weight = 1 / number of remaining SSZ
-#
+#   - If SSZ fails washout -> remove the whole matched cluster
+#   - If MTX fails washout -> remove that MTX participant only
+#   - If no eligible MTX remains -> remove the cluster
+#   - SSZ outcome weight = 1
+#   - MTX outcome weight = 1 / number of remaining MTX
+
 # NOTE ABOUT PANCYTOPENIA:
 # In the current development database, the pancytopenia records
 # have been independently validated as correct, but the cohort
@@ -1120,7 +1261,7 @@ liver_toxicity_with_event <-
     target_cohort_table = "abnormal_blood_test",
     target_cohort_id = 1,
     outcome_name = "liver_toxicity",
-    washout_window = c(-365, -1)
+    washout_window = c(-365, 0)
   )
 
 
@@ -1137,7 +1278,7 @@ leukopenia_with_event <-
     target_cohort_table = "abnormal_blood_test",
     target_cohort_id = 2,
     outcome_name = "leukopenia",
-    washout_window = c(-365, -1)
+    washout_window = c(-365, 0)
   )
 
 
@@ -1154,7 +1295,7 @@ low_neutrophils_with_event <-
     target_cohort_table = "abnormal_blood_test",
     target_cohort_id = 3,
     outcome_name = "low_neutrophils",
-    washout_window = c(-365, -1)
+    washout_window = c(-365, 0)
   )
 
 
@@ -1171,7 +1312,7 @@ low_platelets_with_event <-
     target_cohort_table = "abnormal_blood_test",
     target_cohort_id = 4,
     outcome_name = "low_platelets",
-    washout_window = c(-365, -1)
+    washout_window = c(-365, 0)
   )
 
 
@@ -1188,7 +1329,7 @@ low_lymphocytes_with_event <-
     target_cohort_table = "abnormal_blood_test",
     target_cohort_id = 5,
     outcome_name = "low_lymphocytes",
-    washout_window = c(-365, -1)
+    washout_window = c(-365, 0)
   )
 
 
@@ -1205,7 +1346,7 @@ low_haemoglobin_with_event <-
     target_cohort_table = "abnormal_blood_test",
     target_cohort_id = 6,
     outcome_name = "low_haemoglobin",
-    washout_window = c(-365, -1)
+    washout_window = c(-365, 0)
   )
 
 
@@ -1237,7 +1378,7 @@ pancytopenia_with_event <-
     target_cohort_table = "pancytopenia",
     target_cohort_id = 1,
     outcome_name = "pancytopenia",
-    washout_window = c(-365, -1)
+    washout_window = c(-365, 0)
   )
 
 
@@ -1254,7 +1395,7 @@ any_abnormal_blood_test_with_event <-
     target_cohort_table = "abnormal_blood_test",
     target_cohort_id = 8,
     outcome_name = "any_abnormal_blood_test",
-    washout_window = c(-365, -1)
+    washout_window = c(-365, 0)
   )
 
 
@@ -1346,8 +1487,8 @@ blood_test_event_summary
 # for every blood-test outcome.
 #
 # For every retained matched set:
-#   - MTX weight should equal 1
-#   - SSZ weights should sum to 1
+#   - SSZ weight should equal 1
+#   - MTX weights should sum to 1
 # ============================================================
 
 
@@ -1423,9 +1564,9 @@ blood_test_weight_checks
 # IMPORTANT:
 # final_eligible_n can be smaller than passed_washout_n because:
 #
-#   - an MTX washout failure removes the entire matched cluster;
-#   - an MTX patient is also removed if all of their eligible
-#     SSZ comparators are removed.
+#   - an SSZ washout failure removes the entire matched cluster;
+#   - an SSZ patient is also removed if all of their eligible
+#     MTX comparators are removed.
 # ============================================================
 
 
@@ -1468,7 +1609,7 @@ summariseBloodWashout <- function(
       indexDate = "cohort_start_date",
       targetStartDate = "cohort_start_date",
       targetEndDate = "cohort_end_date",
-      window = list(c(-365, -1)),
+      window = list(c(-365, 0)),
       nameStyle = washout_variable,
       type = "numeric"
     ) |>
@@ -1595,7 +1736,7 @@ blood_test_washout_summary
 #
 # PRIOR-HISTORY WINDOW:
 #
-#   -Inf to -1
+#   -Inf to 0
 #
 # This means:
 #   - search all available history before treatment initiation
@@ -1603,13 +1744,13 @@ blood_test_washout_summary
 #
 # MATCHED-SET RULE:
 #
-# If MTX has prior CLD:
+# If SSZ has prior CLD:
 #   -> remove the entire matched cluster
 #
-# If SSZ has prior CLD:
-#   -> remove only that SSZ participant
+# If MTX has prior CLD:
+#   -> remove only that MTX participant
 #
-# If no eligible SSZ remains:
+# If no eligible MTX remains:
 #   -> remove the matched cluster
 #
 # Remaining matched sets are then reweighted.
@@ -1628,7 +1769,7 @@ cld_with_event <-
     target_cohort_table = "cld",
     target_cohort_id = 1,
     outcome_name = "cld",
-    washout_window = c(-Inf, -1)
+    washout_window = c(-Inf, 0)
   )
 
 # ============================================================
@@ -1641,10 +1782,10 @@ cld_with_event |>
 # ============================================================
 # Check retained CLD matched sets
 # ============================================================
-#
+
 # Every retained cluster should contain:
-#   - one MTX participant
-#   - at least one SSZ comparator
+#   - exactly one SSZ participant
+#   - at least one MTX comparator
 
 cld_with_event |>
   dplyr::group_by(cluster_id) |>
@@ -1692,12 +1833,12 @@ cld_event_summary
 # been recalculated correctly.
 #
 # Every retained cluster should contain:
-#   - exactly one MTX participant
-#   - at least one SSZ comparator
+#   - exactly one SSZ participant
+#   - at least one MTX comparator
 #
 # The outcome-specific weights should satisfy:
-#   - MTX weight = 1
-#   - SSZ weights sum to 1 within each matched cluster.
+#   - SSZ weight = 1
+#   - MTX weights sum to 1 within each matched cluster.
 
 
 # ------------------------------------------------------------
@@ -1727,4 +1868,77 @@ cld_weight_check <- checkOutcomeWeights(
 )
 
 cld_weight_check
+
+
+
+# ============================================================
+# 17b. Interstitial lung disease (ILD)
+# ============================================================
+#
+# PURPOSE:
+# Create the outcome-specific population for incident
+# interstitial lung disease.
+#
+# Participants are excluded if they have ANY recorded history
+# of ILD before or on csDMARD initiation.
+#
+# PRIOR-HISTORY WINDOW:
+#   -Inf to 0
+#
+# POST-INDEX OUTCOME:
+#   Day +1 to cohort_end_date.
+#
+# MATCHED-SET RULE:
+#   - If SSZ has prior ILD -> remove whole matched set
+#   - If MTX has prior ILD -> remove that MTX only
+#   - If no MTX remains -> remove matched set
+# ============================================================
+
+ild_with_event <-
+  createOutcomePopulationWithEvent(
+    cdm = cdm,
+    cohort = cdm$matched_population,
+    target_cohort_table = "ild",
+    target_cohort_id = 1,
+    outcome_name = "ild",
+    washout_window = c(-Inf, 0)
+  )
+
+
+# Number retained by treatment
+ild_with_event |>
+  dplyr::count(cohort_name)
+
+
+# Check retained matched-set structure
+ild_with_event |>
+  dplyr::group_by(cluster_id) |>
+  dplyr::summarise(
+    n_mtx = sum(cohort_name == "methotrexate"),
+    n_ssz = sum(cohort_name == "sulfasalazine"),
+    .groups = "drop"
+  ) |>
+  dplyr::count(n_mtx, n_ssz)
+
+
+# Check outcome-specific weights
+ild_weight_check <- checkOutcomeWeights(
+  ild_with_event,
+  "ild"
+)
+
+ild_weight_check
+
+
+# Summarise post-index ILD events
+ild_event_summary <-
+  summariseOutcomeEvents(
+    ild_with_event,
+    "ild_event",
+    "ild"
+  )
+
+ild_event_summary
+
+
 

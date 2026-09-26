@@ -248,10 +248,11 @@ cdm <- bind(cdm$neutrophil_count_1_5, cdm$white_blood_cell_count_4, name = "neut
 # All component abnormalities must occur on the SAME DATE
 # (window = 0 to 0 days).
 
+
+
+
 cdm$pancytopenia <- cdm$haemoglobin_count |>
 
-  # Require either low WBC or low neutrophils on the same date
-  # as the low haemoglobin measurement.
   requireCohortIntersect(
     targetCohortTable =
       "neutrophil_count_or_white_blood_cell_count",
@@ -262,7 +263,6 @@ cdm$pancytopenia <- cdm$haemoglobin_count |>
     targetEndDate = NULL
   ) |>
 
-  # Also require low platelets on that same date.
   requireCohortIntersect(
     targetCohortTable = "platelet_count_100",
     intersections = c(1, Inf),
@@ -270,17 +270,7 @@ cdm$pancytopenia <- cdm$haemoglobin_count |>
     cohortCombinationCriteria = "any",
     name = "pancytopenia",
     targetEndDate = NULL
-  ) |>
-
-  # Explicitly rename the resulting derived cohort.
-  #
-  # The intersect operations correctly restrict the records but
-  # otherwise retain the name/settings of the starting
-  # haemoglobin<10 cohort.
-  unionCohorts(
-    cohortName = "pancytopenia"
   )
-
 
 
 
@@ -389,3 +379,57 @@ cdm$cld <- conceptCohort(
 
 
 
+# ------------------------------------------------------------
+# 3. Import the ILD codelist
+# ------------------------------------------------------------
+#
+# PURPOSE:
+# Import the validated candidate interstitial lung disease
+# codelist.
+#
+# The codelist is stored in:
+# codelist/Outcome/ILD/
+
+
+codelist_ild_candidate <- importCodelist(
+  type = "csv",
+  path = here(
+    "codelist",
+    "Outcome",
+    "ILD"
+  )
+)
+
+# Rename imported codelist to the name used below
+names(codelist_ild_candidate) <- "ild_candidate"
+
+
+
+# ------------------------------------------------------------
+# 4. Create the interstitial lung disease outcome cohort
+# ------------------------------------------------------------
+#
+# PURPOSE:
+# Identify records of interstitial lung disease (ILD) among
+# participants in the study population.
+#
+# conceptSet:
+#   Uses the validated "ild_candidate" codelist.
+#
+# subsetCohort:
+#   Restricts cohort creation to participants in tte_study,
+#   consistent with the other study outcome cohorts.
+#
+# IMPORTANT:
+# This step only creates the ILD outcome cohort.
+#
+# It does NOT yet exclude participants with previous ILD.
+# The "any previous history" exclusion will be applied later
+# in outcomePopulations.R.
+
+cdm$ild <- conceptCohort(
+  cdm = cdm,
+  conceptSet = codelist_ild_candidate["ild_candidate"],
+  subsetCohort = "tte_study",
+  name = "ild"
+)

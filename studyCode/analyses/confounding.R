@@ -78,29 +78,6 @@ numeric <- names(col_classes[col_classes == "numeric"])
 
 
 
-
-
-binary <- names(col_classes[col_classes == "binary"])
-categorical <- names(col_classes[col_classes == "categorical"])
-numeric <- names(col_classes[col_classes == "numeric"])
-
-# ============================================================
-# Exclude matching weights from balance variables
-# ============================================================
-#
-# 'weights' is required for the weighted SMD calculations,
-# but it is not itself a covariate whose balance should be
-# assessed.
-#
-# Because all pre-match weights equal 1, the automatic variable
-# classification would otherwise classify weights as binary.
-
-binary <- setdiff(binary, "weights")
-categorical <- setdiff(categorical, "weights")
-numeric <- setdiff(numeric, "weights")
-
-
-
 notAdjusted <- smdBinary(x, variables = binary) |>
       bind_rows(smdCategorical(x, variables = categorical)) |>
       bind_rows(smdNumeric(x, variables = numeric)) |>
@@ -145,6 +122,48 @@ adjusted <- smdBinary(
   ) |>
   mutate(
     type = "matched"
+  )
+
+
+# ============================================================
+# Summarise weighted post-match balance
+# ============================================================
+
+balance_summary_weighted <- adjusted |>
+  dplyr::summarise(
+    n_balance_terms = dplyr::n(),
+    n_asmd_below_0_1 =
+      sum(asmd < 0.1, na.rm = TRUE),
+    n_asmd_ge_0_1 =
+      sum(asmd >= 0.1, na.rm = TRUE),
+    max_asmd =
+      max(asmd, na.rm = TRUE)
+  )
+
+
+weighted_balance_top <- adjusted |>
+  dplyr::arrange(
+    dplyr::desc(asmd)
+  ) |>
+  dplyr::select(
+    variable_name,
+    variable_level,
+    smd,
+    asmd
+  ) |>
+  dplyr::slice_head(n = 15)
+
+
+weighted_pso_country_balance <- adjusted |>
+  dplyr::filter(
+    grepl(
+      "psoria|country",
+      variable_name,
+      ignore.case = TRUE
+    )
+  ) |>
+  dplyr::arrange(
+    dplyr::desc(asmd)
   )
 
 
@@ -207,8 +226,8 @@ results[["smd"]] <- notAdjusted |>
   ) |>
   select(!c("concept_name", "window")) |>
   mutate(
-    reference = "methotrexate",
-    comparator = "sulfasalazine",
+    reference = "sulfasalazine",
+    comparator = "methotrexate",
     cdm_name = cdmName(cdm),
     result_type = "smd",
     package_name = pkg_name,
@@ -220,3 +239,17 @@ results[["smd"]] <- notAdjusted |>
         estimates = c("smd", "asmd"),
         settings = c("result_type", "package_name", "package_version")
       )
+
+# ============================================================
+# Save final weighted balance diagnostics
+# ============================================================
+
+balance_summary_final <- balance_summary_weighted
+
+weighted_balance_top_final <- weighted_balance_top
+
+weighted_pso_country_balance_final <-
+  weighted_pso_country_balance
+
+residual_imbalance_final <-
+  residual_imbalance
