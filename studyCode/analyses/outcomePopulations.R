@@ -1739,8 +1739,8 @@ blood_test_washout_summary
 #   -Inf to 0
 #
 # This means:
-#   - search all available history before treatment initiation
-#   - do not include day 0
+#   - search all available history through treatment initiation
+#   - include day 0
 #
 # MATCHED-SET RULE:
 #
