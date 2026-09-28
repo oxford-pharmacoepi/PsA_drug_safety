@@ -433,3 +433,22 @@ cdm$ild <- conceptCohort(
   subsetCohort = "tte_study",
   name = "ild"
 )
+
+# ============================================================
+# 5. Combine long-term outcome cohorts
+# ============================================================
+#
+# PURPOSE:
+# Combine the chronic liver disease and interstitial lung
+# disease cohorts into a single long-term outcome cohort table
+# for diagnostics and cohort summaries.
+#
+# The original CLD and ILD cohorts are retained separately
+# because outcomePopulations.R uses them individually.
+# ============================================================
+
+cdm <- bind(
+  cdm$cld,
+  cdm$ild,
+  name = "long_term_outcomes"
+)
