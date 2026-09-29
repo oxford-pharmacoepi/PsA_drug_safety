@@ -22,7 +22,7 @@ x <- long_data |>
   ) |>
   mutate(
     cohort_name = if_else(
-      .data$y == 1,
+      .data$y == 0,
       "methotrexate",
       "sulfasalazine"
     ),
@@ -125,91 +125,91 @@ adjusted <- smdBinary(
   )
 
 
-# ============================================================
-# Summarise weighted post-match balance
-# ============================================================
-
-balance_summary_weighted <- adjusted |>
-  dplyr::summarise(
-    n_balance_terms = dplyr::n(),
-    n_asmd_below_0_1 =
-      sum(asmd < 0.1, na.rm = TRUE),
-    n_asmd_ge_0_1 =
-      sum(asmd >= 0.1, na.rm = TRUE),
-    max_asmd =
-      max(asmd, na.rm = TRUE)
-  )
-
-
-weighted_balance_top <- adjusted |>
-  dplyr::arrange(
-    dplyr::desc(asmd)
-  ) |>
-  dplyr::select(
-    variable_name,
-    variable_level,
-    smd,
-    asmd
-  ) |>
-  dplyr::slice_head(n = 15)
-
-
-weighted_pso_country_balance <- adjusted |>
-  dplyr::filter(
-    grepl(
-      "psoria|country",
-      variable_name,
-      ignore.case = TRUE
-    )
-  ) |>
-  dplyr::arrange(
-    dplyr::desc(asmd)
-  )
-
-
-# ============================================================
-# Identify residual imbalances after weighted matching
-# ============================================================
-
-residual_imbalance <- adjusted |>
-  dplyr::filter(
-    asmd >= 0.1
-  ) |>
-  dplyr::arrange(
-    dplyr::desc(asmd)
-  ) |>
-  dplyr::left_join(
-    covariatesNames |>
-      dplyr::select(
-        covariate,
-        concept_name,
-        window
-      ),
-    by = c(
-      "variable_name" = "covariate"
-    )
-  ) |>
-  dplyr::mutate(
-    clinical_variable =
-      dplyr::coalesce(
-        concept_name,
-        variable_name
-      ),
-
-    time_window =
-      dplyr::coalesce(
-        window,
-        variable_level
-      )
-  ) |>
-  dplyr::select(
-    clinical_variable,
-    time_window,
-    smd,
-    asmd
-  )
-
-residual_imbalance
+# # ============================================================
+# # Summarise weighted post-match balance
+# # ============================================================
+#
+# balance_summary_weighted <- adjusted |>
+#   dplyr::summarise(
+#     n_balance_terms = dplyr::n(),
+#     n_asmd_below_0_1 =
+#       sum(asmd < 0.1, na.rm = TRUE),
+#     n_asmd_ge_0_1 =
+#       sum(asmd >= 0.1, na.rm = TRUE),
+#     max_asmd =
+#       max(asmd, na.rm = TRUE)
+#   )
+#
+#
+# weighted_balance_top <- adjusted |>
+#   dplyr::arrange(
+#     dplyr::desc(asmd)
+#   ) |>
+#   dplyr::select(
+#     variable_name,
+#     variable_level,
+#     smd,
+#     asmd
+#   ) |>
+#   dplyr::slice_head(n = 15)
+#
+#
+# weighted_pso_country_balance <- adjusted |>
+#   dplyr::filter(
+#     grepl(
+#       "psoria|country",
+#       variable_name,
+#       ignore.case = TRUE
+#     )
+#   ) |>
+#   dplyr::arrange(
+#     dplyr::desc(asmd)
+#   )
+#
+#
+# # ============================================================
+# # Identify residual imbalances after weighted matching
+# # ============================================================
+#
+# residual_imbalance <- adjusted |>
+#   dplyr::filter(
+#     asmd >= 0.1
+#   ) |>
+#   dplyr::arrange(
+#     dplyr::desc(asmd)
+#   ) |>
+#   dplyr::left_join(
+#     covariatesNames |>
+#       dplyr::select(
+#         covariate,
+#         concept_name,
+#         window
+#       ),
+#     by = c(
+#       "variable_name" = "covariate"
+#     )
+#   ) |>
+#   dplyr::mutate(
+#     clinical_variable =
+#       dplyr::coalesce(
+#         concept_name,
+#         variable_name
+#       ),
+#
+#     time_window =
+#       dplyr::coalesce(
+#         window,
+#         variable_level
+#       )
+#   ) |>
+#   dplyr::select(
+#     clinical_variable,
+#     time_window,
+#     smd,
+#     asmd
+#   )
+#
+# residual_imbalance
 
 
 
@@ -226,8 +226,8 @@ results[["smd"]] <- notAdjusted |>
   ) |>
   select(!c("concept_name", "window")) |>
   mutate(
-    reference = "sulfasalazine",
-    comparator = "methotrexate",
+    comparator = "sulfasalazine",
+    reference = "methotrexate",
     cdm_name = cdmName(cdm),
     result_type = "smd",
     package_name = pkg_name,
@@ -240,16 +240,3 @@ results[["smd"]] <- notAdjusted |>
         settings = c("result_type", "package_name", "package_version")
       )
 
-# ============================================================
-# Save final weighted balance diagnostics
-# ============================================================
-
-balance_summary_final <- balance_summary_weighted
-
-weighted_balance_top_final <- weighted_balance_top
-
-weighted_pso_country_balance_final <-
-  weighted_pso_country_balance
-
-residual_imbalance_final <-
-  residual_imbalance

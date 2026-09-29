@@ -7,10 +7,10 @@ results[["outcome_code_use"]] <- summariseCohortCodeUse(cdm, cohortTable = "shor
 results[["cohort_counts"]] <- summariseCohortCount(cdm$short_term_outcomes)
 
 results[["longoutcome_orphan_codes"]] <- summariseOrphanCodes(
-  c(codelist_cld, codelist_ild_candidate),
+  c(codelist_cld, codelist_ild),
   cdm = cdm
 )
 
-results[["longoutcome_code_use"]] <- summariseCohortCodeUse(cdm, cohortTable = "long_term_outcomes", x = c(codelist_cld, codelist_ild_candidate))
+results[["longoutcome_code_use"]] <- summariseCohortCodeUse(cdm, cohortTable = "long_term_outcomes", x = c(codelist_cld, codelist_ild))
 
 results[["longcohort_counts"]] <- summariseCohortCount(cdm$long_term_outcomes)

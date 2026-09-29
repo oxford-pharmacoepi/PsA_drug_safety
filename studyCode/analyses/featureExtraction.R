@@ -155,7 +155,7 @@ long_data <- covariates |>
   pivot_wider(names_from = "covariate", values_from = "value") |>
   mutate(across(starts_with("cov_"), \(x) coalesce(x, 0))) |>
   inner_join(chars, by = "person_id") |>
-  mutate(y = if_else(.data$cohort_name == "methotrexate", 1, 0)) |>
+  mutate(y = if_else(.data$cohort_name == "sulfasalazine", 1, 0)) |>
   select(-cohort_name)
 
 
