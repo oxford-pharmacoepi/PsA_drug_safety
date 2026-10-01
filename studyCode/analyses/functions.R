@@ -127,8 +127,9 @@ smdBinary <- function(x, variables) {
           percentage_sulfasalazine,
         0,
         (
-          percentage_methotrexate -
-            percentage_sulfasalazine
+          percentage_sulfasalazine -
+          percentage_methotrexate
+
         ) /
           sqrt(
             (
@@ -233,9 +234,9 @@ smdNumeric <- function(x, variables) {
     ) |>
     dplyr::mutate(
       smd =
-        (
-          mean_methotrexate -
-            mean_sulfasalazine
+        (mean_sulfasalazine -
+          mean_methotrexate
+
         ) /
         sqrt(
           var_methotrexate +

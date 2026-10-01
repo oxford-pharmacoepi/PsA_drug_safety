@@ -89,42 +89,11 @@ propensity_scores <- predict(lasso_fit, newx = dff, s = "lambda.1se", type = "re
 
 
 
-# ============================================================
-# Create dataset for propensity-score matching
-# ============================================================
-#
-# psoriasis_minf_to_0 is retained explicitly because it is
-# required for exact matching, regardless of whether psoriasis
-# is selected by LASSO.
 
-
-# ============================================================
-# Create dataset for propensity-score matching
-# ============================================================
-#
 # Final matching direction:
 #   1 SSZ : up to 5 MTX
 #
-# long_data coding remains:
-#   y = 1 -> MTX
-#   y = 0 -> SSZ
-#
-# Create a separate treatment indicator for MatchIt so that
-# SSZ is the focal/treated group.
 
-# ============================================================
-# Create dataset for propensity-score matching
-# ============================================================
-#
-# Final matching direction:
-#   1 SSZ : up to 5 MTX
-#
-# long_data coding remains:
-#   y = 1 -> MTX
-#   y = 0 -> SSZ
-#
-# Create a separate treatment indicator for MatchIt so that
-# SSZ is the focal/treated group.
 
 x <- long_data |>
   dplyr::select(
@@ -136,99 +105,25 @@ x <- long_data |>
     psoriasis_minf_to_0,
     dplyr::all_of(selectedLassoFeatures_original)
   ) |>
-  dplyr::distinct() |>
-  dplyr::mutate(
-    match_treatment = dplyr::if_else(
-      y == 0,
-      1,
-      0
-    )
-  )
+  dplyr::distinct()
 
-# LASSO estimated P(MTX)
-# Convert this to P(SSZ) for the reversed matching direction.
-x$pscore <- 1 - propensity_scores
-
-
-# Previous matching specification — retained for reference only- can delete
-
+x$pscore <- propensity_scores
 # matching
-#formula <- paste0(
- # "y ~ ",
-#  paste0(selectedLassoFeatures_original, collapse = " + ")
-#) |>
-#  as.formula()
-
-#match_obj <- matchit(
- # formula     = formula,
-  #data        = x,
-  #distance    = x$pscore,
-  #method      = "nearest",
-  #ratio       = 5,
-  #replace     = FALSE,
-  #caliper     = c(pscore = 0.2, year = 2),
-  #std.caliper = c(TRUE, FALSE)
-#)
-
-
-
-# ============================================================
-# Revised propensity-score matching
-# ============================================================
-#
-# Final specification following supervisor discussion:
-#
-#   - SSZ is the focal/treated group
-#   - match each SSZ participant to up to 5 MTX participants
-#   - exact match on prior psoriasis status
-#   - retain existing propensity-score caliper
-#   - retain existing +/-2 year calendar-time restriction
-#   - no replacement
-#
-# Prior psoriasis is used for exact matching.
-# It is not forced into the LASSO model.
-# ============================================================
-
-formula_match <- paste0(
-  "match_treatment ~ ",
-  paste0(selectedLassoFeatures_original, collapse = " + ")
+formula <- paste0(
+  "y ~ ",
+ paste0(selectedLassoFeatures_original, collapse = " + ")
 ) |>
   as.formula()
 
-
-# ============================================================
-# Final propensity-score matching specification
-# ============================================================
-#
-#   - 1 SSZ : up to 5 MTX
-#   - exact matching on prior psoriasis only
-#   - no replacement
-#   - propensity-score caliper = 0.2 SD
-#   - calendar-time restriction = +/- 2 years
-
 match_obj <- matchit(
-  formula     = formula_match,
+  formula     = formula,
+  exact       = "psoriasis_minf_to_0",
   data        = x,
   distance    = x$pscore,
   method      = "nearest",
-
-  # SSZ is the focal/treated group
-  estimand    = "ATT",
-
-  # Up to 5 MTX comparators per SSZ
   ratio       = 5,
-
   replace     = FALSE,
-
-  # Exact matching on prior psoriasis only
-  exact = ~ psoriasis_minf_to_0,
-
-  # Existing restrictions
-  caliper     = c(
-    pscore = 0.2,
-    year   = 2
-  ),
-
+  caliper     = c(pscore = 0.2, year = 2),
   std.caliper = c(TRUE, FALSE)
 )
 
@@ -236,7 +131,7 @@ match_obj <- matchit(
 matched_data <- match.data(match_obj) |>
   mutate(
     cohort_name = if_else(
-      y == 0,
+      y == 1,
       "sulfasalazine",
       "methotrexate"
     ),
@@ -251,94 +146,94 @@ matched_data <- match.data(match_obj) |>
 
 
 
-# ============================================================
-# Validate revised matching
-# ============================================================
+# # ============================================================
+# # Validate revised matching
+# # ============================================================
+# #
+# # PURPOSE:
+# # Check the structure of the final matching:
+# #
+# #   - SSZ as the focal treatment group
+# #   - up to 5 MTX comparators per SSZ
+# #   - exact matching on prior psoriasis
+# #
+# # These checks do not alter the matched population.
+# # ============================================================
 #
-# PURPOSE:
-# Check the structure of the final matching:
 #
-#   - SSZ as the focal treatment group
-#   - up to 5 MTX comparators per SSZ
-#   - exact matching on prior psoriasis
+# # ------------------------------------------------------------
+# # 1. Number of participants retained by treatment
+# # ------------------------------------------------------------
 #
-# These checks do not alter the matched population.
-# ============================================================
-
-
-# ------------------------------------------------------------
-# 1. Number of participants retained by treatment
-# ------------------------------------------------------------
-
-matched_counts <- matched_data |>
-  dplyr::count(cohort_name)
-
-matched_counts
-
-
-# ------------------------------------------------------------
-# 2. Number of MTX and SSZ participants within each matched set
-# ------------------------------------------------------------
+# matched_counts <- matched_data |>
+#   dplyr::count(cohort_name)
 #
-# Expected:
-#   - exactly 1 SSZ per matched set
-#   - between 1 and 5 MTX per matched set
-
-matched_set_structure <- matched_data |>
-  dplyr::group_by(cluster_id) |>
-  dplyr::summarise(
-    n_mtx = sum(cohort_name == "methotrexate"),
-    n_ssz = sum(cohort_name == "sulfasalazine"),
-    .groups = "drop"
-  ) |>
-  dplyr::count(
-    n_mtx,
-    n_ssz
-  ) |>
-  dplyr::arrange(n_mtx)
-
-matched_set_structure
-
-
-# ------------------------------------------------------------
-# 3. Validate exact matching on prior psoriasis
-# ------------------------------------------------------------
+# matched_counts
 #
-# Add prior-PsO status back to the matched dataset solely for
-# validation.
 #
-# Within every matched set there should be only ONE unique
-# psoriasis value.
+# # ------------------------------------------------------------
+# # 2. Number of MTX and SSZ participants within each matched set
+# # ------------------------------------------------------------
+# #
+# # Expected:
+# #   - exactly 1 SSZ per matched set
+# #   - between 1 and 5 MTX per matched set
 #
-# Therefore:
-#   n_pso_values = 1  -> exact matching worked
-#   n_pso_values > 1  -> discordant PsO status within a set
-
-pso_match_check <- matched_data |>
-  dplyr::left_join(
-    x |>
-      dplyr::select(
-        person_id,
-        psoriasis_minf_to_0
-      ) |>
-      dplyr::distinct(),
-    by = "person_id"
-  ) |>
-  dplyr::group_by(cluster_id) |>
-  dplyr::summarise(
-    n_pso_values =
-      dplyr::n_distinct(psoriasis_minf_to_0),
-    .groups = "drop"
-  )
-
-
-pso_match_validation <- pso_match_check |>
-  dplyr::count(n_pso_values)
-
-pso_match_validation
-
-
-
+# matched_set_structure <- matched_data |>
+#   dplyr::group_by(cluster_id) |>
+#   dplyr::summarise(
+#     n_mtx = sum(cohort_name == "methotrexate"),
+#     n_ssz = sum(cohort_name == "sulfasalazine"),
+#     .groups = "drop"
+#   ) |>
+#   dplyr::count(
+#     n_mtx,
+#     n_ssz
+#   ) |>
+#   dplyr::arrange(n_mtx)
+#
+# matched_set_structure
+#
+#
+# # ------------------------------------------------------------
+# # 3. Validate exact matching on prior psoriasis
+# # ------------------------------------------------------------
+# #
+# # Add prior-PsO status back to the matched dataset solely for
+# # validation.
+# #
+# # Within every matched set there should be only ONE unique
+# # psoriasis value.
+# #
+# # Therefore:
+# #   n_pso_values = 1  -> exact matching worked
+# #   n_pso_values > 1  -> discordant PsO status within a set
+#
+# pso_match_check <- matched_data |>
+#   dplyr::left_join(
+#     x |>
+#       dplyr::select(
+#         person_id,
+#         psoriasis_minf_to_0
+#       ) |>
+#       dplyr::distinct(),
+#     by = "person_id"
+#   ) |>
+#   dplyr::group_by(cluster_id) |>
+#   dplyr::summarise(
+#     n_pso_values =
+#       dplyr::n_distinct(psoriasis_minf_to_0),
+#     .groups = "drop"
+#   )
+#
+#
+# pso_match_validation <- pso_match_check |>
+#   dplyr::count(n_pso_values)
+#
+# pso_match_validation
+#
+#
+#
 
 results[["coefficients"]] <- tibble::enframe(coefs[selectedLassoFeatures, ],
                                              name = "term",
@@ -356,8 +251,8 @@ results[["coefficients"]] <- tibble::enframe(coefs[selectedLassoFeatures, ],
     result_type = "coefficients",
     package_name = pkg_name,
     package_version = pkg_version,
-    comparator = "methotrexate",
-    reference = "sulfasalazine"
+    reference = "methotrexate",
+    comparator = "sulfasalazine"
   ) |>
   select(!c("term","concept_name", "window")) |>
   transformToSummarisedResult(
@@ -371,7 +266,7 @@ plot_data <- dplyr::tibble(
   propensity_score = propensity_scores,
   y = base::as.factor(y)
 ) |>
-  mutate(cohort_name = if_else(y==1, "methotrexate", "sulfasalazine" ))
+  mutate(cohort_name = if_else(y==0, "methotrexate", "sulfasalazine" ))
 
 results[["density_points"]] <- export_ps_density(plot_data) |>
  mutate(
@@ -391,14 +286,4 @@ results[["density_points"]] <- export_ps_density(plot_data) |>
                               estimates = c("density_x", "density_y"),
                               settings = c("result_type", "package_name", "package_version"))
 
-matched_counts_pso_only <- matched_counts
-matched_set_structure_pso_only <- matched_set_structure
-pso_match_validation_pso_only <- pso_match_validation
 
-# ============================================================
-# Save final matching diagnostics
-# ============================================================
-
-matched_counts_final <- matched_counts
-matched_set_structure_final <- matched_set_structure
-pso_match_validation_final <- pso_match_validation
