@@ -15,7 +15,9 @@ resultList <- list(
   coefficients = list(result_type = "coefficients"),
   distribution_ps = list(result_type = "distribution_ps"),
   smd = list(result_type = "smd"),
-  summarise_characteristics_matched = list(result_type = "summarise_characteristics", table_name = "tte_study_matched")
+  summarise_characteristics_matched = list(result_type = "summarise_characteristics", table_name = "tte_study_matched"),
+  outcome_incidence_2y = list(result_type = "outcome_incidence", follow_up = "2 years"),
+  outcome_incidence_5y = list(result_type = "outcome_incidence", follow_up = "5 years")
 )
 
 source(file.path(getwd(), "functions.R"))

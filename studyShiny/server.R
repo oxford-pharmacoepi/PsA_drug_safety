@@ -30,7 +30,9 @@ server <- function(input, output, session) {
     smd = FALSE,
     summarise_characteristics_matched = FALSE,
     summarise_omop_snapshot = FALSE,
-    summarise_observation_period = FALSE
+    summarise_observation_period = FALSE,
+    outcome_incidence_2y = FALSE,
+    outcome_incidence_5y = FALSE
   )
 
 
@@ -584,128 +586,7 @@ server <- function(input, output, session) {
     }
   )
 
-  # summarise_large_scale_characteristics -----
-  ## update message if filter is changed
-  shiny::observe({
-    updateButtons$summarise_large_scale_characteristics <- TRUE
-  }) |>
-    shiny::bindEvent(
-      input$summarise_large_scale_characteristics_cdm_name,
-      input$summarise_large_scale_characteristics_cohort_name,
-      input$summarise_large_scale_characteristics_variable_level,
-      input$summarise_large_scale_characteristics_analysis,
-      input$summarise_large_scale_characteristics_table_name,
-      input$summarise_large_scale_characteristics_type,
-      ignoreInit = TRUE
-    )
-  shiny::observeEvent(updateButtons$summarise_large_scale_characteristics, {
-    if (updateButtons$summarise_large_scale_characteristics == TRUE) {
-      output$update_message_summarise_large_scale_characteristics <- shiny::renderUI(updateMessage) # defined in functions.R
-    } else {
-      output$update_message_summarise_large_scale_characteristics <- shiny::renderUI(NULL)
-    }
-  })
-  shiny::observeEvent(input$update_summarise_large_scale_characteristics, {
-    updateButtons$summarise_large_scale_characteristics <- FALSE
-  })
-
-  ## get summarise_large_scale_characteristics data
-  getSummariseLargeScaleCharacteristicsData <- shiny::eventReactive(input$update_summarise_large_scale_characteristics, {
-    data[["summarise_large_scale_characteristics"]] |>
-      dplyr::filter(
-        .data$cdm_name %in% input$summarise_large_scale_characteristics_cdm_name,
-        .data$variable_level %in% input$summarise_large_scale_characteristics_variable_level
-      ) |>
-      omopgenerics::filterGroup(.data$cohort_name %in% input$summarise_large_scale_characteristics_cohort_name) |>
-      omopgenerics::filterSettings(
-        .data$analysis %in% input$summarise_large_scale_characteristics_analysis,
-        .data$table_name %in% input$summarise_large_scale_characteristics_table_name,
-        .data$type %in% input$summarise_large_scale_characteristics_type
-      )
-  })
-  getSummariseLargeScaleCharacteristicsTableLsc <- shiny::reactive({
-    if (identical(input$summarise_large_scale_characteristics_table_lsc_compare_by, "no compare")) {
-      cb <- NULL
-    } else {
-      cb <- input$summarise_large_scale_characteristics_table_lsc_compare_by
-    }
-    if (identical(input$summarise_large_scale_characteristics_table_lsc_smd_reference, "no SMD")) {
-      sr <- NULL
-    } else {
-      sr <- input$summarise_large_scale_characteristics_table_lsc_smd_reference
-    }
-    getSummariseLargeScaleCharacteristicsData() |>
-      CohortCharacteristics::tableLargeScaleCharacteristics(
-        compareBy = cb,
-        hide = input$summarise_large_scale_characteristics_table_lsc_hide,
-        smdReference = sr
-      )
-  })
-  output$summarise_large_scale_characteristics_table_lsc <- reactable::renderReactable({
-    getSummariseLargeScaleCharacteristicsTableLsc()
-  })
-  shiny::observeEvent(input$summarise_large_scale_characteristics_table_lsc_compare_by, {
-    opts <- values[[paste0("summarise_large_scale_characteristics_", input$summarise_large_scale_characteristics_table_lsc_compare_by)]]
-    opts <- c("no SMD", opts)
-    shinyWidgets::updatePickerInput(
-      inputId = "summarise_large_scale_characteristics_table_lsc_smd_reference",
-      choices = opts,
-      selected = "no SMD"
-    )
-  })
-  output$summarise_large_scale_characteristics_table_lsc_download <- shiny::downloadHandler(
-    filename = "smd_results.csv",
-    content = function(file) {
-      rt <- getSummariseLargeScaleCharacteristicsTableLsc()
-      rt$x$tag$attribs$data |>
-        unclass() |>
-        jsonlite::fromJSON() |>
-        dplyr::as_tibble() |>
-        readr::write_csv(file)
-    }
-  )
-  getSummariseLargeScaleCharacteristicsTableMostCommon <- shiny::reactive({
-    getSummariseLargeScaleCharacteristicsData() |>
-      CohortCharacteristics::tableTopLargeScaleCharacteristics(
-        topConcepts = input$summarise_large_scale_characteristics_table_most_common_top_concepts,
-        type = "gt"
-      )
-  })
-  output$summarise_large_scale_characteristics_table_most_common <- gt::render_gt({
-    getSummariseLargeScaleCharacteristicsTableMostCommon()
-  })
-  output$summarise_large_scale_characteristics_table_most_common_download <- shiny::downloadHandler(
-    filename = paste0("top_concepts.", input$summarise_large_scale_characteristics_table_most_common_format),
-    content = function(file) {
-      gt::gtsave(getSummariseLargeScaleCharacteristicsTableMostCommon(), file)
-    }
-  )
-  getSummariseLargeScaleCharacteristicsPlotCompared <- shiny::reactive({
-    if (input$summarise_large_scale_characteristics_plot_compared_missings) {
-      mis <- 0
-    } else {
-      mis <- NULL
-    }
-    getSummariseLargeScaleCharacteristicsData() |>
-      CohortCharacteristics::plotComparedLargeScaleCharacteristics(
-        colour = input$summarise_large_scale_characteristics_plot_compared_colour,
-        reference = input$summarise_large_scale_characteristics_plot_compared_reference,
-        facet = input$summarise_large_scale_characteristics_plot_compared_facet,
-        missings = mis
-      )
-  })
-  output$summarise_large_scale_characteristics_plot_compared <- plotly::renderPlotly({
-    getSummariseLargeScaleCharacteristicsPlotCompared()
-  })
-  shiny::observeEvent(input$summarise_large_scale_characteristics_plot_compared_colour, {
-    opts <- values[[paste0("summarise_large_scale_characteristics_", input$summarise_large_scale_characteristics_plot_compared_colour)]]
-    shinyWidgets::updatePickerInput(
-      inputId = "summarise_large_scale_characteristics_plot_compared_reference",
-      choices = opts,
-      selected = opts[1]
-    )
-  })
-
+ 
   # summarise_drug_utilisation -----
   ## update message if filter is changed
   shiny::observe({
@@ -1196,6 +1077,155 @@ server <- function(input, output, session) {
         units = input$summarise_characteristics_matched_plot_units,
         dpi = as.numeric(input$summarise_characteristics_matched_plot_dpi)
       )
+    }
+  )
+  # outcome_incidence_2y -----
+  ## update message if filter is changed
+  shiny::observe({
+    updateButtons$outcome_incidence_2y <- TRUE
+  }) |>
+    shiny::bindEvent(
+      input$outcome_incidence_2y_cdm_name,
+      input$outcome_incidence_2y_cohort_name,
+      input$outcome_incidence_2y_outcome,
+      input$outcome_incidence_2y_outcome_group,
+      input$outcome_incidence_2y_washout,
+      input$outcome_incidence_2y_follow_up,
+      input$outcome_incidence_2y_variable_name,
+      input$outcome_incidence_2y_estimate_name,
+      ignoreInit = TRUE
+    )
+  shiny::observeEvent(updateButtons$outcome_incidence_2y, {
+    if (updateButtons$outcome_incidence_2y == TRUE) {
+      output$update_message_outcome_incidence_2y <- shiny::renderUI(updateMessage) # defined in functions.R
+    } else {
+      output$update_message_outcome_incidence_2y <- shiny::renderUI(NULL)
+    }
+  })
+  shiny::observeEvent(input$update_outcome_incidence_2y, {
+    updateButtons$outcome_incidence_2y <- FALSE
+  })
+  
+  ## get outcome_incidence_2y data
+  getOutcomeIncidence2YData <- shiny::eventReactive(input$update_outcome_incidence_2y, {
+    data[["outcome_incidence_2y"]] |>
+      dplyr::filter(
+        .data$cdm_name %in% input$outcome_incidence_2y_cdm_name,
+        .data$variable_name %in% input$outcome_incidence_2y_variable_name,
+        .data$estimate_name %in% input$outcome_incidence_2y_estimate_name
+      ) |>
+      omopgenerics::filterGroup(.data$cohort_name %in% input$outcome_incidence_2y_cohort_name) |>
+      omopgenerics::filterStrata(.data$outcome %in% input$outcome_incidence_2y_outcome) |>
+      omopgenerics::filterAdditional(
+        .data$outcome_group %in% input$outcome_incidence_2y_outcome_group,
+        .data$washout %in% input$outcome_incidence_2y_washout,
+        .data$follow_up %in% input$outcome_incidence_2y_follow_up
+      )
+  })
+  getOutcomeIncidence2YTidy <- shiny::reactive({
+    tidyDT(getOutcomeIncidence2YData(), input$outcome_incidence_2y_tidy_columns, input$outcome_incidence_2y_tidy_pivot_estimates)
+  })
+  output$outcome_incidence_2y_tidy <- DT::renderDT({
+    getOutcomeIncidence2YTidy()
+  })
+  output$outcome_incidence_2y_tidy_download <- shiny::downloadHandler(
+    filename = "tidy_results.csv",
+    content = function(file) {
+      getOutcomeIncidence2YData() |>
+        omopgenerics::tidy() |>
+        readr::write_csv(file = file)
+    }
+  )
+  getOutcomeIncidence2YTable <- shiny::reactive({
+    getOutcomeIncidence2YData() |>
+      simpleTable(
+        header = input$outcome_incidence_2y_table_header,
+        group = input$outcome_incidence_2y_table_group_column,
+        hide = input$outcome_incidence_2y_table_hide
+      )
+  })
+  output$outcome_incidence_2y_table <- gt::render_gt({
+    getOutcomeIncidence2YTable()
+  })
+  output$outcome_incidence_2y_table_download <- shiny::downloadHandler(
+    filename = paste0("table.", input$outcome_incidence_2y_table_format),
+    content = function(file) {
+      gt::gtsave(getOutcomeIncidence2YTable(), file)
+    }
+  )
+  
+  # outcome_incidence_5y -----
+  ## update message if filter is changed
+  shiny::observe({
+    updateButtons$outcome_incidence_5y <- TRUE
+  }) |>
+    shiny::bindEvent(
+      input$outcome_incidence_5y_cdm_name,
+      input$outcome_incidence_5y_cohort_name,
+      input$outcome_incidence_5y_outcome,
+      input$outcome_incidence_5y_outcome_group,
+      input$outcome_incidence_5y_washout,
+      input$outcome_incidence_5y_follow_up,
+      input$outcome_incidence_5y_variable_name,
+      input$outcome_incidence_5y_estimate_name,
+      ignoreInit = TRUE
+    )
+  shiny::observeEvent(updateButtons$outcome_incidence_5y, {
+    if (updateButtons$outcome_incidence_5y == TRUE) {
+      output$update_message_outcome_incidence_5y <- shiny::renderUI(updateMessage) # defined in functions.R
+    } else {
+      output$update_message_outcome_incidence_5y <- shiny::renderUI(NULL)
+    }
+  })
+  shiny::observeEvent(input$update_outcome_incidence_5y, {
+    updateButtons$outcome_incidence_5y <- FALSE
+  })
+  
+  ## get outcome_incidence_5y data
+  getOutcomeIncidence5YData <- shiny::eventReactive(input$update_outcome_incidence_5y, {
+    data[["outcome_incidence_5y"]] |>
+      dplyr::filter(
+        .data$cdm_name %in% input$outcome_incidence_5y_cdm_name,
+        .data$variable_name %in% input$outcome_incidence_5y_variable_name,
+        .data$estimate_name %in% input$outcome_incidence_5y_estimate_name
+      ) |>
+      omopgenerics::filterGroup(.data$cohort_name %in% input$outcome_incidence_5y_cohort_name) |>
+      omopgenerics::filterStrata(.data$outcome %in% input$outcome_incidence_5y_outcome) |>
+      omopgenerics::filterAdditional(
+        .data$outcome_group %in% input$outcome_incidence_5y_outcome_group,
+        .data$washout %in% input$outcome_incidence_5y_washout,
+        .data$follow_up %in% input$outcome_incidence_5y_follow_up
+      )
+  })
+  getOutcomeIncidence5YTidy <- shiny::reactive({
+    tidyDT(getOutcomeIncidence5YData(), input$outcome_incidence_5y_tidy_columns, input$outcome_incidence_5y_tidy_pivot_estimates)
+  })
+  output$outcome_incidence_5y_tidy <- DT::renderDT({
+    getOutcomeIncidence5YTidy()
+  })
+  output$outcome_incidence_5y_tidy_download <- shiny::downloadHandler(
+    filename = "tidy_results.csv",
+    content = function(file) {
+      getOutcomeIncidence5YData() |>
+        omopgenerics::tidy() |>
+        readr::write_csv(file = file)
+    }
+  )
+  getOutcomeIncidence5YTable <- shiny::reactive({
+    getOutcomeIncidence5YData() |>
+      simpleTable(
+        header = input$outcome_incidence_5y_table_header,
+        group = input$outcome_incidence_5y_table_group_column,
+        hide = input$outcome_incidence_5y_table_hide
+      )
+  })
+  output$outcome_incidence_5y_table <- gt::render_gt({
+    getOutcomeIncidence5YTable()
+  })
+  output$outcome_incidence_5y_table_download <- shiny::downloadHandler(
+    filename = paste0("table.", input$outcome_incidence_5y_table_format),
+    content = function(file) {
+      gt::gtsave(getOutcomeIncidence5YTable(), file)
     }
   )
 }

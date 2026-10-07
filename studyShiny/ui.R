@@ -2050,194 +2050,278 @@ ui <- bslib::page_navbar(
       )
     )
   ),
-  bslib::nav_panel(
-    title = "NCO - Large Scale Characteristics",
-    icon = shiny::icon("arrow-up-right-dots"),
-    bslib::layout_sidebar(
-      sidebar = bslib::sidebar(
-        bslib::card(
-          class = "sticky-top-btn",
-          bslib::card_body(
-            shiny::actionButton(
-              inputId = "update_summarise_large_scale_characteristics",
-              label = "Update content",
-              width = "100%"
-            ),
-            uiOutput(outputId = "update_message_summarise_large_scale_characteristics")
-          )
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "summarise_large_scale_characteristics_cdm_name",
-          label = "CDM name",
-          choices = choices$summarise_large_scale_characteristics_cdm_name,
-          selected = selected$summarise_large_scale_characteristics_cdm_name,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "summarise_large_scale_characteristics_cohort_name",
-          label = "Cohort name",
-          choices = choices$summarise_large_scale_characteristics_cohort_name,
-          selected = selected$summarise_large_scale_characteristics_cohort_name,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "summarise_large_scale_characteristics_variable_level",
-          label = "Variable level",
-          choices = choices$summarise_large_scale_characteristics_variable_level,
-          selected = selected$summarise_large_scale_characteristics_variable_level,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "summarise_large_scale_characteristics_analysis",
-          label = "Analysis",
-          choices = choices$summarise_large_scale_characteristics_analysis,
-          selected = selected$summarise_large_scale_characteristics_analysis,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "summarise_large_scale_characteristics_table_name",
-          label = "Table name",
-          choices = choices$summarise_large_scale_characteristics_table_name,
-          selected = selected$summarise_large_scale_characteristics_table_name,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        shinyWidgets::pickerInput(
-          inputId = "summarise_large_scale_characteristics_type",
-          label = "Type",
-          choices = choices$summarise_large_scale_characteristics_type,
-          selected = selected$summarise_large_scale_characteristics_type,
-          multiple = TRUE,
-          options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-        ),
-        position = "left"
-      ),
-      bslib::navset_card_tab(
-        bslib::nav_panel(
-          title = "Table",
+  bslib::nav_menu(
+    title = "Outcomes",
+    icon = shiny::icon("list"),
+    bslib::nav_panel(
+      title = "Short-term outcomes",
+      icon = shiny::icon("stopwatch") ,
+      bslib::layout_sidebar(
+        sidebar = bslib::sidebar(
           bslib::card(
-            full_screen = TRUE,
-            bslib::card_header(
-              bslib::popover(
-                shiny::icon("download"),
-                shiny::downloadButton(outputId = "summarise_large_scale_characteristics_table_lsc_download", label = "Download table")
+            class = "sticky-top-btn",
+            bslib::card_body(
+              shiny::actionButton(
+                inputId = "update_outcome_incidence_2y",
+                label = "Update content",
+                width = "100%"
               ),
-              class = "text-end"
-            ),
-            bslib::layout_sidebar(
-              sidebar = bslib::sidebar(
-                shinyWidgets::pickerInput(
-                  inputId = "summarise_large_scale_characteristics_table_lsc_compare_by",
-                  label = "Compare by",
-                  choices = c("no compare", "cdm_name", "cohort_name", "type", "variable_level"),
-                  selected = "no compare",
-                  multiple = FALSE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+              uiOutput(outputId = "update_message_outcome_incidence_2y")
+            )
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "outcome_incidence_2y_cdm_name",
+            label = "CDM name",
+            choices = choices$outcome_incidence_2y_cdm_name,
+            selected = selected$outcome_incidence_2y_cdm_name,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "outcome_incidence_2y_cohort_name",
+            label = "Cohort name",
+            choices = choices$outcome_incidence_2y_cohort_name,
+            selected = selected$outcome_incidence_2y_cohort_name,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "outcome_incidence_2y_outcome",
+            label = "Outcome",
+            choices = choices$outcome_incidence_2y_outcome,
+            selected = selected$outcome_incidence_2y_outcome,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "outcome_incidence_2y_outcome_group",
+            label = "Outcome group",
+            choices = choices$outcome_incidence_2y_outcome_group,
+            selected = selected$outcome_incidence_2y_outcome_group,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "outcome_incidence_2y_washout",
+            label = "Washout",
+            choices = choices$outcome_incidence_2y_washout,
+            selected = selected$outcome_incidence_2y_washout,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "outcome_incidence_2y_follow_up",
+            label = "Follow up",
+            choices = choices$outcome_incidence_2y_follow_up,
+            selected = selected$outcome_incidence_2y_follow_up,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "outcome_incidence_2y_variable_name",
+            label = "Variable name",
+            choices = choices$outcome_incidence_2y_variable_name,
+            selected = selected$outcome_incidence_2y_variable_name,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "outcome_incidence_2y_estimate_name",
+            label = "Estimate name",
+            choices = choices$outcome_incidence_2y_estimate_name,
+            selected = selected$outcome_incidence_2y_estimate_name,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          position = "left"
+        ),
+        bslib::navset_card_tab(
+          bslib::nav_panel(
+            title = "Incidence",
+            bslib::card(
+              full_screen = TRUE,
+              bslib::card_header(
+                bslib::popover(
+                  shiny::icon("download"),
+                  shinyWidgets::pickerInput(
+                    inputId = "outcome_incidence_2y_table_format",
+                    label = "Format",
+                    choices = c("docx", "png", "pdf", "html"),
+                    selected = "docx",
+                    multiple = FALSE,
+                    options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+                  ),
+                  shiny::downloadButton(outputId = "outcome_incidence_2y_table_download", label = "Download table")
                 ),
-                shinyWidgets::pickerInput(
-                  inputId = "summarise_large_scale_characteristics_table_lsc_hide",
-                  label = "Hide",
-                  choices = c("cdm_name", "cohort_name", "type", "variable_level"),
-                  selected = "type",
-                  multiple = TRUE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-                ),
-                shinyWidgets::pickerInput(
-                  inputId = "summarise_large_scale_characteristics_table_lsc_smd_reference",
-                  label = "SMD reference",
-                  choices = "no SMD",
-                  selected = "no SMD",
-                  multiple = FALSE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-                ),
-                position = "right"
+                class = "text-end"
               ),
-              reactable::reactableOutput("summarise_large_scale_characteristics_table_lsc") |>
-                shinycssloaders::withSpinner()
+              bslib::layout_sidebar(
+                sidebar = bslib::sidebar(
+                  sortable::bucket_list(
+                    header = NULL,
+                    sortable::add_rank_list(
+                      text = "None",
+                      labels = c("outcome", "estimate_name"),
+                      input_id = "outcome_incidence_2y_table_none"
+                    ),
+                    sortable::add_rank_list(
+                      text = "Header",
+                      labels = c("cdm_name", "cohort_name"),
+                      input_id = "outcome_incidence_2y_table_header"
+                    ),
+                    sortable::add_rank_list(
+                      text = "Group columns",
+                      labels = c( "outcome_group"),
+                      input_id = "outcome_incidence_2y_table_group_column"
+                    ),
+                    sortable::add_rank_list(
+                      text = "Hide",
+                      labels = c( "washout", "follow_up", "variable_name", "variable_level"),
+                      input_id = "outcome_incidence_2y_table_hide"
+                    )
+                  ),
+                  position = "right"
+                ),
+                gt::gt_output("outcome_incidence_2y_table") |>
+                  shinycssloaders::withSpinner()
+              )
             )
           )
-        ),
-        bslib::nav_panel(
-          title = "Most common codes",
+        )
+      )
+    ),
+    bslib::nav_panel(
+      title = "Long-term outcomes",
+      icon = shiny::icon("hourglass-end"),
+      bslib::layout_sidebar(
+        sidebar = bslib::sidebar(
           bslib::card(
-            full_screen = TRUE,
-            bslib::card_header(
-              bslib::popover(
-                shiny::icon("download"),
-                shinyWidgets::pickerInput(
-                  inputId = "summarise_large_scale_characteristics_table_most_common_format",
-                  label = "Format",
-                  choices = c("docx", "png", "pdf", "html"),
-                  selected = "docx",
-                  multiple = FALSE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-                ),
-                shiny::downloadButton(outputId = "summarise_large_scale_characteristics_table_most_common_download", label = "Download table")
+            class = "sticky-top-btn",
+            bslib::card_body(
+              shiny::actionButton(
+                inputId = "update_outcome_incidence_5y",
+                label = "Update content",
+                width = "100%"
               ),
-              class = "text-end"
-            ),
-            bslib::layout_sidebar(
-              sidebar = bslib::sidebar(
-                shinyWidgets::pickerInput(
-                  inputId = "summarise_large_scale_characteristics_table_most_common_top_concepts",
-                  label = "Top concepts",
-                  choices = c(10L, 25L, 100L),
-                  selected = 10L,
-                  multiple = FALSE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-                ),
-                position = "right"
-              ),
-              gt::gt_output("summarise_large_scale_characteristics_table_most_common") |>
-                shinycssloaders::withSpinner()
+              uiOutput(outputId = "update_message_outcome_incidence_5y")
             )
-          )
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "outcome_incidence_5y_cdm_name",
+            label = "CDM name",
+            choices = choices$outcome_incidence_5y_cdm_name,
+            selected = selected$outcome_incidence_5y_cdm_name,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "outcome_incidence_5y_cohort_name",
+            label = "Cohort name",
+            choices = choices$outcome_incidence_5y_cohort_name,
+            selected = selected$outcome_incidence_5y_cohort_name,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "outcome_incidence_5y_outcome",
+            label = "Outcome",
+            choices = choices$outcome_incidence_5y_outcome,
+            selected = selected$outcome_incidence_5y_outcome,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "outcome_incidence_5y_outcome_group",
+            label = "Outcome group",
+            choices = choices$outcome_incidence_5y_outcome_group,
+            selected = selected$outcome_incidence_5y_outcome_group,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "outcome_incidence_5y_washout",
+            label = "Washout",
+            choices = choices$outcome_incidence_5y_washout,
+            selected = selected$outcome_incidence_5y_washout,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "outcome_incidence_5y_follow_up",
+            label = "Follow up",
+            choices = choices$outcome_incidence_5y_follow_up,
+            selected = selected$outcome_incidence_5y_follow_up,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "outcome_incidence_5y_variable_name",
+            label = "Variable name",
+            choices = choices$outcome_incidence_5y_variable_name,
+            selected = selected$outcome_incidence_5y_variable_name,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          shinyWidgets::pickerInput(
+            inputId = "outcome_incidence_5y_estimate_name",
+            label = "Estimate name",
+            choices = choices$outcome_incidence_5y_estimate_name,
+            selected = selected$outcome_incidence_5y_estimate_name,
+            multiple = TRUE,
+            options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+          ),
+          position = "left"
         ),
-        bslib::nav_panel(
-          title = "Plot Compared",
-          bslib::card(
-            full_screen = TRUE,
-            bslib::layout_sidebar(
-              sidebar = bslib::sidebar(
-                shiny.fluent::Toggle.shinyInput(
-                  label = "Missing data",
-                  onText = "Interpolate 0",
-                  offText = "Eliminate",
-                  value = TRUE,
-                  inputId = "summarise_large_scale_characteristics_plot_compared_missings"
+        bslib::navset_card_tab(
+          bslib::nav_panel(
+            title = "Incidence",
+            bslib::card(
+              full_screen = TRUE,
+              bslib::card_header(
+                bslib::popover(
+                  shiny::icon("download"),
+                  shinyWidgets::pickerInput(
+                    inputId = "outcome_incidence_5y_table_format",
+                    label = "Format",
+                    choices = c("docx", "png", "pdf", "html"),
+                    selected = "docx",
+                    multiple = FALSE,
+                    options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
+                  ),
+                  shiny::downloadButton(outputId = "outcome_incidence_5y_table_download", label = "Download table")
                 ),
-                shinyWidgets::pickerInput(
-                  inputId = "summarise_large_scale_characteristics_plot_compared_colour",
-                  label = "Colour",
-                  choices = c("cdm_name", "cohort_name", "type", "variable_level"),
-                  selected = NULL,
-                  multiple = FALSE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-                ),
-                shinyWidgets::pickerInput(
-                  inputId = "summarise_large_scale_characteristics_plot_compared_reference",
-                  label = "Reference",
-                  choices = NULL,
-                  selected = NULL,
-                  multiple = FALSE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-                ),
-                shinyWidgets::pickerInput(
-                  inputId = "summarise_large_scale_characteristics_plot_compared_facet",
-                  label = "Facet",
-                  choices = c("cdm_name", "cohort_name", "type", "variable_level"),
-                  selected = c("cdm_name", "cohort_name"),
-                  multiple = TRUE,
-                  options = list(`actions-box` = TRUE, size = 10, `selected-text-format` = "count > 3")
-                ),
-                position = "right"
+                class = "text-end"
               ),
-              plotly::plotlyOutput("summarise_large_scale_characteristics_plot_compared") |>
-                shinycssloaders::withSpinner()
+              bslib::layout_sidebar(
+                sidebar = bslib::sidebar(
+                  sortable::bucket_list(
+                    header = NULL,
+                    sortable::add_rank_list(
+                      text = "None",
+                      labels = c("outcome", "estimate_name"),
+                      input_id = "outcome_incidence_5y_table_none"
+                    ),
+                    sortable::add_rank_list(
+                      text = "Header",
+                      labels = c("cdm_name", "cohort_name"),
+                      input_id = "outcome_incidence_5y_table_header"
+                    ),
+                    sortable::add_rank_list(
+                      text = "Group columns",
+                      labels = "outcome_group",
+                      input_id = "outcome_incidence_5y_table_group_column"
+                    ),
+                    sortable::add_rank_list(
+                      text = "Hide",
+                      labels = c( "washout", "follow_up", "variable_name", "variable_level"),
+                      input_id = "outcome_incidence_5y_table_hide"
+                    )
+                  ),
+                  position = "right"
+                ),
+                gt::gt_output("outcome_incidence_5y_table") |>
+                  shinycssloaders::withSpinner()
+              )
             )
           )
         )
