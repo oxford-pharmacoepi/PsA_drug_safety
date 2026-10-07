@@ -282,6 +282,64 @@
       "Maintainer": "Edward Burn <edward.burn@ndorms.ox.ac.uk>",
       "Repository": "RSPM"
     },
+    "CohortSurvival": {
+      "Package": "CohortSurvival",
+      "Version": "1.2.0",
+      "Source": "Repository",
+      "Priority": null,
+      "Depends": [
+        "R (>= 4.1.0)"
+      ],
+      "Imports": [
+        "broom",
+        "cli",
+        "clock",
+        "dplyr",
+        "glue",
+        "omopgenerics (>= 1.1.0)",
+        "PatientProfiles (>= 1.3.1)",
+        "purrr",
+        "rlang",
+        "survival (>= 3.7.0)",
+        "stats",
+        "stringr",
+        "tibble",
+        "tidyr"
+      ],
+      "LinkingTo": [
+        null
+      ],
+      "Suggests": [
+        "testthat (>= 3.0.0)",
+        "CodelistGenerator",
+        "DBI",
+        "roxygen2",
+        "omock (>= 0.7.0)",
+        "knitr",
+        "tictoc",
+        "rmarkdown",
+        "ggplot2",
+        "patchwork",
+        "cmprsk",
+        "duckdb",
+        "gt",
+        "flextable",
+        "scales",
+        "visOmopResults (>= 1.5.0)",
+        "extrafont",
+        "CDMConnector (>= 2.0.0)"
+      ],
+      "Enhances": [
+        null
+      ],
+      "License": "Apache License (>= 2)",
+      "License_is_FOSS": null,
+      "License_restricts_use": null,
+      "OS_type": null,
+      "NeedsCompilation": "no",
+      "Repository": "CRAN",
+      "Type": "source"
+    },
     "DBI": {
       "Package": "DBI",
       "Version": "1.3.0",
@@ -2618,7 +2676,7 @@
       "NeedsCompilation": "yes",
       "Author": "Lionel Henry [aut, cre], Hadley Wickham [aut], mikefc [cph] (Hash implementation based on Mike's xxhashlite), Yann Collet [cph] (Author of the embedded xxHash library), Posit, PBC [cph, fnd]",
       "Maintainer": "Lionel Henry <lionel@posit.co>",
-      "Repository": "RSPM"
+      "Repository": "https://packagemanager.posit.co/cran/latest"
     },
     "rprojroot": {
       "Package": "rprojroot",
