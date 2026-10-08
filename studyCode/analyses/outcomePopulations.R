@@ -193,6 +193,36 @@ createOutcomePopulationWithEvent <- function(
 }
 
 
+# ============================================================
+# Kaplan-Meier survival analysis
+# ============================================================
+#
+# PURPOSE:
+# Estimate event-free survival separately for MTX and SSZ
+# using the outcome-specific matching weights.
+#
+# This function does not fit Cox models.
+# ============================================================
+
+fitOutcomeSurvival <- function(data, outcome_name) {
+
+  data <- data |>
+    dplyr::mutate(
+      cohort_name = factor(
+        cohort_name,
+        levels = c("sulfasalazine", "methotrexate")
+      )
+    )
+
+  km_fit <- survival::survfit(
+    survival::Surv(time, status) ~ cohort_name,
+    data = data,
+    weights = weights
+  )
+
+  return(km_fit)
+}
+
 
 # Main analysis ----
 
@@ -200,7 +230,7 @@ createOutcomePopulationWithEvent <- function(
 # Named list that collects one incidence table per outcome
 # (names are the outcome cohort names).
 incidence <- list()
-
+survival_results <- list()
 
 # ---- Infections (short-term, 90-day washout) ---------------------------------
 # Outcome names come from the settings of the infections cohort table.
@@ -233,6 +263,12 @@ for (outcome in infections) {
               event_count = sum(status),
               person_years = sum(time)/365.25) |>
     mutate(incidence_10000 = event_count / person_years * 10000)
+
+  # Kaplan-Meier survival analysis
+  survival_results[[outcome]] <- fitOutcomeSurvival(
+    data = data,
+    outcome_name = outcome
+  )
 }
 
 
@@ -260,6 +296,12 @@ for (outcome in abnormalities) {
               event_count = sum(status),
               person_years = sum(time)/365.25) |>
     mutate(incidence_10000 = event_count / person_years * 10000)
+
+  # Kaplan-Meier survival analysis
+  survival_results[[outcome]] <- fitOutcomeSurvival(
+    data = data,
+    outcome_name = outcome
+  )
 }
 
 
@@ -287,6 +329,12 @@ for (outcome in long_term_outcomes) {
               event_count = sum(status),
               person_years = sum(time)/365.25) |>
     mutate(incidence_10000 = event_count / person_years * 10000)
+
+  # Kaplan-Meier survival analysis
+  survival_results[[outcome]] <- fitOutcomeSurvival(
+    data = data,
+    outcome_name = outcome
+  )
 }
 
 results[["outcome_incidence"]] <- bind_rows(incidence, .id = "outcome") |>
