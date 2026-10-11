@@ -227,10 +227,17 @@ fitOutcomeSurvival <- function(data, outcome_name) {
 # Main analysis ----
 
 
+
 # Named list that collects one incidence table per outcome
-# (names are the outcome cohort names).
 incidence <- list()
+
+# Store Kaplan-Meier survival results
 survival_results <- list()
+
+# Store survival-ready datasets for Cox modelling
+survival_data <- list()
+
+
 
 # ---- Infections (short-term, 90-day washout) ---------------------------------
 # Outcome names come from the settings of the infections cohort table.
@@ -251,6 +258,9 @@ for (outcome in infections) {
       target_cohort_table = "infections",
       outcome_name = outcome
     )
+
+  # Save survival-ready data for subsequent Cox modelling
+  survival_data[[outcome]] <- data
 
   # Incidence per cohort (SSZ vs MTX):
   #   eligible_subjects : number of people at risk
@@ -290,6 +300,9 @@ for (outcome in abnormalities) {
       outcome_name = outcome
     )
 
+  # Save survival-ready data for subsequent Cox modelling
+  survival_data[[outcome]] <- data
+
   incidence[[outcome]] <- data |>
     group_by(cohort_name) |>
     summarise(number_subjects = n(),
@@ -322,6 +335,9 @@ for (outcome in long_term_outcomes) {
       target_cohort_table = "long_term_outcomes",
       outcome_name = outcome
     )
+
+  # Save survival-ready data for subsequent Cox modelling
+  survival_data[[outcome]] <- data
 
   incidence[[outcome]] <- data |>
     group_by(cohort_name) |>
