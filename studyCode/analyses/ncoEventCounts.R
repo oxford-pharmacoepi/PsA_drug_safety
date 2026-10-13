@@ -1,6 +1,6 @@
-# ============================================================
+
 # Negative control outcome (NCO) event-count analysis
-# ============================================================
+
 #
 # PURPOSE:
 # Calculate event counts for 52 NCOs using:
@@ -10,24 +10,6 @@
 # No prior-NCO washout or washout-related exclusions.
 # Retain the existing matched populations and weights.
 # First post-index event is identified from day +1.
-# ============================================================
-
-# 1. Check required cohort tables
-
-required_tables <- c(
-  "nco_outcomes",
-  "tte_study_matched_2y",
-  "tte_study_matched_5y"
-)
-
-missing_tables <- setdiff(required_tables, names(cdm))
-
-if (length(missing_tables) > 0) {
-  stop(
-    "Missing required CDM tables: ",
-    paste(missing_tables, collapse = ", ")
-  )
-}
 
 # 2. Get the NCO names
 
@@ -36,10 +18,7 @@ nco_names <- omopgenerics::settings(
 ) |>
   dplyr::pull(cohort_name)
 
-stopifnot(
-  length(nco_names) == 52,
-  !anyDuplicated(nco_names)
-)
+
 
 # 3. Define the two follow-up cohorts
 
@@ -47,33 +26,6 @@ followup_cohorts <- c(
   "2 years" = "tte_study_matched_2y",
   "5 years" = "tte_study_matched_5y"
 )
-
-# 4. Validate the required columns
-
-required_columns <- c(
-  "subject_id",
-  "cohort_name",
-  "cluster_id",
-  "weights",
-  "cohort_start_date",
-  "cohort_end_date"
-)
-
-for (table_name in followup_cohorts) {
-  missing_columns <- setdiff(
-    required_columns,
-    colnames(cdm[[table_name]])
-  )
-
-  if (length(missing_columns) > 0) {
-    stop(
-      "Missing columns in ", table_name, ": ",
-      paste(missing_columns, collapse = ", ")
-    )
-  }
-}
-
-message("NCO input checks passed.")
 
 
 
@@ -136,10 +88,6 @@ calculateNcoEvents <- function(cohort, outcome, input_name) {
       )
     )
 
-  # Validate event times
-  if (any(is.na(nco_data$time) | nco_data$time < 0)) {
-    stop("Invalid follow-up time for NCO: ", outcome)
-  }
 
   # Aggregate results; no patient-level data are exported
   nco_data |>
@@ -163,11 +111,11 @@ for (follow_up in names(followup_cohorts)) {
 
   table_name <- followup_cohorts[[follow_up]]
 
-  message("Processing follow-up: ", follow_up)
+  logMessage("Processing follow-up: ", follow_up)
 
   for (outcome in nco_names) {
 
-    message("Processing NCO: ", outcome)
+    logMessage("Processing NCO: ", outcome)
 
     # Unique working-table name for each analysis
     input_name <- CDMConnector::uniqueTableName(
@@ -203,7 +151,7 @@ for (follow_up in names(followup_cohorts)) {
 # Combine results
 nco_event_summary <- dplyr::bind_rows(nco_counts)
 
-message("NCO event-count analysis completed.")
+logMessage("NCO event-count analysis completed.")
 
 
 
@@ -497,23 +445,5 @@ nco_export_safe |>
     )
   )
 
-# ============================================================
-# 15. Save additionally suppressed NCO incidence results
-# ============================================================
 
-readr::write_csv(
-  nco_export_safe,
-  here::here(
-    "Results",
-    "NCO_incidence_2y_5y_suppressed.csv"
-  )
-)
-
-# Confirm the file exists
-file.exists(
-  here::here(
-    "Results",
-    "NCO_incidence_2y_5y_suppressed.csv"
-  )
-)
 

@@ -193,21 +193,19 @@ createOutcomePopulationWithEvent <- function(
 }
 
 
-# ============================================================
 # Kaplan-Meier survival analysis
-# ============================================================
+
 #
 # PURPOSE:
 # Estimate event-free survival separately for MTX and SSZ
 # using the outcome-specific matching weights.
 #
-# This function does not fit Cox models.
-# ============================================================
+
 
 fitOutcomeSurvival <- function(data, outcome_name) {
 
   data <- data |>
-    dplyr::mutate(
+    mutate(
       cohort_name = factor(
         cohort_name,
         levels = c("sulfasalazine", "methotrexate")
@@ -219,10 +217,75 @@ fitOutcomeSurvival <- function(data, outcome_name) {
     data = data,
     weights = weights
   )
+  s <- summary(km_fit)
+  tibble(
+    time = s$time,
+    survival = s$surv,
+    lower_survival = s$lower,
+    upper_survival = s$upper,
+    treatment = treatment_vec
+  ) |>
+    mutate(
+      outcome = outcome
+    )
 
-  return(km_fit)
 }
 
+fitOutcomeCox <- function(data, outcome_name) {
+
+  data <- data |>
+    mutate(
+      cohort_name = factor(
+        cohort_name,
+        levels = c(
+          "sulfasalazine",
+          "methotrexate"
+        )
+      )
+    )
+
+  fit <- survival::coxph(
+    survival::Surv(time, status) ~ cohort_name,
+    data = data,
+    weights = weights,
+    cluster = cluster_id,
+    robust = TRUE,
+    ties = "efron"
+  )
+
+  if (is_degenerate(fit)) return(tibble::tibble())
+
+  s <- summary(fit)
+
+  hr <- unname(s$conf.int[1, "exp(coef)"])
+  lower <- unname(s$conf.int[1, "lower .95"])
+  upper <- unname(s$conf.int[1, "upper .95"])
+  p <- unname(s$coefficients[1, "Pr(>|z|)"])
+  se <- unname(s$coefficients[1, "robust se"])
+
+  ph_p <- tryCatch(
+    unname(
+      survival::cox.zph(fit)$table[
+        "cohort_name", "p"
+      ]
+    ),
+    error = function(e) NA_real_
+  )
+
+
+  tibble(
+    outcome = outcome,
+    n_subjects = n_subjects,
+    n_events = n_events,
+    hazard_ratio = hr,
+    ci_lower = lower,
+    ci_upper = upper,
+    p_value = p,
+    robust_se = se,
+    ph_p_value = ph_p,
+)
+
+}
 
 # Main analysis ----
 
@@ -234,8 +297,8 @@ incidence <- list()
 # Store Kaplan-Meier survival results
 survival_results <- list()
 
-# Store survival-ready datasets for Cox modelling
-survival_data <- list()
+# Cox results
+cox_results <- list()
 
 
 
@@ -259,9 +322,6 @@ for (outcome in infections) {
       outcome_name = outcome
     )
 
-  # Save survival-ready data for subsequent Cox modelling
-  survival_data[[outcome]] <- data
-
   # Incidence per cohort (SSZ vs MTX):
   #   eligible_subjects : number of people at risk
   #   event_count       : number with an event
@@ -279,6 +339,10 @@ for (outcome in infections) {
     data = data,
     outcome_name = outcome
   )
+
+  cox_results[[outcome]] <- fitOutcome(data = data,
+                                       outcome_name = outcome)
+
 }
 
 
@@ -315,6 +379,9 @@ for (outcome in abnormalities) {
     data = data,
     outcome_name = outcome
   )
+
+  cox_results[[outcome]] <- fitOutcome(data = data,
+                                       outcome_name = outcome)
 }
 
 
@@ -351,6 +418,8 @@ for (outcome in long_term_outcomes) {
     data = data,
     outcome_name = outcome
   )
+  cox_results[[outcome]] <- fitOutcome(data = data,
+                                       outcome_name = outcome)
 }
 
 results[["outcome_incidence"]] <- bind_rows(incidence, .id = "outcome") |>
