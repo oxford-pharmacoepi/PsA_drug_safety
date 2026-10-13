@@ -218,6 +218,8 @@ fitOutcomeSurvival <- function(data, outcome_name) {
     weights = weights
   )
   s <- summary(km_fit)
+  treatment_vec <- sub("&.*$", "", stringr::str_replace(s$strata , "^cohort_name=", ""))
+
   tibble(
     time = s$time,
     survival = s$surv,
@@ -226,7 +228,7 @@ fitOutcomeSurvival <- function(data, outcome_name) {
     treatment = treatment_vec
   ) |>
     mutate(
-      outcome = outcome
+      outcome = outcome_name
     )
 
 }
@@ -253,15 +255,19 @@ fitOutcomeCox <- function(data, outcome_name) {
     ties = "efron"
   )
 
-  if (is_degenerate(fit)) return(tibble::tibble())
+  if (is.null(fit) ||
+      sum(fit$nevent) == 0 ||
+      all(is.na(fit$coefficients))) return(tibble::tibble())
 
   s <- summary(fit)
 
-  hr <- unname(s$conf.int[1, "exp(coef)"])
-  lower <- unname(s$conf.int[1, "lower .95"])
-  upper <- unname(s$conf.int[1, "upper .95"])
-  p <- unname(s$coefficients[1, "Pr(>|z|)"])
-  se <- unname(s$coefficients[1, "robust se"])
+  hr <- s$conf.int[1, "exp(coef)"]
+  lower <- s$conf.int[1, "lower .95"]
+  upper <- s$conf.int[1, "upper .95"]
+  p <- s$coefficients[1, "Pr(>|z|)"]
+  se <- s$coefficients[1, "robust se"]
+  comparator <- sub("&.*$", "", stringr::str_replace(rownames(s$coefficients)  , "^cohort_name", ""))
+  reference <- if(comparator == "methotrexate") "sulfasalazine" else "methotrexate"
 
   ph_p <- tryCatch(
     unname(
@@ -274,15 +280,15 @@ fitOutcomeCox <- function(data, outcome_name) {
 
 
   tibble(
-    outcome = outcome,
-    n_subjects = n_subjects,
-    n_events = n_events,
+    outcome = outcome_name,
     hazard_ratio = hr,
     ci_lower = lower,
     ci_upper = upper,
     p_value = p,
     robust_se = se,
     ph_p_value = ph_p,
+    comparator = comparator,
+    reference = reference
 )
 
 }
@@ -302,7 +308,7 @@ cox_results <- list()
 
 
 
-# ---- Infections (short-term, 90-day washout) ---------------------------------
+## ---- Infections (short-term, 90-day washout) ---------------------------------
 # Outcome names come from the settings of the infections cohort table.
 infections <- cdm$infections |>
   settings() |>
@@ -340,13 +346,13 @@ for (outcome in infections) {
     outcome_name = outcome
   )
 
-  cox_results[[outcome]] <- fitOutcome(data = data,
+  cox_results[[outcome]] <- fitOutcomeCox(data = data,
                                        outcome_name = outcome)
 
 }
 
 
-# ---- Abnormal blood tests (short-term, 365-day washout) ----------------------
+## ---- Abnormal blood tests (short-term, 365-day washout) ----------------------
 abnormalities <- cdm$abnormal_blood_test |>
   settings() |>
   distinct(cohort_name) |>
@@ -364,9 +370,6 @@ for (outcome in abnormalities) {
       outcome_name = outcome
     )
 
-  # Save survival-ready data for subsequent Cox modelling
-  survival_data[[outcome]] <- data
-
   incidence[[outcome]] <- data |>
     group_by(cohort_name) |>
     summarise(number_subjects = n(),
@@ -380,12 +383,13 @@ for (outcome in abnormalities) {
     outcome_name = outcome
   )
 
-  cox_results[[outcome]] <- fitOutcome(data = data,
-                                       outcome_name = outcome)
+  cox_results[[outcome]] <- fitOutcomeCox(data = data,
+                                          outcome_name = outcome)
+
 }
 
 
-# ---- Long-term outcomes (5-year cohort, any prior history excluded) ----------
+## ---- Long-term outcomes (5-year cohort, any prior history excluded) ----------
 long_term_outcomes <- cdm$long_term_outcomes |>
   settings() |>
   distinct(cohort_name) |>
@@ -403,8 +407,6 @@ for (outcome in long_term_outcomes) {
       outcome_name = outcome
     )
 
-  # Save survival-ready data for subsequent Cox modelling
-  survival_data[[outcome]] <- data
 
   incidence[[outcome]] <- data |>
     group_by(cohort_name) |>
@@ -418,8 +420,10 @@ for (outcome in long_term_outcomes) {
     data = data,
     outcome_name = outcome
   )
-  cox_results[[outcome]] <- fitOutcome(data = data,
-                                       outcome_name = outcome)
+
+  cox_results[[outcome]] <- fitOutcomeCox(data = data,
+                                          outcome_name = outcome)
+
 }
 
 results[["outcome_incidence"]] <- bind_rows(incidence, .id = "outcome") |>
@@ -450,4 +454,49 @@ results[["outcome_incidence"]] <- bind_rows(incidence, .id = "outcome") |>
                               strata = c("outcome"),
                               additional = c("outcome_group", "washout", "follow_up"),
                               estimates = c("number_subjects", "event_count", "person_years", "incidence_10000"),
+                              settings = c("result_type", "package_name", "package_version"))
+
+
+
+results[["outcome_survival"]] <- bind_rows(survival_results, .id = "outcome") |>
+  dplyr::mutate(
+    cdm_name = cdmName(cdm),
+    package_name = pkg_name,
+    package_version = pkg_version,
+    result_type = "outcome_survival",
+    variable_name = "Time",
+    variable_level = as.character(.data$time),
+    outcome_group = dplyr::case_when(
+      outcome %in% infections ~ "infection",
+      outcome %in% abnormalities ~ "abnormal blood test",
+      outcome %in% long_term_outcomes ~ "long-term outcome"
+    ),
+    .after = outcome
+  ) |>
+  transformToSummarisedResult(group = c("treatment"),
+                              strata = c("outcome"),
+                              additional = c("outcome_group"),
+                              estimates = c("survival", "lower_survival", "upper_survival"),
+                              settings = c("result_type", "package_name", "package_version"))
+
+
+results[["outcome_cox"]] <- bind_rows(cox_results, .id = "outcome") |>
+  dplyr::mutate(
+    cdm_name = cdmName(cdm),
+    package_name = pkg_name,
+    package_version = pkg_version,
+    result_type = "outcome_cox",
+    variable_name = "Cox model",
+    variable_level = NA_character_,
+    outcome_group = dplyr::case_when(
+      outcome %in% infections ~ "infection",
+      outcome %in% abnormalities ~ "abnormal blood test",
+      outcome %in% long_term_outcomes ~ "long-term outcome"
+    ),
+    .after = outcome
+  ) |>
+  transformToSummarisedResult(group = c("comparator"),
+                              strata = c("outcome"),
+                              additional = c("outcome_group", "reference"),
+                              estimates = c("hazard_ratio", "ci_lower", "ci_upper", "p_value", "robust_se", "ph_p_value"),
                               settings = c("result_type", "package_name", "package_version"))

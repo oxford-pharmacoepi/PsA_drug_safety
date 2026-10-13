@@ -61,6 +61,8 @@ source(here("analyses", "outcomePopulations.R"))
 logMessage("Diagnostics outcome cohorts")
 source(here("analyses", "diagnostics.R"))
 
+logMessage("NCO analysis")
+source(here("analyses", "ncoEventCount.R"))
 logMessage("Analyses finished")
 
 # Capture log file ----
