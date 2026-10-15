@@ -233,6 +233,12 @@ fitOutcomeSurvival <- function(data, outcome_name) {
 
 }
 
+
+# ============================================================
+# Overall Cox model
+# ============================================================
+
+
 fitOutcomeCox <- function(data, outcome_name) {
 
   data <- data |>
@@ -293,6 +299,132 @@ fitOutcomeCox <- function(data, outcome_name) {
 
 }
 
+# ============================================================
+# Time-period-specific Cox models
+# Days 1-365 and day 366 onwards
+# ============================================================
+
+fitOutcomeCoxByPeriod <- function(data, outcome_name) {
+
+  data <- data |>
+    dplyr::mutate(
+      cohort_name = factor(
+        cohort_name,
+        levels = c("sulfasalazine", "methotrexate")
+      )
+    ) |>
+    dplyr::filter(
+      !is.na(time),
+      !is.na(status),
+      !is.na(weights),
+      !is.na(cluster_id),
+      time > 0
+    )
+
+  # Split follow-up at day 365
+  split_data <- survival::survSplit(
+    data = data,
+    cut = 365,
+    start = "start",
+    end = "time",
+    event = "status",
+    episode = "interval"
+  )
+
+  fit_period <- function(period_id, period_label) {
+
+    d <- split_data |>
+      dplyr::filter(interval == period_id)
+
+    n_events <- sum(d$status == 1, na.rm = TRUE)
+
+    n_ssz <- sum(
+      d$status == 1 &
+        d$cohort_name == "sulfasalazine",
+      na.rm = TRUE
+    )
+
+    n_mtx <- sum(
+      d$status == 1 &
+        d$cohort_name == "methotrexate",
+      na.rm = TRUE
+    )
+
+    empty_result <- function(status_label) {
+      tibble::tibble(
+        outcome = outcome_name,
+        follow_up_period = period_label,
+        hazard_ratio = NA_real_,
+        ci_lower = NA_real_,
+        ci_upper = NA_real_,
+        p_value = NA_real_,
+        robust_se = NA_real_,
+        comparator = "methotrexate",
+        reference = "sulfasalazine",
+        n_events = n_events,
+        model_status = status_label
+      )
+    }
+
+    # Cannot estimate a meaningful HR if either group has zero events
+    if (nrow(d) == 0 || n_ssz == 0 || n_mtx == 0) {
+      return(empty_result("not_estimable"))
+    }
+
+    fit <- tryCatch(
+      survival::coxph(
+        survival::Surv(start, time, status) ~ cohort_name,
+        data = d,
+        weights = weights,
+        cluster = cluster_id,
+        robust = TRUE,
+        ties = "efron"
+      ),
+      error = function(e) NULL
+    )
+
+    if (is.null(fit)) {
+      return(empty_result("model_error"))
+    }
+
+    if (all(is.na(coef(fit))) ||
+        any(!is.finite(coef(fit)))) {
+      return(empty_result("not_estimable"))
+    }
+
+    s <- summary(fit)
+
+    tibble::tibble(
+      outcome = outcome_name,
+      follow_up_period = period_label,
+      hazard_ratio = unname(
+        s$conf.int[1, "exp(coef)"]
+      ),
+      ci_lower = unname(
+        s$conf.int[1, "lower .95"]
+      ),
+      ci_upper = unname(
+        s$conf.int[1, "upper .95"]
+      ),
+      p_value = unname(
+        s$coefficients[1, "Pr(>|z|)"]
+      ),
+      robust_se = unname(
+        s$coefficients[1, "robust se"]
+      ),
+      comparator = "methotrexate",
+      reference = "sulfasalazine",
+      n_events = n_events,
+      model_status = "success"
+    )
+  }
+
+  dplyr::bind_rows(
+    fit_period(1, "1-365 days"),
+    fit_period(2, "366 days to end of follow-up")
+  )
+}
+
 # Main analysis ----
 
 
@@ -306,7 +438,8 @@ survival_results <- list()
 # Cox results
 cox_results <- list()
 
-
+# Cox results by time
+cox_period_results <- list()
 
 ## ---- Infections (short-term, 90-day washout) ---------------------------------
 # Outcome names come from the settings of the infections cohort table.
@@ -349,6 +482,11 @@ for (outcome in infections) {
   cox_results[[outcome]] <- fitOutcomeCox(data = data,
                                        outcome_name = outcome)
 
+  cox_period_results[[outcome]] <- fitOutcomeCoxByPeriod(
+    data = data,
+    outcome_name = outcome
+  )
+
 }
 
 
@@ -385,6 +523,11 @@ for (outcome in abnormalities) {
 
   cox_results[[outcome]] <- fitOutcomeCox(data = data,
                                           outcome_name = outcome)
+
+  cox_period_results[[outcome]] <- fitOutcomeCoxByPeriod(
+    data = data,
+    outcome_name = outcome
+  )
 
 }
 
@@ -423,6 +566,11 @@ for (outcome in long_term_outcomes) {
 
   cox_results[[outcome]] <- fitOutcomeCox(data = data,
                                           outcome_name = outcome)
+
+  cox_period_results[[outcome]] <- fitOutcomeCoxByPeriod(
+    data = data,
+    outcome_name = outcome
+  )
 
 }
 
@@ -500,3 +648,72 @@ results[["outcome_cox"]] <- bind_rows(cox_results, .id = "outcome") |>
                               additional = c("outcome_group", "reference"),
                               estimates = c("hazard_ratio", "ci_lower", "ci_upper", "p_value", "robust_se", "ph_p_value"),
                               settings = c("result_type", "package_name", "package_version"))
+
+
+
+# ============================================================
+# Export time-period-specific Cox model results
+# Days 1-365 and day 366 onwards
+# ============================================================
+
+# Combine results across outcomes
+cox_period_export <- dplyr::bind_rows(
+  cox_period_results,
+  .id = "outcome_list"
+) |>
+  dplyr::select(-dplyr::any_of("outcome_list"))
+
+# Check number of results
+stopifnot(nrow(cox_period_export) == 2 * length(cox_period_results))
+
+# Prepare results for summarised_result format
+cox_period_export <- cox_period_export |>
+  dplyr::mutate(
+    cdm_name = cdmName(cdm),
+    package_name = pkg_name,
+    package_version = pkg_version,
+    result_type = "outcome_cox_period",
+    variable_name = "Cox model by follow-up period",
+    variable_level = NA_character_,
+
+    outcome_group = dplyr::case_when(
+      outcome %in% infections ~ "infection",
+      outcome %in% abnormalities ~ "abnormal blood test",
+      outcome %in% long_term_outcomes ~ "long-term outcome"
+    ),
+
+    follow_up = dplyr::case_when(
+      outcome_group %in% c(
+        "infection",
+        "abnormal blood test"
+      ) ~ "2 years",
+      outcome_group == "long-term outcome" ~ "5 years"
+    )
+  )
+
+# Convert to summarised_result format
+results[["outcome_cox_period"]] <-
+  cox_period_export |>
+  transformToSummarisedResult(
+    group = c("comparator"),
+    strata = c("outcome", "follow_up_period"),
+    additional = c(
+      "outcome_group",
+      "reference",
+      "follow_up",
+      "model_status"
+    ),
+    estimates = c(
+      "hazard_ratio",
+      "ci_lower",
+      "ci_upper",
+      "p_value",
+      "robust_se",
+      "n_events"
+    ),
+    settings = c(
+      "result_type",
+      "package_name",
+      "package_version"
+    )
+  )

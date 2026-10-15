@@ -265,7 +265,7 @@ cdm$pancytopenia <- cdm$haemoglobin_count |>
 cdm <- bind(cdm$liver_toxicity, cdm$leukopenia, cdm$low_neutrophils, cdm$low_platelets, cdm$low_lymphocytes, cdm$low_haemoglobin, cdm$pancytopenia, name = "abnormal_blood_test")
 
 cdm$abnormal_blood_test <- cdm$abnormal_blood_test |>
-  unionCohorts(cohortName = "any_abnormal_blood_test", keepOriginalCohorts = TRUE)
+  unionCohorts(cohortId = c("leukopenia", "low_neutrophils", "low_platelets", "low_lymphocytes", "low_haemoglobin", "pancytopenia"), cohortName = "any_abnormal_blood_test", keepOriginalCohorts = TRUE)
 
 # Infections cohorts ----
 
