@@ -13,6 +13,17 @@
 
 # 2. Get the NCO names
 
+nco <- importCodelistWithDetails(here::here("codelist","Outcome", "NCO"), type = "csv")
+nco_codelist <- nco[[1]]$concept_id
+names(nco_codelist) <- toSnakeCase(nco[[1]]$concept_name)
+nco_codelist <- nco_codelist |> as.list() |> newCodelist()
+omopgenerics::logMessage("Negative control outcomes")
+
+cdm$nco_outcomes <- conceptCohort(cdm = cdm,
+                                  conceptSet = nco_codelist,
+                                  subsetCohort = "tte_study_matched",
+                                  name = "nco_outcomes")
+
 nco_names <- settings(
   cdm$nco_outcomes
 ) |>
@@ -27,13 +38,14 @@ incidence_5y <- list()
 cox_results_2y <- list()
 cox_results_5y <- list()
 
-
+prefix <- tmpPrefix()
 for (nco in nco_names) {
+
   # Build the at-risk population, then add follow-up time and status
   data_2y <- cdm$tte_study_matched_2y |>   # matched cohort, 2-year follow-up
-    copyCohorts(name = tmp_name) |>
+    copyCohorts(name = uniqueTableName(prefix)) |>
     createOutcomePopulationWithEvent(
-      target_cohort_table = "nco",
+      target_cohort_table = "nco_outcomes",
       outcome_name = nco
     )
 
@@ -50,9 +62,9 @@ for (nco in nco_names) {
     mutate(follow_up = "2 years")
 
   data_5y <- cdm$tte_study_matched_5y |>   # matched cohort, 2-year follow-up
-    copyCohorts(name = tmp_name) |>
+    copyCohorts(name = uniqueTableName(prefix)) |>
     createOutcomePopulationWithEvent(
-      target_cohort_table = "nco",
+      target_cohort_table = "nco_outcomes",
       outcome_name = nco
     )
 
@@ -69,6 +81,9 @@ for (nco in nco_names) {
     mutate(follow_up = "5 years")
 
 }
+
+dropSourceTable(cdm = cdm, name = dplyr::starts_with(prefix))
+
 results[["nco_incidence"]] <- bind_rows(incidence_2y, .id = "outcome") |>
   bind_rows(
   bind_rows(incidence_5y, .id = "outcome") )|>
@@ -94,7 +109,7 @@ results[["nco_incidence"]] <- bind_rows(incidence_2y, .id = "outcome") |>
 
 results[["outcome_cox"]] <- bind_rows(cox_results_2y, .id = "outcome") |>
   bind_rows(
-    bind_rows(cox_results_5y, .id = "outcome") )
+    bind_rows(cox_results_5y, .id = "outcome") ) |>
   dplyr::mutate(
     cdm_name = cdmName(cdm),
     package_name = pkg_name,
