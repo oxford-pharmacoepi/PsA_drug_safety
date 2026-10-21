@@ -1,81 +1,81 @@
-﻿concept_name,concept_id
-Wax in ear canal,4155902
-Impacted cerumen,374375
+﻿concept_name,concept_id,cohort_name
+Wax in ear canal,4155902,wax_in_ear_canal
+Impacted cerumen,374375,impacted_cerumen
 Ingrowing nail,"
-139099"
+139099",ingrowing_nail
 Ingrowing great toenail,"
-4063451"
-Inguinal hernia,4288544
+4063451",ingrowing_great_toenail
+Inguinal hernia,4288544,inguinal_hernia
 Nystagmus due to benign paroxysmal positional vertigo,"
-1448969"
-Laceration – injury,443419
-Laceration of lower leg,4155040
-Traumatic wound,46287159
+1448969",nystagmus_due_to_benign_paroxysmal_positional_vertigo
+Laceration – injury,443419,laceration_injury
+Laceration of lower leg,4155040,laceration_injury
+Traumatic wound,46287159,traumatic_wound
 Hemorrhoids,"
-195562"
+195562",hemorrhoids
 Epidermoid cyst of skin,"
-137351"
+137351",epidermoid_cyst_of_skin
 Hiatal hernia,"
-4224004"
-Cataract,375545
-Bilateral cataracts,4317977
-Age related macular degeneration,374028
+4224004",hiatal_hernia
+Cataract,375545,cataract
+Bilateral cataracts,4317977,bilateral_cataracts
+Age related macular degeneration,374028,age_related_macular_degeneration
 Skin tag,"
-4066849"
+4066849",skin_tag
 Melanocytic nevus of skin,"
-4221679"
-Gallstone,196456
-Hearing loss,377889
-Hearing difficulty,4038030
-Urinary incontinence,197672
-Benign prostatic hyperplasia,198803
-Prostatism,4016155
+4221679",melanocytic_nevus_of_skin
+Gallstone,196456,gallstone
+Hearing loss,377889,hearing_loss
+Hearing difficulty,4038030,hearing_difficulty
+Urinary incontinence,197672,urinary_incontinence
+Benign prostatic hyperplasia,198803,benign_prostatic_hyperplasia
+Prostatism,4016155,prostatism
 Senile hyperkeratosis,"
-141932"
+141932",senile_hyperkeratosis
 Rosacea,"
-136773"
+136773",rosacea
 Migraine,"
-318736"
+318736",migraine
 Diverticular disease,"
-4266809"
+4266809",diverticular_disease
 Breast lump,"
-80767"
+80767",breast_lump
 Erectile dysfunction,"
-3655355"
+3655355",erectile_dysfunction
 Allergic rhinitis caused by pollen,"
-256439"
-Hypothyroidism,140673
-Acquired hypothyroidism,138384
-Glaucoma,437541
-Polyp of colon,4285898
-Irritable bowel syndrome,75576
+256439",allergic_rhinitis_caused_by_pollen
+Hypothyroidism,140673,hypothyroidism
+Acquired hypothyroidism,138384,acquired_hypothyroidism
+Glaucoma,437541,glaucoma
+Polyp of colon,4285898,polyp_of_colon
+Irritable bowel syndrome,75576,irritable_bowel_syndrome
 Carpal tunnel syndrome,"
-380094"
-Actinic keratosis,138825
+380094",carpal_tunnel_syndrome
+Actinic keratosis,138825,actinic_keratosis
 Dry eyes,"
-4036620"
+4036620",dry_eyes
 Blepharitis,"
-378425"
+378425",blepharitis
 Osteopenia,"
-4195039"
-Vitamin D deficiency,436070
+4195039",osteopenia
+Vitamin D deficiency,436070,vitamib_d_deficiency
 Pain of breast,"
-73819"
+73819",pain_of_breast
 Pain of left breast,"
-605026"
+605026",pain_of_breast
 Pain of right breast,"
-605028"
+605028",pain_of_breast
 Sensation of blocked ear,"
-4011332"
+4011332",sensation_of_blocked_ear
 Sensation of blocked left ear,"
-36687221"
+36687221",sensation_of_blocked_ear
 Sensation of blocked right ear,"
-36687220"
-Anxiety disorder,442077
-Palpitations,315078
+36687220",sensation_of_blocked_ear
+Anxiety disorder,442077,anxiety_disorder
+Palpitations,315078,palpitations
 Hyperlipidemia,"
-432867"
+432867",hyperlipidemia
 Hypertensive disorder,"
-316866"
+316866",hypertensive_disorder
 Essential hypertension,"
-320128"
+320128",essential_hypertension

@@ -3,7 +3,8 @@
 
 #
 # PURPOSE:
-# Calculate event counts for 52 NCOs using:
+# Calculate event counts for 47 NCO cohorts
+# derived from 52 original concepts using:
 #   - 2-year follow-up
 #   - 5-year follow-up
 #
@@ -11,12 +12,62 @@
 # Retain the existing matched populations and weights.
 # First post-index event is identified from day +1.
 
-# 2. Get the NCO names
 
-nco <- importCodelistWithDetails(here::here("codelist","Outcome", "NCO"), type = "csv")
-nco_codelist <- nco[[1]]$concept_id
-names(nco_codelist) <- toSnakeCase(nco[[1]]$concept_name)
-nco_codelist <- nco_codelist |> as.list() |> newCodelist()
+# ============================================================
+# 2. Import NCO codelist and group related concepts
+# ============================================================
+
+nco <- importCodelistWithDetails(
+  here::here("codelist", "Outcome", "NCO"),
+  type = "csv"
+)
+
+# Extract the NCO CSV
+nco_csv <- nco[[1]]
+
+# Clean concept IDs and cohort names
+nco_csv <- nco_csv |>
+  dplyr::mutate(
+    concept_id = as.integer(trimws(as.character(concept_id))),
+    cohort_name = trimws(as.character(cohort_name))
+  )
+
+# Validate the updated CSV
+stopifnot(
+  nrow(nco_csv) == 52,
+  dplyr::n_distinct(nco_csv$concept_id) == 52,
+  dplyr::n_distinct(nco_csv$cohort_name) == 47,
+  !anyNA(nco_csv$concept_id),
+  !anyNA(nco_csv$cohort_name),
+  all(nzchar(nco_csv$cohort_name))
+)
+
+# Group concept IDs by cohort_name
+nco_codelist <- split(
+  nco_csv$concept_id,
+  nco_csv$cohort_name
+)
+
+# Remove duplicate concept IDs within each cohort
+nco_codelist <- lapply(
+  nco_codelist,
+  unique
+)
+
+# Convert to omopgenerics codelist
+nco_codelist <- omopgenerics::newCodelist(
+  nco_codelist
+)
+
+# Check number of NCO cohorts
+stopifnot(length(nco_codelist) == 47)
+
+omopgenerics::logMessage(
+  "Negative control outcomes"
+)
+
+
+
 omopgenerics::logMessage("Negative control outcomes")
 
 cdm$nco_outcomes <- conceptCohort(cdm = cdm,
