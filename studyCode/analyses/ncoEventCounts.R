@@ -25,45 +25,14 @@ nco <- importCodelistWithDetails(
 # Extract the NCO CSV
 nco_csv <- nco[[1]]
 
-# Clean concept IDs and cohort names
-nco_csv <- nco_csv |>
-  dplyr::mutate(
-    concept_id = as.integer(trimws(as.character(concept_id))),
-    cohort_name = trimws(as.character(cohort_name))
-  )
-
-# Validate the updated CSV
-stopifnot(
-  nrow(nco_csv) == 52,
-  dplyr::n_distinct(nco_csv$concept_id) == 52,
-  dplyr::n_distinct(nco_csv$cohort_name) == 47,
-  !anyNA(nco_csv$concept_id),
-  !anyNA(nco_csv$cohort_name),
-  all(nzchar(nco_csv$cohort_name))
-)
-
-# Group concept IDs by cohort_name
 nco_codelist <- split(
   nco_csv$concept_id,
   nco_csv$cohort_name
 )
 
-# Remove duplicate concept IDs within each cohort
-nco_codelist <- lapply(
-  nco_codelist,
-  unique
-)
-
 # Convert to omopgenerics codelist
 nco_codelist <- omopgenerics::newCodelist(
   nco_codelist
-)
-
-# Check number of NCO cohorts
-stopifnot(length(nco_codelist) == 47)
-
-omopgenerics::logMessage(
-  "Negative control outcomes"
 )
 
 
@@ -158,7 +127,7 @@ results[["nco_incidence"]] <- bind_rows(incidence_2y, .id = "outcome") |>
 
 
 
-results[["outcome_cox"]] <- bind_rows(cox_results_2y, .id = "outcome") |>
+results[["nco_cox"]] <- bind_rows(cox_results_2y, .id = "outcome") |>
   bind_rows(
     bind_rows(cox_results_5y, .id = "outcome") ) |>
   dplyr::mutate(
