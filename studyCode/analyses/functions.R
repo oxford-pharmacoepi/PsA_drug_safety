@@ -62,57 +62,243 @@ export_ps_density <- function(plot_data, bw = "nrd0", n = 256, kernel = "gaussia
 
 }
 
+
+
+# ============================================================
+# Standardised mean difference: binary variables
+# ============================================================
+#
+# Uses the weights column in x.
+#
+# Pre-match:
+#   weights = 1 for everyone
+#
+# Post-match:
+#   weights = MatchIt weights
+# ============================================================
+
 smdBinary <- function(x, variables) {
+
   x |>
-    select("cohort_name", all_of(variables)) |>
-    pivot_longer(!"cohort_name") |>
-    group_by(cohort_name, name) |>
-    summarise(n = mean(value), .groups = "drop") |>
-    mutate(cohort_name = paste0("percentage_", cohort_name)) |>
-    pivot_wider(names_from = "cohort_name", values_from = "n") |>
-    mutate(
-      smd = if_else(
-        percentage_methotrexate  == percentage_sulfasalazine                              ,
-        0,
-        (percentage_methotrexate  - percentage_sulfasalazine) / sqrt((percentage_methotrexate  * (1 - percentage_methotrexate ) + (percentage_sulfasalazine * (1 - percentage_sulfasalazine))) / 2)
+    dplyr::select(
+      cohort_name,
+      weights,
+      dplyr::all_of(variables)
+    ) |>
+
+    # Pivot ONLY the variables being assessed.
+    # cohort_name and weights remain as identifier columns and
+    # are therefore repeated correctly for every variable.
+    tidyr::pivot_longer(
+      cols = dplyr::all_of(variables),
+      names_to = "name",
+      values_to = "value"
+    ) |>
+
+    dplyr::group_by(
+      cohort_name,
+      name
+    ) |>
+
+    dplyr::summarise(
+      proportion = stats::weighted.mean(
+        value,
+        w = weights,
+        na.rm = TRUE
       ),
+      .groups = "drop"
+    ) |>
+
+    dplyr::mutate(
+      cohort_name = paste0(
+        "percentage_",
+        cohort_name
+      )
+    ) |>
+
+    tidyr::pivot_wider(
+      names_from = cohort_name,
+      values_from = proportion
+    ) |>
+
+    dplyr::mutate(
+      smd = dplyr::if_else(
+        percentage_methotrexate ==
+          percentage_sulfasalazine,
+        0,
+        (
+          percentage_sulfasalazine -
+          percentage_methotrexate
+
+        ) /
+          sqrt(
+            (
+              percentage_methotrexate *
+                (1 - percentage_methotrexate) +
+                percentage_sulfasalazine *
+                (1 - percentage_sulfasalazine)
+            ) / 2
+          )
+      ),
+
       asmd = abs(smd),
+
       variable_level = NA_character_
     ) |>
-    rename(variable_name = "name") |>
-    select(-starts_with("percentage"))
+
+    dplyr::rename(
+      variable_name = name
+    ) |>
+
+    dplyr::select(
+      -dplyr::starts_with("percentage")
+    )
 }
+
+
+
+# ============================================================
+# Weighted variance helper
+# ============================================================
+
+weightedVar <- function(x, w) {
+
+  keep <- !is.na(x) & !is.na(w)
+
+  x <- x[keep]
+  w <- w[keep]
+
+  if (length(x) <= 1 || sum(w) == 0) {
+    return(NA_real_)
+  }
+
+  weighted_mean <- stats::weighted.mean(
+    x,
+    w
+  )
+
+  sum(
+    w * (x - weighted_mean)^2
+  ) / sum(w)
+}
+
+# ============================================================
+# Standardised mean difference: numeric variables
+# ============================================================
+
 smdNumeric <- function(x, variables) {
+
   x |>
-    select("cohort_name", all_of(variables)) |>
-    pivot_longer(!"cohort_name", values_transform = as.character) |>
-    mutate(value = as.numeric(value)) |>
-    group_by(cohort_name, name) |>
-    summarise(mean = mean(value, na.rm = TRUE), var = var(value, na.rm = TRUE), .groups = "drop") |>
-    pivot_longer(!c("cohort_name", "name"), names_to = "func") |>
-    pivot_wider(names_from = c("func", "cohort_name"), values_from = "value") |>
-    mutate(
-      smd = (mean_methotrexate - mean_sulfasalazine) / sqrt(var_methotrexate + var_sulfasalazine),
+    dplyr::select(
+      cohort_name,
+      weights,
+      dplyr::all_of(variables)
+    ) |>
+    tidyr::pivot_longer(
+      cols = dplyr::all_of(variables),
+      names_to = "name",
+      values_to = "value",
+      values_transform = as.character
+    ) |>
+    dplyr::mutate(
+      value = as.numeric(value)
+    ) |>
+    dplyr::group_by(
+      cohort_name,
+      name
+    ) |>
+    dplyr::summarise(
+      mean = stats::weighted.mean(
+        value,
+        w = weights,
+        na.rm = TRUE
+      ),
+
+      var = weightedVar(
+        value,
+        weights
+      ),
+
+      .groups = "drop"
+    ) |>
+    tidyr::pivot_longer(
+      !c("cohort_name", "name"),
+      names_to = "func"
+    ) |>
+    tidyr::pivot_wider(
+      names_from = c(
+        "func",
+        "cohort_name"
+      ),
+      values_from = "value"
+    ) |>
+    dplyr::mutate(
+      smd =
+        (mean_sulfasalazine -
+          mean_methotrexate
+
+        ) /
+        sqrt(
+          var_methotrexate +
+            var_sulfasalazine
+        ),
+
       asmd = abs(smd),
+
       variable_level = NA_character_
     ) |>
-    rename(variable_name = "name") |>
-    select(-starts_with("mean"), -starts_with("var_"))
+    dplyr::rename(
+      variable_name = name
+    ) |>
+    dplyr::select(
+      -dplyr::starts_with("mean"),
+      -dplyr::starts_with("var_")
+    )
 }
+
+
+# ============================================================
+# Standardised mean difference: categorical variables
+# ============================================================
+
 smdCategorical <- function(x, variables) {
+
   variables |>
-    map(\(xv) {
-      x |>
-        select("cohort_name", "person_id", name = all_of(xv)) |>
-        mutate(value = 1) |>
-        pivot_wider() |>
-        mutate(across(!c("cohort_name", "person_id"), \(x) coalesce(x, 0))) |>
-        smdBinary(sort(unique(x[[xv]]))) |>
-        select(!"variable_level") |>
-        mutate(
-          variable_level = variable_name,
-          variable_name = xv
+    purrr::map(
+      \(xv) {
+
+        levels_x <- sort(
+          unique(x[[xv]])
         )
-    }) |>
-    bind_rows()
+
+        x |>
+          dplyr::select(
+            cohort_name,
+            person_id,
+            weights,
+            name = dplyr::all_of(xv)
+          ) |>
+          dplyr::mutate(
+            value = 1
+          ) |>
+          tidyr::pivot_wider(
+            names_from = name,
+            values_from = value,
+            values_fill = 0
+          ) |>
+          smdBinary(
+            variables = as.character(levels_x)
+          ) |>
+          dplyr::select(
+            -variable_level
+          ) |>
+          dplyr::mutate(
+            variable_level = variable_name,
+            variable_name = xv
+          )
+      }
+    ) |>
+    dplyr::bind_rows()
 }
+
+

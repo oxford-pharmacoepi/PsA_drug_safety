@@ -166,7 +166,8 @@ logMessage(message = " -- any csdmard cohort")
 cdm$csdmard_study_cohorts <- cdm$csdmard_study |>
   unionCohorts(cohortName = "any_csdmard",
                keepOriginalCohorts = TRUE,
-               name = "csdmard_study_cohorts")
+               name = "csdmard_study_cohorts") |>
+  requireFutureObservation(minFutureObservation = 1L)
 
 attr(cdm$csdmard_study_cohorts, "cohort_codelist") <- attr(cdm$csdmard_study_cohorts, "cohort_codelist") |>
   dplyr::filter(codelist_type == "index event")
@@ -181,7 +182,6 @@ cdm$com_cohort <- conceptCohort(cdm,
                                 subsetCohort = "csdmard_study_cohorts",
                                 subsetCohortId = "any_csdmard"
 )
-
 
 # ---- CHD cohort (Coronary Heart Disease composite) ---------------------------
 #' Create a CHD cohort by combining CAD NOS, myocardial infarction,
@@ -490,7 +490,23 @@ cdm$individuals_char <- cdm$csdmard_study_cohorts_censored  |>
                          window = c(-Inf, 0),
                          nameStyle = "days_from_first_diagnosis_of_psa",
                          name = "individuals_char" ) |>
-  mutate(days_from_first_diagnosis_of_psa = abs(.data$days_from_first_diagnosis_of_psa))|>
+
+
+
+addCohortIntersectDays(
+  targetCohortTable = "com_cohort",
+  targetCohortId = "psoriasis",
+  window = c(-Inf, 0),
+  nameStyle = "days_from_first_diagnosis_of_psoriasis",
+  name = "individuals_char"
+) |>
+
+  mutate(days_from_first_diagnosis_of_psa = abs(.data$days_from_first_diagnosis_of_psa),
+    days_from_first_diagnosis_of_psoriasis =
+      abs(.data$days_from_first_diagnosis_of_psoriasis)
+  ) |>
+
+
   addCohortIntersectFlag(targetCohortTable = "com_cohort",
                          window = list(c(-Inf, 0)),
                          targetEndDate = NULL,

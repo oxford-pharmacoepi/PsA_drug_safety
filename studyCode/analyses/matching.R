@@ -1,18 +1,60 @@
- # lasso to select variables
+# lasso to select variables
 
 y <- long_data$y
-df <- long_data |>
-  select(
-    -any_of(c("y", "person_id", "bmi", "year", "switch_drug")),
-  ) |>
-  mutate(across(
-    c(sex, townsend, race, smoking_status,
-      alcol_consumption_status, country, bmi_category),
-    as.factor
-  ))
-dff <- model.matrix(~ ., data = df)[, -1]
 
-forced_vars <- c("age_group", "sex")
+
+# ============================================================
+# Prepare covariates for LASSO
+# ============================================================
+#
+# Time since psoriasis diagnosis is retained in long_data for
+# descriptive analyses / Table 1, but is excluded from the
+# propensity-score LASSO model because it is structurally
+# missing for participants without psoriasis.
+
+df <- long_data |>
+  dplyr::select(
+    -dplyr::any_of(
+      c(
+        "y",
+        "person_id",
+        "bmi",
+        "year",
+        "switch_drug",
+        "days_from_first_diagnosis_of_psoriasis"
+      )
+    )
+  ) |>
+  dplyr::mutate(
+    dplyr::across(
+      c(
+        sex,
+        townsend,
+        race,
+        smoking_status,
+        alcol_consumption_status,
+        country,
+        bmi_category
+      ),
+      as.factor
+    )
+  )
+
+dff <- model.matrix(
+  ~ .,
+  data = df
+)[, -1]
+
+
+
+
+# Age group and sex are prespecified covariates and are
+# therefore retained in the propensity-score model.
+
+forced_vars <- c(
+  "age_group",
+  "sex"
+)
 
 penalty.factor <- ifelse(
   purrr::map_lgl(colnames(dff), function(cn) any(str_starts(cn, forced_vars))),
@@ -45,19 +87,37 @@ selectedLassoFeatures_original <- unique(c(selectedLassoFeatures_original, force
 
 propensity_scores <- predict(lasso_fit, newx = dff, s = "lambda.1se", type = "response")[, 1]
 
-x <- long_data |>
-  select("y", "person_id", "age", "sex","year", all_of(selectedLassoFeatures_original))
-x$pscore <- propensity_scores
 
+
+
+# Final matching direction:
+#   1 SSZ : up to 5 MTX
+#
+
+
+x <- long_data |>
+  dplyr::select(
+    y,
+    person_id,
+    age,
+    sex,
+    year,
+    psoriasis_minf_to_0,
+    dplyr::all_of(selectedLassoFeatures_original)
+  ) |>
+  dplyr::distinct()
+
+x$pscore <- propensity_scores
 # matching
 formula <- paste0(
   "y ~ ",
-  paste0(selectedLassoFeatures_original, collapse = " + ")
+ paste0(selectedLassoFeatures_original, collapse = " + ")
 ) |>
   as.formula()
 
-match <- matchit(
+match_obj <- matchit(
   formula     = formula,
+  exact       = "psoriasis_minf_to_0",
   data        = x,
   distance    = x$pscore,
   method      = "nearest",
@@ -67,11 +127,113 @@ match <- matchit(
   std.caliper = c(TRUE, FALSE)
 )
 
-matched_data <- match.data(match) |>
-  mutate(cohort_name = if_else(y == 0, "sulfasalazine", "methotrexate"),
-         cluster_id = as.numeric(.data$subclass)) |>
-  select("cohort_name", "person_id", "cluster_id")
 
+matched_data <- match.data(match_obj) |>
+  mutate(
+    cohort_name = if_else(
+      y == 1,
+      "sulfasalazine",
+      "methotrexate"
+    ),
+    cluster_id = as.numeric(.data$subclass)
+  ) |>
+  select(
+    "cohort_name",
+    "person_id",
+    "cluster_id",
+    "weights"
+  )
+
+
+
+# # ============================================================
+# # Validate revised matching
+# # ============================================================
+# #
+# # PURPOSE:
+# # Check the structure of the final matching:
+# #
+# #   - SSZ as the focal treatment group
+# #   - up to 5 MTX comparators per SSZ
+# #   - exact matching on prior psoriasis
+# #
+# # These checks do not alter the matched population.
+# # ============================================================
+#
+#
+# # ------------------------------------------------------------
+# # 1. Number of participants retained by treatment
+# # ------------------------------------------------------------
+#
+# matched_counts <- matched_data |>
+#   dplyr::count(cohort_name)
+#
+# matched_counts
+#
+#
+# # ------------------------------------------------------------
+# # 2. Number of MTX and SSZ participants within each matched set
+# # ------------------------------------------------------------
+# #
+# # Expected:
+# #   - exactly 1 SSZ per matched set
+# #   - between 1 and 5 MTX per matched set
+#
+# matched_set_structure <- matched_data |>
+#   dplyr::group_by(cluster_id) |>
+#   dplyr::summarise(
+#     n_mtx = sum(cohort_name == "methotrexate"),
+#     n_ssz = sum(cohort_name == "sulfasalazine"),
+#     .groups = "drop"
+#   ) |>
+#   dplyr::count(
+#     n_mtx,
+#     n_ssz
+#   ) |>
+#   dplyr::arrange(n_mtx)
+#
+# matched_set_structure
+#
+#
+# # ------------------------------------------------------------
+# # 3. Validate exact matching on prior psoriasis
+# # ------------------------------------------------------------
+# #
+# # Add prior-PsO status back to the matched dataset solely for
+# # validation.
+# #
+# # Within every matched set there should be only ONE unique
+# # psoriasis value.
+# #
+# # Therefore:
+# #   n_pso_values = 1  -> exact matching worked
+# #   n_pso_values > 1  -> discordant PsO status within a set
+#
+# pso_match_check <- matched_data |>
+#   dplyr::left_join(
+#     x |>
+#       dplyr::select(
+#         person_id,
+#         psoriasis_minf_to_0
+#       ) |>
+#       dplyr::distinct(),
+#     by = "person_id"
+#   ) |>
+#   dplyr::group_by(cluster_id) |>
+#   dplyr::summarise(
+#     n_pso_values =
+#       dplyr::n_distinct(psoriasis_minf_to_0),
+#     .groups = "drop"
+#   )
+#
+#
+# pso_match_validation <- pso_match_check |>
+#   dplyr::count(n_pso_values)
+#
+# pso_match_validation
+#
+#
+#
 
 results[["coefficients"]] <- tibble::enframe(coefs[selectedLassoFeatures, ],
                                              name = "term",
@@ -89,8 +251,8 @@ results[["coefficients"]] <- tibble::enframe(coefs[selectedLassoFeatures, ],
     result_type = "coefficients",
     package_name = pkg_name,
     package_version = pkg_version,
-    comparator = "methotrexate",
-    reference = "sulfasalazine"
+    reference = "methotrexate",
+    comparator = "sulfasalazine"
   ) |>
   select(!c("term","concept_name", "window")) |>
   transformToSummarisedResult(
@@ -104,7 +266,7 @@ plot_data <- dplyr::tibble(
   propensity_score = propensity_scores,
   y = base::as.factor(y)
 ) |>
-  mutate(cohort_name = if_else(y==1, "methotrexate", "sulfasalazine" ))
+  mutate(cohort_name = if_else(y==0, "methotrexate", "sulfasalazine" ))
 
 results[["density_points"]] <- export_ps_density(plot_data) |>
  mutate(
@@ -123,3 +285,5 @@ results[["density_points"]] <- export_ps_density(plot_data) |>
   transformToSummarisedResult(group = c("cohort_name"),
                               estimates = c("density_x", "density_y"),
                               settings = c("result_type", "package_name", "package_version"))
+
+
