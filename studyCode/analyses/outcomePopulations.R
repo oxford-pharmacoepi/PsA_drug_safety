@@ -376,6 +376,308 @@ fitOutcomeCoxByPeriod <- function(data, outcome_name) {
   )
 }
 
+
+# ============================================================
+# Descriptive event counts and incidence rates by period
+# ============================================================
+
+summariseOutcomeEventsByPeriod <- function(data, outcome_name) {
+
+  data <- data |>
+    dplyr::filter(
+      !is.na(time),
+      !is.na(status),
+      time > 0
+    )
+
+  # Split follow-up at day 365
+  split_data <- survival::survSplit(
+    data = data,
+    cut = 365,
+    start = "start",
+    end = "time",
+    event = "status",
+    episode = "interval"
+  )
+
+  # Overall descriptive statistics
+  overall <- data |>
+    dplyr::group_by(cohort_name) |>
+    dplyr::summarise(
+      n_subjects = dplyr::n_distinct(subject_id),
+      n_events = sum(status == 1, na.rm = TRUE),
+      person_years = sum(time) / 365.25,
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      follow_up_period = "overall"
+    )
+
+  # Period-specific descriptive statistics
+  by_period <- split_data |>
+    dplyr::group_by(interval, cohort_name) |>
+    dplyr::summarise(
+      n_subjects = dplyr::n_distinct(subject_id),
+      n_events = sum(status == 1, na.rm = TRUE),
+      person_years = sum(time - start) / 365.25,
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      follow_up_period = dplyr::if_else(
+        interval == 1,
+        "1-365 days",
+        "366 days to end of follow-up"
+      )
+    ) |>
+    dplyr::select(-interval)
+
+  dplyr::bind_rows(
+    overall,
+    by_period
+  ) |>
+    dplyr::mutate(
+      outcome = outcome_name,
+      incidence_per_1000_py = dplyr::if_else(
+        person_years > 0,
+        n_events / person_years * 1000,
+        NA_real_
+      )
+    ) |>
+    dplyr::select(
+      outcome,
+      follow_up_period,
+      cohort_name,
+      n_subjects,
+      n_events,
+      person_years,
+      incidence_per_1000_py
+    )
+}
+
+
+
+# ============================================================
+# Austin-based absolute risk differences
+# Overall, days 1-365, and day 366 onwards
+# Matched-set bootstrap 95% confidence intervals
+# ============================================================
+
+fitOutcomeARD <- function(
+    data,
+    outcome_name,
+    end_time,
+    n_boot = 500,
+    seed = 42
+) {
+
+  required <- c(
+    "time", "status", "cohort_name",
+    "weights", "cluster_id"
+  )
+
+  stopifnot(
+    all(required %in% names(data)),
+    end_time > 365,
+    n_boot >= 2
+  )
+
+  data <- data |>
+    dplyr::filter(
+      !is.na(time),
+      !is.na(status),
+      !is.na(cohort_name),
+      !is.na(weights),
+      !is.na(cluster_id),
+      is.finite(time),
+      time > 0,
+      is.finite(weights),
+      weights > 0
+    ) |>
+    dplyr::mutate(
+      cohort_name = factor(
+        as.character(cohort_name),
+        levels = c("sulfasalazine", "methotrexate")
+      ),
+      status = as.integer(status == 1 & time <= end_time),
+      time = pmin(time, end_time)
+    )
+
+  periods <- c(
+    "overall",
+    "1-365 days",
+    "366 days to end of follow-up"
+  )
+
+  # Estimate survival from one weighted Cox model.
+  # Treatment-only model: standardisation across participants
+  # gives the same prediction within each treatment arm.
+  predict_interval <- function(d, start, stop) {
+
+    if (start == 0) {
+      interval_data <- d |>
+        dplyr::mutate(
+          interval_start = 0,
+          interval_end = pmin(time, stop),
+          interval_status = as.integer(
+            status == 1 & time <= stop
+          )
+        ) |>
+        dplyr::filter(interval_end > interval_start)
+    } else {
+      interval_data <- d |>
+        dplyr::filter(time > start) |>
+        dplyr::mutate(
+          interval_start = start,
+          interval_end = pmin(time, stop),
+          interval_status = as.integer(
+            status == 1 & time <= stop
+          )
+        ) |>
+        dplyr::filter(interval_end > interval_start)
+    }
+
+    if (
+      nrow(interval_data) == 0 ||
+      sum(interval_data$interval_status) == 0 ||
+      dplyr::n_distinct(interval_data$cohort_name) < 2
+    ) {
+      return(c(
+        risk_mtx = NA_real_,
+        risk_ssz = NA_real_,
+        rd = NA_real_
+      ))
+    }
+
+    fit <- survival::coxph(
+      survival::Surv(
+        interval_start,
+        interval_end,
+        interval_status
+      ) ~ cohort_name,
+      data = interval_data,
+      weights = weights,
+      cluster = cluster_id,
+      robust = TRUE,
+      ties = "efron"
+    )
+
+    if (any(!is.finite(stats::coef(fit)))) {
+      stop("Cox model did not converge")
+    }
+
+    newdata <- data.frame(
+      cohort_name = factor(
+        c("sulfasalazine", "methotrexate"),
+        levels = c("sulfasalazine", "methotrexate")
+      )
+    )
+
+    sf <- survival::survfit(
+      fit,
+      newdata = newdata
+    )
+
+    pred <- summary(
+      sf,
+      times = stop,
+      extend = TRUE
+    )$surv
+
+    pred <- as.numeric(pred)
+
+    if (length(pred) != 2 || any(!is.finite(pred))) {
+      stop("Invalid Cox survival predictions")
+    }
+
+    risk_ssz <- 1 - pred[1]
+    risk_mtx <- 1 - pred[2]
+
+    c(
+      risk_mtx = risk_mtx,
+      risk_ssz = risk_ssz,
+      rd = risk_mtx - risk_ssz
+    )
+  }
+
+  estimate_all <- function(d) {
+
+    overall <- predict_interval(d, 0, end_time)
+    early <- predict_interval(d, 0, 365)
+    late <- predict_interval(d, 365, end_time)
+
+    rbind(overall, early, late)
+  }
+
+  # Point estimates
+  point <- estimate_all(data)
+
+  # Bootstrap complete matched sets
+  set.seed(seed)
+
+  ids <- unique(data$cluster_id)
+
+  boot_statistic <- function(cluster_ids, indices) {
+
+    sampled <- cluster_ids[indices]
+
+    boot_data <- dplyr::bind_rows(
+      lapply(seq_along(sampled), function(i) {
+
+        rows <- data[
+          data$cluster_id == sampled[i],
+          ,
+          drop = FALSE
+        ]
+
+        rows$cluster_id <- i
+        rows
+      })
+    )
+
+    tryCatch(
+      as.numeric(estimate_all(boot_data)[, "rd"]),
+      error = function(e) rep(NA_real_, 3)
+    )
+  }
+
+  boot_out <- boot::boot(
+    data = ids,
+    statistic = boot_statistic,
+    R = n_boot
+  )
+
+  boot_rd <- as.matrix(boot_out$t)
+
+  successful <- colSums(is.finite(boot_rd))
+
+  get_ci <- function(x, prob) {
+    x <- x[is.finite(x)]
+    if (length(x) < 0.9 * n_boot) {
+      return(NA_real_)
+    }
+    as.numeric(stats::quantile(x, prob))
+  }
+
+  ci_lower <- apply(boot_rd, 2, get_ci, prob = 0.025)
+  ci_upper <- apply(boot_rd, 2, get_ci, prob = 0.975)
+
+  tibble::tibble(
+    outcome = outcome_name,
+    follow_up_period = periods,
+    risk_mtx = unname(point[, "risk_mtx"]),
+    risk_ssz = unname(point[, "risk_ssz"]),
+    risk_difference = unname(point[, "rd"]),
+    ci_lower = ci_lower,
+    ci_upper = ci_upper,
+    rd_per_1000 = risk_difference * 1000,
+    n_boot = n_boot,
+    n_boot_success = successful,
+    comparator = "methotrexate",
+    reference = "sulfasalazine"
+  )
+}
+
+
 # Main analysis ----
 
 
@@ -391,6 +693,9 @@ cox_results <- list()
 
 # Cox results by time
 cox_period_results <- list()
+
+# Event counts and incidence rates by follow-up period
+event_summary_results <- list()
 
 ## ---- Infections (short-term, 90-day washout) ---------------------------------
 # Outcome names come from the settings of the infections cohort table.
@@ -438,6 +743,14 @@ for (outcome in infections) {
     outcome_name = outcome
   )
 
+  # Event counts and incidence rates
+  event_summary_results[[outcome]] <-
+    summariseOutcomeEventsByPeriod(
+      data = data,
+      outcome_name = outcome
+    )
+
+
 }
 
 
@@ -479,6 +792,14 @@ for (outcome in abnormalities) {
     data = data,
     outcome_name = outcome
   )
+
+  # Event counts and incidence rates
+  event_summary_results[[outcome]] <-
+    summariseOutcomeEventsByPeriod(
+      data = data,
+      outcome_name = outcome
+    )
+
 
 }
 
@@ -522,6 +843,15 @@ for (outcome in long_term_outcomes) {
     data = data,
     outcome_name = outcome
   )
+
+
+  # Event counts and incidence rates
+  event_summary_results[[outcome]] <-
+    summariseOutcomeEventsByPeriod(
+      data = data,
+      outcome_name = outcome
+    )
+
 
 }
 
@@ -579,8 +909,59 @@ results[["outcome_survival"]] <- bind_rows(survival_results, .id = "outcome") |>
                               settings = c("result_type", "package_name", "package_version"))
 
 
-results[["outcome_cox"]] <- bind_rows(cox_results, .id = "outcome") |>
-  bind_rows(bind_rows(cox_period_results, .id = "outcome") ) |>
+# ============================================================
+# Export Cox HRs with participant numbers and event rates
+# ============================================================
+
+# Combine overall and time-period-specific Cox results
+cox_combined <- dplyr::bind_rows(
+  dplyr::bind_rows(unname(cox_results)),
+  dplyr::bind_rows(unname(cox_period_results))
+)
+
+# Combine event summaries
+event_summary_check <- dplyr::bind_rows(
+  event_summary_results
+)
+
+# Put MTX and SSZ statistics side by side
+event_summary_wide <- event_summary_check |>
+  dplyr::mutate(
+    cohort_name = dplyr::recode(
+      cohort_name,
+      "methotrexate" = "mtx",
+      "sulfasalazine" = "ssz"
+    )
+  ) |>
+  tidyr::pivot_wider(
+    id_cols = c(outcome, follow_up_period),
+    names_from = cohort_name,
+    values_from = c(
+      n_subjects,
+      n_events,
+      person_years,
+      incidence_per_1000_py
+    ),
+    names_glue = "{.value}_{cohort_name}"
+  )
+
+# Join descriptive statistics with Cox results
+cox_with_events <- event_summary_wide |>
+  dplyr::left_join(
+    cox_combined,
+    by = c("outcome", "follow_up_period")
+  )
+
+# Validate: one row per outcome and follow-up period
+stopifnot(
+  nrow(cox_with_events) == nrow(event_summary_wide),
+  !anyDuplicated(
+    cox_with_events[c("outcome", "follow_up_period")]
+  )
+)
+
+# Export in existing SummarisedResult format
+results[["outcome_cox"]] <- cox_with_events |>
   dplyr::mutate(
     cdm_name = cdmName(cdm),
     package_name = pkg_name,
@@ -595,10 +976,35 @@ results[["outcome_cox"]] <- bind_rows(cox_results, .id = "outcome") |>
     ),
     .after = outcome
   ) |>
-  transformToSummarisedResult(group = c("follow_up_period"),
-                              strata = c("outcome"),
-                              additional = c("outcome_group","comparator", "reference"),
-                              estimates = c("hazard_ratio", "ci_lower", "ci_upper", "p_value", "robust_se", "ph_p_value"),
-                              settings = c("result_type", "package_name", "package_version"))
+  transformToSummarisedResult(
+    group = c("follow_up_period"),
+    strata = c("outcome"),
+    additional = c(
+      "outcome_group",
+      "comparator",
+      "reference"
+    ),
+    estimates = c(
+      "hazard_ratio",
+      "ci_lower",
+      "ci_upper",
+      "p_value",
+      "robust_se",
+      "ph_p_value",
+      "n_subjects_mtx",
+      "n_subjects_ssz",
+      "n_events_mtx",
+      "n_events_ssz",
+      "person_years_mtx",
+      "person_years_ssz",
+      "incidence_per_1000_py_mtx",
+      "incidence_per_1000_py_ssz"
+    ),
+    settings = c(
+      "result_type",
+      "package_name",
+      "package_version"
+    )
+  )
 
 

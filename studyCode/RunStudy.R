@@ -52,6 +52,9 @@ source(here("analyses", "confounding.R"))
 logMessage("Analyse follow up")
 source(here("analyses", "followUp.R"))
 
+logMessage("Analyse blood-test monitoring")
+source(here("analyses", "bloodTestMonitoring.R"))
+
 logMessage("Instantiating outcome cohorts")
 source(here("cohorts", "outcomeCohorts.R"))
 
