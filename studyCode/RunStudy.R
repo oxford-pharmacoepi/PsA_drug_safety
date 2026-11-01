@@ -46,14 +46,82 @@ source(here("analyses", "featureExtraction.R"))
 logMessage("Match cohorts")
 source(here("analyses", "matching.R"))
 
+
+# ------------------------------------------------------------
+# Attach existing blood-test monitoring cohort
+# CPRD GOLD
+# ------------------------------------------------------------
+
+logMessage("Attach blood-test monitoring cohort")
+
+con <- CDMConnector::cdmCon(cdm)
+
+stopifnot(
+  DBI::dbExistsTable(
+    con,
+    DBI::Id(
+      schema = "results",
+      table = "av_av_blood_test_monitoring"
+    )
+  )
+)
+
+monitoring_table <- dplyr::tbl(
+  con,
+  dbplyr::in_schema(
+    "results",
+    "av_av_blood_test_monitoring"
+  )
+)
+
+monitoring_cdm_table <- omopgenerics::newCdmTable(
+  table = monitoring_table,
+  src = omopgenerics::cdmSource(cdm),
+  name = "blood_test_monitoring"
+)
+
+cdm[["blood_test_monitoring"]] <- monitoring_cdm_table
+
+blood_test_cohort_set <- tibble::tibble(
+  cohort_definition_id = c(1L, 2L, 3L),
+  cohort_name = c(
+    "fbc",
+    "lft",
+    "any_blood_test"
+  )
+)
+
+cdm$blood_test_monitoring <- omopgenerics::newCohortTable(
+  table = cdm$blood_test_monitoring,
+  cohortSetRef = blood_test_cohort_set,
+  cohortAttritionRef = NULL,
+  cohortCodelistRef = NULL
+)
+
+# Post-index blood-test monitoring characterisation
+logMessage("Characterise blood-test monitoring")
+
+monitoring_only <- TRUE
+
+
+tryCatch(
+  source(here("analyses", "cohortCharacteristics.R")),
+  finally = {
+    if (exists("monitoring_only")) {
+      rm(monitoring_only)
+    }
+  }
+)
+
 logMessage("Evaluate confounding")
 source(here("analyses", "confounding.R"))
 
 logMessage("Analyse follow up")
 source(here("analyses", "followUp.R"))
 
-logMessage("Analyse blood-test monitoring")
-source(here("analyses", "bloodTestMonitoring.R"))
+# Previous descriptive blood-test monitoring analysis, replaced by cohortIntersectCount approach
+#logMessage("Analyse blood-test monitoring")
+#source(here("analyses", "bloodTestMonitoring.R"))
 
 logMessage("Instantiating outcome cohorts")
 source(here("cohorts", "outcomeCohorts.R"))
