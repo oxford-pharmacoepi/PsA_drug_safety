@@ -1,0 +1,10 @@
+Concept Set ID,Name,Concept ID,Concept Code,Concept Name,Concept Class ID,Domain,Vocabulary
+0,BMI (for measurement),44807883,8.46931E+14,Baseline body mass index,Observable Entity,Measurement,SNOMED
+0,BMI (for measurement),4245997,60621009,Body mass index,Observable Entity,Measurement,SNOMED
+0,BMI (for measurement),3038553,39156-5,Body mass index (BMI) [Ratio],Clinical Observation,Measurement,LOINC
+0,BMI (for measurement),607520,1153596006,Body mass index for age z-score,Observable Entity,Measurement,SNOMED
+0,BMI (for measurement),44809197,8.52451E+14,Maximum body mass index,Observable Entity,Measurement,SNOMED
+0,BMI (for measurement),44783982,698094009,Measurement of body mass index,Procedure,Measurement,SNOMED
+0,BMI (for measurement),44809198,8.52461E+14,Minimum body mass index,Observable Entity,Measurement,SNOMED
+0,BMI (for measurement),37398925,715456008,Percentage median body mass index for age and sex,Observable Entity,Measurement,SNOMED
+0,BMI (for measurement),4087497,248358009,Weight for height,Observable Entity,Measurement,SNOMED
