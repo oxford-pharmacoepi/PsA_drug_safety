@@ -82,18 +82,13 @@ if (exists("monitoring_only") && isTRUE(monitoring_only)) {
   )
 
   # Create monitoring specifications
-  make_monitoring_specs <- function(end_day) {
+  # Create FBC, LFT and Any FBC/LFT monitoring specifications
+  make_monitoring_specs <- function(periods) {
 
     categories <- c(
       fbc = "FBC",
       lft = "LFT",
       any_blood_test = "Any FBC/LFT"
-    )
-
-    periods <- list(
-      "first year" = c(1, 365),
-      "later period" = c(366, end_day),
-      "overall" = c(1, end_day)
     )
 
     specs <- list()
@@ -114,25 +109,24 @@ if (exists("monitoring_only") && isTRUE(monitoring_only)) {
     specs
   }
 
-  # Run monitoring characterisation for one follow-up duration
+
+  # Characterise monitoring for one follow-up duration
   run_monitoring <- function(cohort, end_day) {
 
-    # Full matched population
-    full_specs <- make_monitoring_specs(end_day)
-
-    # Exclude later-period specifications from full population
-    full_specs <- full_specs[
-      !grepl("later period$", names(full_specs))
-    ]
-
+    # First-year and overall monitoring
     monitoring_full <-
       CohortCharacteristics::summariseCharacteristics(
         cohort = cohort,
         demographics = FALSE,
-        cohortIntersectCount = full_specs
+        cohortIntersectCount = make_monitoring_specs(
+          list(
+            "first year" = c(1, 365),
+            "overall" = c(1, end_day)
+          )
+        )
       )
 
-    # Later-period eligible population
+    # Restrict later period to patients with follow-up >365 days
     late_cohort <- cohort |>
       dplyr::filter(
         cohort_end_date >
@@ -141,17 +135,16 @@ if (exists("monitoring_only") && isTRUE(monitoring_only)) {
           )
       )
 
-    late_specs <- make_monitoring_specs(end_day)
-
-    late_specs <- late_specs[
-      grepl("later period$", names(late_specs))
-    ]
-
+    # Monitoring from day 366 onwards
     monitoring_late <-
       CohortCharacteristics::summariseCharacteristics(
         cohort = late_cohort,
         demographics = FALSE,
-        cohortIntersectCount = late_specs
+        cohortIntersectCount = make_monitoring_specs(
+          list(
+            "later period" = c(366, end_day)
+          )
+        )
       )
 
     list(
