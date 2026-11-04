@@ -47,10 +47,7 @@ logMessage("Match cohorts")
 source(here("analyses", "matching.R"))
 
 
-# ------------------------------------------------------------
-# Attach existing blood-test monitoring cohort
-# CPRD GOLD
-# ------------------------------------------------------------
+# Attach blood-test monitoring cohort (CPRD GOLD) ----
 
 logMessage("Attach blood-test monitoring cohort")
 
@@ -118,10 +115,6 @@ source(here("analyses", "confounding.R"))
 
 logMessage("Analyse follow up")
 source(here("analyses", "followUp.R"))
-
-# Previous descriptive blood-test monitoring analysis, replaced by cohortIntersectCount approach
-#logMessage("Analyse blood-test monitoring")
-#source(here("analyses", "bloodTestMonitoring.R"))
 
 logMessage("Instantiating outcome cohorts")
 source(here("cohorts", "outcomeCohorts.R"))
