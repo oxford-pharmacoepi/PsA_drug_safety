@@ -16,180 +16,94 @@ logMessage("LOG CREATED")
 logMessage("Instantiating study cohorts")
 source(here("Cohorts", "instanstiateCohorts.R"))
 
-# NOTE:
-# Outcome and comorbidity cohorts were previously generated
-# in CPRD Aurum and are recovered here to avoid regeneration.
-# This workflow currently depends on these saved database tables.
-# ============================================================
-# Recover existing outcome and comorbidity cohorts
-# CPRD Aurum
-# ============================================================
 
-recoverPhenotypeCohort <- function(cdm, cohort_name) {
-
-  con <- CDMConnector::cdmCon(cdm)
-
-  table_name <- paste0("av_", cohort_name)
-
-  cohort_table <- dplyr::tbl(
-    con,
-    dbplyr::in_schema("results", table_name)
-  )
-
-  cohort_set <- dplyr::tbl(
-    con,
-    dbplyr::in_schema("results", paste0(table_name, "_set"))
-  ) |>
-    dplyr::collect()
-
-  cohort_attrition <- dplyr::tbl(
-    con,
-    dbplyr::in_schema("results", paste0(table_name, "_attrition"))
-  ) |>
-    dplyr::collect()
-
-  cohort_codelist <- dplyr::tbl(
-    con,
-    dbplyr::in_schema("results", paste0(table_name, "_codelist"))
-  ) |>
-    dplyr::collect()
-
-  cohort_cdm <- omopgenerics::newCdmTable(
-    table = cohort_table,
-    src = omopgenerics::cdmSource(cdm),
-    name = cohort_name
-  )
-
-  cdm[[cohort_name]] <- cohort_cdm
-
-  cdm[[cohort_name]] <- omopgenerics::newCohortTable(
-    table = cdm[[cohort_name]],
-    cohortSetRef = cohort_set,
-    cohortAttritionRef = cohort_attrition,
-    cohortCodelistRef = cohort_codelist
-  )
-
-  cdm
-}
-
-# Recover previously generated phenotypes
-cdm <- recoverPhenotypeCohort(
-  cdm, "phenotype_outcomes"
-)
-
-cdm <- recoverPhenotypeCohort(
-  cdm, "phenotype_comorbidities"
-)
-
-stopifnot(
-  inherits(cdm$phenotype_outcomes, "cohort_table"),
-  inherits(cdm$phenotype_comorbidities, "cohort_table"),
-  nrow(omopgenerics::settings(cdm$phenotype_outcomes)) == 23,
-  nrow(omopgenerics::settings(cdm$phenotype_comorbidities)) == 27
-)
-
-# ============================================================
-# Combine diagnostic phenotypes
-# ============================================================
-
-logMessage("Combine diagnostic cohorts")
-
-# Check required cohort tables
-required_tables <- c(
-  "psa",
-  "hydroxychloroquine",
-  "leflunomide",
-  "methotrexate",
-  "sulfasalazine",
-  "phenotype_outcomes",
-  "phenotype_comorbidities"
-)
-
-stopifnot(
-  all(required_tables %in% names(cdm))
-)
-
-# Check cohort names are unique
-diagnostic_names <- unlist(lapply(
-  required_tables,
-  function(nm) {
-    omopgenerics::settings(cdm[[nm]])$cohort_name
-  }
-))
-
-stopifnot(
-  !anyDuplicated(diagnostic_names)
-)
-
-
-# Check number of phenotype definitions
-cohort_definition_counts <- sapply(
-  required_tables,
-  function(nm) {
-    nrow(omopgenerics::settings(cdm[[nm]]))
-  }
-)
-
-print(cohort_definition_counts)
-
-stopifnot(
-  sum(cohort_definition_counts) == 55
-)
-
-
-# Combine cohorts
-cdm <- omopgenerics::bind(
-  cdm$psa,
-  cdm$hydroxychloroquine,
-  cdm$leflunomide,
-  cdm$methotrexate,
-  cdm$sulfasalazine,
-  cdm$phenotype_outcomes,
-  cdm$phenotype_comorbidities,
-  name = "phenotype_diagnostics_all"
-)
-
-# Validate combined definitions
-stopifnot(
-  nrow(
-    omopgenerics::settings(
-      cdm$phenotype_diagnostics_all
-    )
-  ) == 55
-)
-
-
-
-# ============================================================
-# Run combined PhenotypeR diagnostics
-# ============================================================
-
+# Run PhenotypeR ----
 logMessage("Run PhenotypeR")
 
-results_phenotyper <- PhenotypeR::phenotypeDiagnostics(
+# PsA and outcome phenotypes ----
+psa_outcome_ids <- omopgenerics::settings(
+  cdm$phenotype_diagnostics_all
+) |>
+  dplyr::filter(
+    cohort_name %in% omopgenerics::toSnakeCase(
+      c("psa_specific", names(codelist_outcomes))
+    )
+  ) |>
+  dplyr::pull(cohort_definition_id)
+
+# Comorbidity and drug phenotypes ----
+comorbidity_drug_ids <- omopgenerics::settings(
+  cdm$phenotype_diagnostics_all
+) |>
+  dplyr::filter(
+    cohort_name %in% omopgenerics::toSnakeCase(
+      c(
+        names(codelist_comorbidities),
+        "methotrexate",
+        "sulfasalazine"
+      )
+    )
+  ) |>
+  dplyr::pull(cohort_definition_id)
+
+# Check selected phenotypes ----
+cat("PsA and outcomes:", length(psa_outcome_ids), "\n")
+cat("Comorbidities and drugs:", length(comorbidity_drug_ids), "\n")
+if (length(psa_outcome_ids) != 24 ||
+    length(comorbidity_drug_ids) != 29) {
+  stop("Phenotype selection incomplete - check cohort names")
+}
+
+
+# PsA and outcomes: Achilles, orphan and cohort code use
+results_psa_outcomes <- PhenotypeR::phenotypeDiagnostics(
   cohort = cdm$phenotype_diagnostics_all,
-
   databaseDiagnostics = list(),
-
   codelistDiagnostics = list(
-    orphanCodeUse = FALSE
+    cohortId = psa_outcome_ids,
+    achillesCodeUse = TRUE,
+    orphanCodeUse = TRUE,
+    cohortCodeUse = TRUE
   ),
-
-  cohortDiagnostics = list(),
-
-  populationDiagnostics = list(),
-
+  cohortDiagnostics = NULL,
+  populationDiagnostics = NULL,
   stagingDirectory = here(
-    "Results", "IncrementalResults"
+    "Results", "IncrementalResults", "psa_outcomes"
   )
 )
+
+# Comorbidities and MTX/SSZ: Achilles and orphan code use
+results_comorbidities_drugs <- PhenotypeR::phenotypeDiagnostics(
+  cohort = cdm$phenotype_diagnostics_all,
+  databaseDiagnostics = NULL,
+  codelistDiagnostics = list(
+    cohortId = comorbidity_drug_ids,
+    achillesCodeUse = TRUE,
+    orphanCodeUse = TRUE,
+    cohortCodeUse = FALSE
+  ),
+  cohortDiagnostics = NULL,
+  populationDiagnostics = NULL,
+  stagingDirectory = here(
+    "Results", "IncrementalResults", "comorbidities_drugs"
+  )
+)
+
 
 
 # Export results ----
+
 exportSummarisedResult(
-  results_phenotyper,
+  results_psa_outcomes,
   minCellCount = minCellCount,
-  fileName = "results_{cdm_name}_{date}.csv",
+  fileName = "phenotyper_psa_outcomes_{cdm_name}_{date}.csv",
+  path = here("Results")
+)
+
+exportSummarisedResult(
+  results_comorbidities_drugs,
+  minCellCount = minCellCount,
+  fileName = "phenotyper_comorbidities_drugs_{cdm_name}_{date}.csv",
   path = here("Results")
 )
 

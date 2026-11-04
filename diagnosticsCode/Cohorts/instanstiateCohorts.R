@@ -1,6 +1,21 @@
 
 codelist <- importCodelist(type="csv", path=here("Codelist"))
 
+# Import outcome and comorbidity codelists ----
+
+codelist_outcomes <- CodelistGenerator::importCodelist(
+  type = "csv",
+  path = here("Codelist", "outcomes"),
+  recursive = TRUE
+)
+
+codelist_comorbidities <- CodelistGenerator::importCodelist(
+  type = "csv",
+  path = here("Codelist", "comorbidities"),
+  recursive = TRUE
+)
+
+
 # concept cohorts -----
 logMessage(message = " -- csdmards concept cohort")
 cdm$csdmards <- conceptCohort(cdm=cdm,
@@ -115,3 +130,35 @@ cdm$csdmard_study_cohorts <- cdm$csdmard_study |>
 
 attr(cdm$csdmard_study_cohorts, "cohort_codelist") <- attr(cdm$csdmard_study_cohorts, "cohort_codelist") |>
   dplyr::filter(codelist_type == "index event")
+
+
+
+# Outcome cohorts ----
+cdm$phenotype_outcomes <- conceptCohort(
+  cdm = cdm,
+  conceptSet = codelist_outcomes,
+  name = "phenotype_outcomes"
+) |>
+  requireInDateRange(dateRange = study_period)
+
+# Comorbidity cohorts ----
+cdm$phenotype_comorbidities <- conceptCohort(
+  cdm = cdm,
+  conceptSet = codelist_comorbidities,
+  name = "phenotype_comorbidities"
+) |>
+  requireInDateRange(dateRange = study_period)
+
+
+# Combine phenotype cohorts for diagnostics ----
+
+cdm <- omopgenerics::bind(
+  cdm$psa,
+  cdm$hydroxychloroquine,
+  cdm$leflunomide,
+  cdm$methotrexate,
+  cdm$sulfasalazine,
+  cdm$phenotype_outcomes,
+  cdm$phenotype_comorbidities,
+  name = "phenotype_diagnostics_all"
+)

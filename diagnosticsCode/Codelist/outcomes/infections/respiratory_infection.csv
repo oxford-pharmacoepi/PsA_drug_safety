@@ -1,0 +1,269 @@
+concept_id,concept_name
+23798,Acute laryngopharyngitis
+24660,Acute tonsillitis
+25297,Acute pharyngitis
+26908,Vincent's angina
+28060,Streptococcal sore throat
+30133,Acute laryngitis
+137900,Acute sphenoidal sinusitis
+139850,Acute frontal sinusitis
+141056,Acute ethmoidal sinusitis
+141323,Acute maxillary sinusitis
+254058,Acute bronchiolitis caused by respiratory syncytial virus
+254677,Adenoviral pneumonia
+256451,Bronchitis
+256722,Bronchopneumonia
+256723,Pneumonia and influenza
+257011,Acute upper respiratory infection
+258785,Pneumococcal pneumonia
+260123,Acute sinusitis
+260125,Acute bronchiolitis
+260134,Croup
+260139,Acute bronchitis
+260427,Common cold
+260754,Haemophilus influenzae pneumonia
+261326,Viral pneumonia
+320752,Influenza with non-respiratory manifestation
+433513,Acute epiglottitis with obstruction
+435840,Acute epiglottitis without obstruction
+436145,Pneumonia caused by respiratory syncytial virus
+439857,Parainfluenza virus pneumonia
+443449,Acute laryngitis with obstruction
+443775,Gangosa of yaws
+4035960,Acute bronchiolitis with bronchospasm
+4049240,Vincent's laryngitis
+4049964,Acute bacterial bronchitis
+4051332,Acute mycoplasmal bronchitis
+4052543,Acute viral bronchitis
+4052544,Acute viral bronchiolitis
+4105773,Acute epiglottitis
+4109893,Acute phlegmonous pharyngitis
+4109894,Acute staphylococcal pharyngitis
+4109896,Acute ulcerative tonsillitis
+4109897,Acute catarrhal tonsillitis
+4109898,Acute gangrenous tonsillitis
+4109899,Acute suppurative laryngitis
+4110023,Acute bronchitis caused by Haemophilus influenzae
+4110358,Acute gangrenous pharyngitis
+4110359,Acute follicular tonsillitis
+4110360,Acute pneumococcal tonsillitis
+4110361,Acute viral tonsillitis
+4110362,Recurrent acute tonsillitis
+4110475,Acute laryngitis caused by Haemophilus influenzae
+4110480,Pharyngolaryngitis
+4110483,Acute coxsackievirus bronchitis
+4110484,Acute respiratory syncytial virus bronchitis
+4110485,Acute echovirus bronchitis
+4110493,Pansinusitis
+4110512,Influenza with pharyngitis
+4112006,Acute bacterial pharyngitis
+4112007,Acute pneumococcal pharyngitis
+4112009,Acute erythematous tonsillitis
+4112011,Acute pneumococcal laryngitis
+4112342,Acute ulcerative pharyngitis
+4112343,Acute viral pharyngitis
+4112345,Acute bacterial tonsillitis
+4112346,Acute staphylococcal tonsillitis
+4112348,Acute edematous laryngitis
+4112349,Acute ulcerative laryngitis
+4112350,Acute catarrhal laryngitis
+4112351,Acute phlegmonous laryngitis
+4112359,Acute parainfluenza virus bronchitis
+4112521,Acute bronchitis caused by rhinovirus
+4112664,Influenza with laryngitis
+4112824,Influenza with gastrointestinal tract involvement
+4141503,Acute epiglottitis (non-streptococcal)
+4170143,Respiratory tract infection
+4173027,Acute laryngitis and/or tracheitis
+4173734,Acute pansinusitis
+4186568,Influenzal bronchopneumonia
+4208807,Acute infective bronchitis
+4225421,Streptococcal laryngitis
+4226263,Pharyngitis
+4228816,Maxillary sinusitis
+4234533,Tonsillitis
+4241326,Laryngitis sicca
+4252885,Influenza with encephalopathy
+4266367,Influenza
+4270139,Subacute bronchitis
+4283893,Sinusitis
+4301383,Frontal sinusitis
+4319159,Influenza-like illness
+4329087,Acute rhinosinusitis
+40479600,Inflammation of larynx caused by virus
+40482061,Pneumonia caused by Human metapneumovirus
+40482069,Inflammation of bronchiole caused by Human metapneumovirus
+40483537,Influenza caused by Influenza A virus
+40484544,"Influenza due to Influenza virus, type A, porcine"
+40484544,Influenza caused by Influenza A virus subtype H1N1
+44802950,Possible influenza due to Influenza A virus subtype H1N1
+44808497,Acute bacterial laryngitis
+44813193,Suspected Influenza A virus subtype H1N1 infection
+46273463,Upper respiratory tract infection caused by Influenza virus
+132932,Chronic ethmoidal sinusitis
+134661,Chronic sphenoidal sinusitis
+134668,Chronic maxillary sinusitis
+139841,Chronic frontal sinusitis
+23220,Chronic tonsillitis
+24978,Chronic adenotonsillitis
+252235,Tuberculous pneumothorax
+252351,Pneumonia caused by Pseudomonas
+252552,Ornithosis with pneumonia
+252655,Group B streptococcal pneumonia
+252949,Cytomegaloviral pneumonia
+253121,"Tuberculosis of lung, confirmed by culture only"
+253235,Pneumonia in pertussis
+253790,Pneumonia caused by Klebsiella pneumoniae
+253954,Pulmonary tuberculosis
+254066,Pneumonia caused by Chlamydiaceae
+254266,Tuberculous pneumonia
+254561,Pneumonic plague
+255175,Nodular tuberculosis of lung
+255454,"Tuberculosis of lung, confirmed by sputum microscopy with or without culture"
+255477,Echinococcus granulosus infection of lung
+255566,Acute tracheitis with obstruction
+255848,Pneumonia
+256018,"Tuberculosis of lung, confirmed histologically"
+256023,Amebic lung abscess
+256622,Pulmonary disease caused by Mycobacteria
+256896,Tuberculosis of bronchus
+257012,Chronic sinusitis
+257315,Bacterial pneumonia
+257778,Pertussis
+258061,Pulmonary tularemia
+258180,Pneumonia caused by Gram negative bacteria
+258333,Salmonella pneumonia
+258335,Tuberculous fibrosis of lung
+258354,Pulmonary African histoplasmosis
+258458,Bacterial pleurisy with effusion
+258675,Tuberculous pleurisy in primary progressive tuberculosis
+258684,Pulmonary cryptococcosis
+259852,Staphylococcal pneumonia
+260026,Pulmonary actinomycosis
+260028,Post measles pneumonia
+260041,Candidiasis of lung
+260315,Tuberculosis of lung with cavitation
+260430,Pneumonia caused by Escherichia coli
+260630,"Tuberculosis of lung, bacteriological and histological examination not done"
+260936,Infiltrative lung tuberculosis
+261053,Pneumonia in aspergillosis
+261324,Pneumonia caused by Streptococcus
+261495,Tuberculosis of pleura
+261774,"Respiratory tuberculosis, not confirmed bacteriologically or histologically"
+26899,Tuberculous laryngitis
+31597,Acute laryngotracheitis
+31601,Acute laryngotracheitis with obstruction
+320651,Severe acute respiratory syndrome
+3661408,Pneumonia caused by SARS-CoV-2
+37203939,Bronchitis co-occurrent with wheeze
+37206139,Acute bronchitis co-occurrent with wheeze
+37310286,Infection of upper respiratory tract caused by SARS-CoV-2
+37394477,Influenza due to pandemic influenza virus
+37394478,Influenza due to seasonal influenza virus
+37394479,Influenza with pneumonia due to seasonal influenza virus
+4013413,Primary syphilis of tonsils
+4025165,Abscess of lung with pneumonia
+4026113,Hantavirus pulmonary syndrome
+4028970,Tracheobronchitis
+4032637,Tuberculous empyema
+4032765,Staphylococcal pleurisy with effusion
+4034608,Inhalational anthrax
+40383286,Pulmonary Mycobacterium avium complex infection
+4048190,Vincent's tonsillitis
+40482019,Inflammation of bronchus caused by Aspergillus
+40491451,Postoperative lower respiratory tract infection
+40491473,Recurrent lower respiratory tract infection
+4049797,Pulmonary nocardiosis
+4049965,Fungal pneumonia
+4050869,Atypical pneumonia
+4051338,Herpes simplex pneumonia
+4080451,Pharyngeal candidiasis
+4081994,Tropical pulmonary eosinophilia
+4084795,Tuberculous hydrothorax
+4085100,Viral upper respiratory tract infection
+4085253,Pneumococcal pleurisy with effusion
+4087427,Streptococcal sore throat with scarlatina
+4089507,Toxoplasma pneumonia
+4090099,Tonsillar aspergillosis
+4090539,"Tuberculous pleurisy, confirmed bacteriologically and histologically"
+4091167,"Tuberculosis of lung, bacteriologically and histologically negative"
+4092983,Rhinocerebral mucormycosis
+4093292,Viral pharyngoconjunctivitis
+4093414,Pneumococcal pleurisy
+4096917,Chronic pulmonary histoplasmosis
+4101263,Follicular tonsillitis
+4110027,Chronic infective rhinitis
+4110039,Pneumonia due to measles
+4110056,Chronic obstructive pulmonary disease with acute lower respiratory infection
+4110479,Recurrent upper respiratory tract infection
+4110481,Acute Moraxella catarrhalis bronchitis
+4110492,Recurrent sinusitis
+4110496,Lingular tonsillitis
+4110506,Pneumonia caused by pleuropneumonia-like organism
+4110509,Nocardial pneumonia
+4110510,Chickenpox pneumonia
+4112015,Acute streptococcal bronchitis
+4112341,Acute respiratory infections
+4112355,Acute fibrinous bronchitis
+4112357,Acute purulent bronchitis
+4112358,Acute pneumococcal bronchitis
+4112504,Caseous tonsillitis
+4112524,Acute exudative bronchiolitis
+4112655,Proteus pneumonia
+4112820,Legionella pneumonia
+4112822,Actinomycotic pneumonia
+4116487,Basal pneumonia
+4133224,Lobar pneumonia
+4135197,Hypostatic bronchopneumonia
+4136096,Furuncle of nasal septum
+4137435,Pneumonia in Q fever
+4137770,Invasive pulmonary aspergillosis
+4141120,Pyopneumothorax
+4141619,Pneumococcal lobar pneumonia
+4143092,Hospital acquired pneumonia
+4148204,Acute tracheobronchitis
+4150982,Staphylococcal pleurisy
+4166072,Pneumonia in typhoid fever
+4175297,Lower respiratory tract infection
+4181583,Upper respiratory infection
+4185761,Furuncle of nasal cavity
+4190647,Pneumocystosis pneumonia
+4195452,Aspiration pneumonia following procedure
+4198045,Isolated bronchial tuberculosis
+4200072,Secondary syphilis of pharynx
+4200891,Postoperative pneumonia
+4203768,Tuberculosis of nasal sinus
+4212727,Streptococcal tonsillitis
+4218560,Secondary syphilis of tonsil
+4219067,Carbuncle of nasal septum
+4230641,Chronic pansinusitis
+4232302,Catarrhal bronchitis
+4241693,Acute pulmonary histoplasmosis
+4245409,Pulmonary aspergillosis
+4251772,Tuberculosis of hilar lymph nodes
+4273095,Acute tracheitis without obstruction
+4273378,Interstitial pneumonia
+4293463,Community acquired pneumonia
+4299862,Pneumonia caused by Histoplasma capsulatum
+4307774,Acute lower respiratory tract infection
+4309106,Aspiration pneumonia
+4310964,Hypostatic pneumonia
+4312602,Laryngotracheobronchitis
+4321232,Streptococcal pleurisy with effusion
+4321233,Viral epiglottitis
+4322625,Gangrenous pneumonia
+4345712,Fusobacterial necrotizing tonsillitis
+435186,Disease caused by Rhinovirus
+437222,Respiratory syncytial virus infection
+437486,Anterior nasal diphtheria
+437903,Acute tracheitis
+438063,Rhinoscleroma
+438680,Laryngeal diphtheria
+439851,Chronic adenoiditis
+440431,Pneumonia caused by Mycoplasma pneumoniae
+441321,Chronic nasopharyngitis
+443747,Acute laryngotracheitis without obstruction
+443757,Cellulitis of pharynx
+444294,Syphilis of lung
+45763768,Isolated tracheobronchial tuberculosis
+45771090,Respiratory tuberculosis
