@@ -44,11 +44,6 @@ cdm$nco_find <- cdm$csdmard_study_cohorts |>
 
 if (exists("monitoring_only") && isTRUE(monitoring_only)) {
 
-  stopifnot(
-    "blood_test_monitoring" %in% names(cdm),
-    "tte_study_matched_2y" %in% names(cdm),
-    "tte_study_matched_5y" %in% names(cdm)
-  )
 
   # Monitoring specifications ----
   make_monitoring_specs <- function(periods) {

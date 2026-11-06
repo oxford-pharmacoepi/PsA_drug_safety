@@ -46,30 +46,7 @@ source(here("analyses", "featureExtraction.R"))
 logMessage("Match cohorts")
 source(here("analyses", "matching.R"))
 
-
-# Attach blood-test monitoring cohort (CPRD GOLD) ----
-
-logMessage("Attach blood-test monitoring cohort")
-
-con <- CDMConnector::cdmCon(cdm)
-
-stopifnot(
-  DBI::dbExistsTable(
-    con,
-    DBI::Id(
-      schema = "results",
-      table = "av_av_blood_test_monitoring"
-    )
-  )
-)
-
-monitoring_table <- dplyr::tbl(
-  con,
-  dbplyr::in_schema(
-    "results",
-    "av_av_blood_test_monitoring"
-  )
-)
+####REVIEW BELOW AND ?? INCLUDE SOMEWHERE ELSE???
 
 monitoring_cdm_table <- omopgenerics::newCdmTable(
   table = monitoring_table,
