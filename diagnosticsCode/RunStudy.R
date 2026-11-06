@@ -20,47 +20,16 @@ source(here("Cohorts", "instanstiateCohorts.R"))
 # Run PhenotypeR ----
 logMessage("Run PhenotypeR")
 
-# PsA and outcome phenotypes ----
-psa_outcome_ids <- omopgenerics::settings(
-  cdm$phenotype_diagnostics_all
-) |>
-  dplyr::filter(
-    cohort_name %in% omopgenerics::toSnakeCase(
-      c("psa_specific", names(codelist_outcomes))
-    )
-  ) |>
-  dplyr::pull(cohort_definition_id)
+# PsA and outcomes ----
 
-# Comorbidity and drug phenotypes ----
-comorbidity_drug_ids <- omopgenerics::settings(
-  cdm$phenotype_diagnostics_all
-) |>
-  dplyr::filter(
-    cohort_name %in% omopgenerics::toSnakeCase(
-      c(
-        names(codelist_comorbidities),
-        "methotrexate",
-        "sulfasalazine"
-      )
-    )
-  ) |>
-  dplyr::pull(cohort_definition_id)
-
-# Check selected phenotypes ----
-cat("PsA and outcomes:", length(psa_outcome_ids), "\n")
-cat("Comorbidities and drugs:", length(comorbidity_drug_ids), "\n")
-if (length(psa_outcome_ids) != 24 ||
-    length(comorbidity_drug_ids) != 29) {
-  stop("Phenotype selection incomplete - check cohort names")
-}
-
-
-# PsA and outcomes: Achilles, orphan and cohort code use
 results_psa_outcomes <- PhenotypeR::phenotypeDiagnostics(
   cohort = cdm$phenotype_diagnostics_all,
   databaseDiagnostics = list(),
   codelistDiagnostics = list(
-    cohortId = psa_outcome_ids,
+    cohortId = c(
+      "psa_specific",
+      omopgenerics::toSnakeCase(names(codelist_outcomes))
+    ),
     achillesCodeUse = TRUE,
     orphanCodeUse = TRUE,
     cohortCodeUse = TRUE
@@ -72,12 +41,17 @@ results_psa_outcomes <- PhenotypeR::phenotypeDiagnostics(
   )
 )
 
-# Comorbidities and MTX/SSZ: Achilles and orphan code use
+
+# Comorbidities and csDMARDs ----
+
 results_comorbidities_drugs <- PhenotypeR::phenotypeDiagnostics(
   cohort = cdm$phenotype_diagnostics_all,
   databaseDiagnostics = NULL,
   codelistDiagnostics = list(
-    cohortId = comorbidity_drug_ids,
+    cohortId = c(
+      omopgenerics::toSnakeCase(names(codelist_comorbidities)),
+      names(codelist_drugs)
+    ),
     achillesCodeUse = TRUE,
     orphanCodeUse = TRUE,
     cohortCodeUse = FALSE
@@ -93,17 +67,12 @@ results_comorbidities_drugs <- PhenotypeR::phenotypeDiagnostics(
 
 # Export results ----
 
-exportSummarisedResult(
-  results_psa_outcomes,
-  minCellCount = minCellCount,
-  fileName = "phenotyper_psa_outcomes_{cdm_name}_{date}.csv",
-  path = here("Results")
-)
+results <- bind(results_psa_outcomes, results_comorbidities_drugs)
 
 exportSummarisedResult(
-  results_comorbidities_drugs,
+  results,
   minCellCount = minCellCount,
-  fileName = "phenotyper_comorbidities_drugs_{cdm_name}_{date}.csv",
+  fileName = "phenotyper_psa_drug_safety_{cdm_name}_{date}.csv",
   path = here("Results")
 )
 
