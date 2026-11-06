@@ -1,0 +1,10 @@
+[2026-11-06 12:36:16] - Log file created
+[2026-11-06 12:36:16] - Database diagnostics - getting CDM Snapshot
+[2026-11-06 12:36:17] - Database diagnostics - summarising person table
+[2026-11-06 12:36:27] - Database diagnostics - summarising observation period
+[2026-11-06 12:36:41] - Exporting log file
+[2026-11-06 12:36:45] - Codelist diagnostics - index event breakdown
+[2026-11-06 12:43:40] - Codelist diagnostics - achilles code counts
+[2026-11-06 12:44:56] - Codelist diagnostics - orphan concepts
+[2026-11-06 12:49:07] - Exporting log file
+[2026-11-06 12:49:09] - Exporting log file
