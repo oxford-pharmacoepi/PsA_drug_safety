@@ -67,7 +67,7 @@ results_comorbidities_drugs <- PhenotypeR::phenotypeDiagnostics(
 
 # Export results ----
 
-results <- bind(results_psa_outcomes, results_comorbidities_drugs)
+results <- bind(results_psa_outcomes |> filterSettings(result_type != "summarise_log_file"), results_comorbidities_drugs |> filterSettings(result_type != "summarise_log_file"))
 
 exportSummarisedResult(
   results,
