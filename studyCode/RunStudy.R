@@ -43,40 +43,23 @@ source(here("analyses", "drugUtilisation.R"))
 logMessage("Extract features")
 source(here("analyses", "featureExtraction.R"))
 
+
+# Match cohorts ----
 logMessage("Match cohorts")
 source(here("analyses", "matching.R"))
 
-####REVIEW BELOW AND ?? INCLUDE SOMEWHERE ELSE???
+# Evaluate confounding ----
+logMessage("Evaluate confounding")
+source(here("analyses", "confounding.R"))
 
-monitoring_cdm_table <- omopgenerics::newCdmTable(
-  table = monitoring_table,
-  src = omopgenerics::cdmSource(cdm),
-  name = "blood_test_monitoring"
-)
+# Analyse follow-up ----
+logMessage("Analyse follow up")
+source(here("analyses", "followUp.R"))
 
-cdm[["blood_test_monitoring"]] <- monitoring_cdm_table
-
-blood_test_cohort_set <- tibble::tibble(
-  cohort_definition_id = c(1L, 2L, 3L),
-  cohort_name = c(
-    "fbc",
-    "lft",
-    "any_blood_test"
-  )
-)
-
-cdm$blood_test_monitoring <- omopgenerics::newCohortTable(
-  table = cdm$blood_test_monitoring,
-  cohortSetRef = blood_test_cohort_set,
-  cohortAttritionRef = NULL,
-  cohortCodelistRef = NULL
-)
-
-# Post-index blood-test monitoring characterisation
+# Post-index blood-test monitoring characterisation ----
 logMessage("Characterise blood-test monitoring")
 
 monitoring_only <- TRUE
-
 
 tryCatch(
   source(here("analyses", "cohortCharacteristics.R")),
@@ -87,11 +70,6 @@ tryCatch(
   }
 )
 
-logMessage("Evaluate confounding")
-source(here("analyses", "confounding.R"))
-
-logMessage("Analyse follow up")
-source(here("analyses", "followUp.R"))
 
 logMessage("Instantiating outcome cohorts")
 source(here("cohorts", "outcomeCohorts.R"))
