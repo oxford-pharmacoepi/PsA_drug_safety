@@ -35,6 +35,10 @@ cohortCharacterisation <- function(cohort, exitReason = FALSE) {
                window = c(-365, 0)
                )
       ),
+      cohortIntersectCount = list(
+        "Blood test monitoring" =
+          list(targetCohortTable="blood_test_monitoring", window = list(c(0,365), c(366,Inf)))
+      ),
       otherVariables = variables,
       estimates = estimates
     )

@@ -56,21 +56,6 @@ source(here("analyses", "confounding.R"))
 logMessage("Analyse follow up")
 source(here("analyses", "followUp.R"))
 
-# Post-index blood-test monitoring characterisation ----
-logMessage("Characterise blood-test monitoring")
-
-monitoring_only <- TRUE
-
-tryCatch(
-  source(here("analyses", "cohortCharacteristics.R")),
-  finally = {
-    if (exists("monitoring_only")) {
-      rm(monitoring_only)
-    }
-  }
-)
-
-
 logMessage("Instantiating outcome cohorts")
 source(here("cohorts", "outcomeCohorts.R"))
 
