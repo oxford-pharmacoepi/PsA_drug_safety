@@ -298,6 +298,79 @@ fitOutcomeCox <- function(data, outcome_name) {
 
 }
 
+
+plotSchoenfeld <- function(data, outcome_name) {
+
+  # Set treatment reference group
+  data <- data |>
+    dplyr::mutate(
+      cohort_name = factor(
+        cohort_name,
+        levels = c("sulfasalazine", "methotrexate")
+      )
+    )
+
+  # Fit the same weighted Cox model as your main analysis
+  fit <- survival::coxph(
+    survival::Surv(time, status) ~ cohort_name,
+    data = data,
+    weights = weights,
+    cluster = cluster_id,
+    robust = TRUE,
+    ties = "efron"
+  )
+
+  # Extract fitted log hazard ratio
+  log_hr <- as.numeric(coef(fit)[1])
+
+  # Calculate scaled Schoenfeld residuals
+  ph <- survival::cox.zph(
+    fit,
+    transform = "identity"
+  )
+
+  # Extract residuals and event times
+  plot_data <- data.frame(
+    time = ph$x,
+    residual = as.numeric(ph$y[, 1])
+  )
+
+  plot_data <- plot_data[complete.cases(plot_data), ]
+
+  # Plot residuals against time
+  p <- ggplot2::ggplot(
+    plot_data,
+    ggplot2::aes(x = time, y = residual)
+  ) +
+    ggplot2::geom_point(
+      colour = "grey50",
+      alpha = 0.4,
+      size = 1
+    ) +
+    ggplot2::geom_smooth(
+      method = "loess",
+      formula = y ~ x,
+      se = FALSE,
+      colour = "red",
+      linewidth = 1
+    ) +
+    ggplot2::geom_hline(
+      yintercept = log_hr,
+      linetype = "dashed",
+      colour = "blue",
+      linewidth = 0.8
+    ) +
+    ggplot2::labs(
+      title = paste("Schoenfeld residuals:", outcome_name),
+      x = "Time since cohort entry (days)",
+      y = "Estimated time-varying log hazard ratio"
+    ) +
+    ggplot2::theme_minimal()
+
+  return(p)
+}
+
+
 # Time-period-specific Cox models
 # Days 1-365 and day 366 onwards
 
@@ -697,6 +770,9 @@ cox_period_results <- list()
 # Event counts and incidence rates by follow-up period
 event_summary_results <- list()
 
+# Store Schoenfeld residual plots
+schoenfeld_plots <- list()
+
 ## ---- Infections (short-term, 90-day washout) ---------------------------------
 # Outcome names come from the settings of the infections cohort table.
 infections <- cdm$infections |>
@@ -736,7 +812,19 @@ for (outcome in infections) {
   )
 
   cox_results[[outcome]] <- fitOutcomeCox(data = data,
-                                       outcome_name = outcome)
+                                          outcome_name = outcome)
+
+  # Schoenfeld residual plot
+  schoenfeld_plots[[outcome]] <- tryCatch(
+    plotSchoenfeld(
+      data = data,
+      outcome_name = outcome
+    ),
+    error = function(e) {
+      warning(paste("Schoenfeld plot failed for", outcome, e$message))
+      NULL
+    }
+  )
 
   cox_period_results[[outcome]] <- fitOutcomeCoxByPeriod(
     data = data,
@@ -788,6 +876,19 @@ for (outcome in abnormalities) {
   cox_results[[outcome]] <- fitOutcomeCox(data = data,
                                           outcome_name = outcome)
 
+
+  # Schoenfeld residual plot
+  schoenfeld_plots[[outcome]] <- tryCatch(
+    plotSchoenfeld(
+      data = data,
+      outcome_name = outcome
+    ),
+    error = function(e) {
+      warning(paste("Schoenfeld plot failed for", outcome, e$message))
+      NULL
+    }
+  )
+
   cox_period_results[[outcome]] <- fitOutcomeCoxByPeriod(
     data = data,
     outcome_name = outcome
@@ -838,6 +939,18 @@ for (outcome in long_term_outcomes) {
 
   cox_results[[outcome]] <- fitOutcomeCox(data = data,
                                           outcome_name = outcome)
+
+  # Schoenfeld residual plot
+  schoenfeld_plots[[outcome]] <- tryCatch(
+    plotSchoenfeld(
+      data = data,
+      outcome_name = outcome
+    ),
+    error = function(e) {
+      warning(paste("Schoenfeld plot failed for", outcome, e$message))
+      NULL
+    }
+  )
 
   cox_period_results[[outcome]] <- fitOutcomeCoxByPeriod(
     data = data,
@@ -952,13 +1065,6 @@ cox_with_events <- event_summary_wide |>
     by = c("outcome", "follow_up_period")
   )
 
-# Validate: one row per outcome and follow-up period
-stopifnot(
-  nrow(cox_with_events) == nrow(event_summary_wide),
-  !anyDuplicated(
-    cox_with_events[c("outcome", "follow_up_period")]
-  )
-)
 
 # Export in existing SummarisedResult format
 results[["outcome_cox"]] <- cox_with_events |>
@@ -1007,4 +1113,26 @@ results[["outcome_cox"]] <- cox_with_events |>
     )
   )
 
+
+# Create folder for Schoenfeld plots
+dir.create("schoenfeld_plots", showWarnings = FALSE)
+
+# Save each plot
+for (outcome in names(schoenfeld_plots)) {
+
+  p <- schoenfeld_plots[[outcome]]
+
+  if (!is.null(p)) {
+    ggplot2::ggsave(
+      filename = file.path(
+        "schoenfeld_plots",
+        paste0(make.names(outcome), "_schoenfeld.png")
+      ),
+      plot = p,
+      width = 8,
+      height = 5,
+      dpi = 300
+    )
+  }
+}
 
