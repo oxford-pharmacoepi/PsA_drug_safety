@@ -17,7 +17,7 @@ cdm$tte_study_matched <- cdm$tte_study |>
 # Matched cohort characterisation ----
 
 res <- cdm$tte_study_matched |>
-  cohortCharacterisation(exitReason = TRUE)
+  cohortCharacterisation(exitReason = TRUE, bloodTests = TRUE)
 
 sets <- settings(res) |>
   mutate(matching = "after_matching")

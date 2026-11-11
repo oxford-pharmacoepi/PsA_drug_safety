@@ -333,8 +333,8 @@ cdm <- bind(
 )
 
 
-# ============================================================
-# Blood-test monitoring analysis
+
+# Blood-test monitoring analysis ----
 # CPRD GOLD: MTX versus SSZ
 #
 # Follow-up: 2 years
@@ -345,7 +345,7 @@ cdm <- bind(
 #   LFT-related measurement dates
 #
 # Includes participants with zero recorded tests
-# ============================================================
+
 
 omopgenerics::logMessage("Blood-test monitoring analysis")
 
@@ -388,5 +388,5 @@ lft_concepts <- unique(as.integer(
 
 ######Creating blood test monitoring cohort-------------
 
-cdm$blood_test_monitoring <- conceptCohort(cdm, conceptSet = list(fbc=fbc_concepts, lft=lft_concepts), name="blood_test_monitoring", subsetCohort = "tte_study_matched") |>
+cdm$blood_test_monitoring <- conceptCohort(cdm, conceptSet = list("fbc"=fbc_concepts, "lft"=lft_concepts), name="blood_test_monitoring", subsetCohort = "tte_study_matched") |>
   unionCohorts(keepOriginalCohorts = TRUE, cohortName = "any_blood_test")

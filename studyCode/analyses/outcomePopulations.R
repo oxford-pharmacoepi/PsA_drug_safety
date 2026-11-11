@@ -47,22 +47,18 @@ createOutcomePopulation <- function(
 ) {
 
   # Name of the washout flag column, e.g. "<outcome>_washout"
-  washout_name <- paste0(
-    outcome_name,
-    "_washout"
-  )
+  washout_name <- paste0(outcome_name, "_washout")
 
   # Name of the table this function creates, e.g. "<outcome>_population".
-  # Note: this is an R variable and is different from the `cohort_name`
-  # column in the data (SSZ / MTX).
-  cohort_name <- paste0(outcome_name, "_population")
+  # (Not to be confused with the `cohort_name` column in the data, which holds
+  # "sulfasalazine" / "methotrexate".)
+  table_name <- paste0(outcome_name, "_population")
 
 
   # ---- Step 1: flag prior outcome in the washout window ----------------------
   # Adds a 0/1 column (`washout_name`) that is 1 when the patient had the
-  # outcome between `washout_window[1]` and `washout_window[2]` days around
-  # cohort_start_date. The result is written to a new table `cohort_name`.
-  cdm[[cohort_name]] <- cohort |>
+  # outcome in the washout window around cohort_start_date.
+  cdm[[table_name]] <- cohort |>
     PatientProfiles::addCohortIntersectFlag(
       targetCohortTable = target_cohort_table,
       targetCohortId = outcome_name,
@@ -72,70 +68,68 @@ createOutcomePopulation <- function(
       window = washout_window,
       nameStyle = washout_name,
       type = "numeric",
-      name = cohort_name
+      name = table_name
     )
 
 
-  # ---- Step 2: identify clusters where the SSZ patient fails the washout -----
+  # ---- Step 2: clusters where the SSZ patient fails the washout --------------
   # If the treated patient is not at risk of a first event, the whole matched
   # set is unusable, so collect the cluster IDs to remove entirely.
-  ssz_clusters_to_exclude <- cdm[[cohort_name]] |>
-    dplyr::filter(
+  ssz_clusters_to_exclude <- cdm[[table_name]] |>
+    filter(
       .data$cohort_name == "sulfasalazine",
       .data[[washout_name]] == 1
     ) |>
-    dplyr::distinct(cluster_id) |>
-    dplyr::pull(cluster_id)
+    distinct(cluster_id) |>
+    pull(cluster_id)
 
 
-  # ---- Step 3: apply the exclusions -------------------------------------------
+  # ---- Step 3: apply the exclusions ------------------------------------------
   # (a) drop clusters whose SSZ patient had a prior outcome
   # (b) drop individual MTX patients with a prior outcome
-
   if (length(ssz_clusters_to_exclude) > 0) {
-    cdm[[cohort_name]] <- cdm[[cohort_name]] |>
-      dplyr::filter(!(.data$cluster_id %in% ssz_clusters_to_exclude))
+    cdm[[table_name]] <- cdm[[table_name]] |>
+      filter(!(.data$cluster_id %in% ssz_clusters_to_exclude))
   }
-  cdm[[cohort_name]] <- cdm[[cohort_name]] |>
-    dplyr::filter(
+
+  cdm[[table_name]] <- cdm[[table_name]] |>
+    filter(
       !(
         .data$cohort_name == "methotrexate" &
           .data[[washout_name]] == 1
       )
     ) |>
-    compute(name = cohort_name)
+    compute(name = table_name)
 
 
-  # ---- Step 4: recompute matching weights on the remaining sets ---------------
-  # Count SSZ and MTX patients left in each cluster. The 1L / 0L inside
-  # if_else() is used because SQL Server cannot SUM a boolean (BIT) column.
+  # ---- Step 4: recompute matching weights on the remaining sets --------------
+  # Count SSZ and MTX patients left in each cluster. 1L / 0L inside if_else()
+  # is used because SQL Server cannot SUM a boolean (BIT) column.
   # Then:
   #   - drop clusters with no SSZ patient or no MTX patient left
   #   - SSZ weight = 1; MTX weight = n_ssz / n_mtx (= 1 / n_mtx).
   #     as.numeric() avoids integer division in SQL Server.
   #   - remove the helper columns
-  cdm[[cohort_name]] <- cdm[[cohort_name]] |>
-    dplyr::group_by(cluster_id) |>
-    dplyr::mutate(
-      n_ssz = sum(dplyr::if_else(cohort_name == "sulfasalazine", 1L, 0L), na.rm = TRUE),
-      n_mtx = sum(dplyr::if_else(cohort_name == "methotrexate", 1L, 0L), na.rm = TRUE)
+  cdm[[table_name]] <- cdm[[table_name]] |>
+    group_by(cluster_id) |>
+    mutate(
+      n_ssz = sum(if_else(cohort_name == "sulfasalazine", 1L, 0L), na.rm = TRUE),
+      n_mtx = sum(if_else(cohort_name == "methotrexate", 1L, 0L), na.rm = TRUE)
     ) |>
-    dplyr::ungroup() |>
-    dplyr::filter(n_ssz > 0, n_mtx > 0) |>
-    dplyr::mutate(
-      weights = dplyr::if_else(
+    ungroup() |>
+    filter(n_ssz > 0, n_mtx > 0) |>
+    mutate(
+      weights = if_else(
         cohort_name == "sulfasalazine",
         1,
         as.numeric(n_ssz) / as.numeric(n_mtx)
       )
     ) |>
-    select(-any_of(c(washout_name,  "n_ssz", "n_mtx"))) |>
-    compute(name = cohort_name)
+    select(-any_of(c(washout_name, "n_ssz", "n_mtx"))) |>
+    compute(name = table_name)
 
-
-  return(cdm[[cohort_name]])
+  return(cdm[[table_name]])
 }
-
 
 #' Add follow-up time and an event indicator to an outcome population
 #'
@@ -151,16 +145,13 @@ createOutcomePopulationWithEvent <- function(
 ) {
 
   # Temporary column holding days to first event
-  event_name <- paste0(
-    outcome_name,
-    "_event"
-  )
+  event_name <- paste0(outcome_name, "_event")
 
   # Reuse the table name of the input so the table is overwritten in place
-  cohort_name <- tableName(cohort)
+  table_name <- tableName(cohort)
 
-  cohort  |>
-    # Days from index to the first outcome starting in [1, Inf) days after
+  cohort |>
+    # Days from index to the first outcome starting 1+ days after
     # cohort_start_date. `censorDate` ignores events after cohort_end_date,
     # so they come back as NA.
     PatientProfiles::addCohortIntersectDays(
@@ -172,7 +163,7 @@ createOutcomePopulationWithEvent <- function(
       nameStyle = event_name,
       order = "first",
       type = "numeric",
-      name = cohort_name
+      name = table_name
     ) |>
     collect() |>
     mutate(
@@ -182,7 +173,7 @@ createOutcomePopulationWithEvent <- function(
       time = if_else(
         !is.na(.data[[event_name]]),
         .data[[event_name]],
-        date_count_between(
+        clock::date_count_between(
           start = cohort_start_date,
           end = cohort_end_date,
           precision = "day"
@@ -192,6 +183,57 @@ createOutcomePopulationWithEvent <- function(
     select(-any_of(event_name))
 }
 
+# Incidence: events, person-years and rate (overall and by period)
+summariseIncidence <- function(data, outcome_name, overall_label, cut = 365) {
+
+  data <- data |>
+    filter(!is.na(time), !is.na(status), time > 0) |>
+    select(subject_id, cohort_name, time, status)
+
+  # Overall = a single interval starting at day 0
+  overall <- data |>
+    mutate(start = 0, follow_up_period = overall_label)
+
+  # By period = the same data split at day `cut`
+  by_period <- survival::survSplit(
+    data = data,
+    cut = cut,
+    start = "start",
+    end = "time",
+    event = "status",
+    episode = "interval"
+  ) |>
+    mutate(
+      follow_up_period = if_else(
+        interval == 1,
+        period_labels[["early"]],
+        period_labels[["late"]]
+      )
+    ) |>
+    select(-interval)
+
+  # One summary for everything
+  bind_rows(overall, by_period) |>
+    group_by(follow_up_period, cohort_name) |>
+    summarise(
+      n_subjects   = n_distinct(subject_id),
+      n_events     = sum(status == 1, na.rm = TRUE),
+      person_years = sum(time - start) / 365.25,
+      .groups = "drop"
+    ) |>
+    mutate(
+      outcome = outcome_name,
+      incidence_per_1000_py = if_else(
+        person_years > 0,
+        n_events / person_years * 1000,
+        NA_real_
+      )
+    ) |>
+    select(
+      outcome, follow_up_period, cohort_name,
+      n_subjects, n_events, person_years, incidence_per_1000_py
+    )
+}
 
 # Kaplan-Meier survival analysis
 
@@ -201,15 +243,11 @@ createOutcomePopulationWithEvent <- function(
 # using the outcome-specific matching weights.
 #
 
-
 fitOutcomeSurvival <- function(data, outcome_name) {
 
   data <- data |>
     mutate(
-      cohort_name = factor(
-        cohort_name,
-        levels = c("sulfasalazine", "methotrexate")
-      )
+      cohort_name = factor(cohort_name, levels = c("sulfasalazine", "methotrexate"))
     )
 
   km_fit <- survival::survfit(
@@ -218,7 +256,7 @@ fitOutcomeSurvival <- function(data, outcome_name) {
     weights = weights
   )
   s <- summary(km_fit)
-  treatment_vec <- sub("&.*$", "", stringr::str_replace(s$strata , "^cohort_name=", ""))
+  treatment_vec <- sub("&.*$", "", stringr::str_replace(s$strata, "^cohort_name=", ""))
 
   tibble(
     time = s$time,
@@ -227,163 +265,69 @@ fitOutcomeSurvival <- function(data, outcome_name) {
     upper_survival = s$upper,
     treatment = treatment_vec
   ) |>
-    mutate(
-      outcome = outcome_name
-    )
-
+    mutate(outcome = outcome_name)
 }
-
 
 # Overall Cox model
 
 
-fitOutcomeCox <- function(data, outcome_name) {
+fitOutcomeCox <- function(data, outcome_name, overall_label) {
 
   data <- data |>
     mutate(
-      cohort_name = factor(
-        cohort_name,
-        levels = c(
-          "sulfasalazine",
-          "methotrexate"
-        )
-      )
+      cohort_name = factor(cohort_name, levels = c("sulfasalazine", "methotrexate"))
     )
 
-  fit <- survival::coxph(
-    survival::Surv(time, status) ~ cohort_name,
-    data = data,
-    weights = weights,
-    cluster = cluster_id,
-    robust = TRUE,
-    ties = "efron"
+  fit <- tryCatch(
+    survival::coxph(
+      survival::Surv(time, status) ~ cohort_name,
+      data = data,
+      weights = weights,
+      cluster = cluster_id,
+      robust = TRUE,
+      ties = "efron"
+    ),
+    error = function(e) NULL
   )
 
   if (is.null(fit) ||
       sum(fit$nevent) == 0 ||
-      all(is.na(fit$coefficients))) return(tibble::tibble())
+      all(is.na(fit$coefficients))) return(tibble())
 
   s <- summary(fit)
 
-  hr <- s$conf.int[1, "exp(coef)"]
-  lower <- s$conf.int[1, "lower .95"]
-  upper <- s$conf.int[1, "upper .95"]
-  p <- s$coefficients[1, "Pr(>|z|)"]
-  se <- s$coefficients[1, "robust se"]
-  comparator <- sub("&.*$", "", stringr::str_replace(rownames(s$coefficients)  , "^cohort_name", ""))
-  reference <- if(comparator == "methotrexate") "sulfasalazine" else "methotrexate"
+  comparator <- sub("&.*$", "", stringr::str_replace(rownames(s$coefficients), "^cohort_name", ""))
+  reference  <- if (comparator == "methotrexate") "sulfasalazine" else "methotrexate"
 
+  # Test of the proportional hazards assumption
   ph_p <- tryCatch(
-    unname(
-      survival::cox.zph(fit)$table[
-        "cohort_name", "p"
-      ]
-    ),
+    unname(survival::cox.zph(fit)$table["cohort_name", "p"]),
     error = function(e) NA_real_
   )
 
-
   tibble(
     outcome = outcome_name,
-    hazard_ratio = hr,
-    ci_lower = lower,
-    ci_upper = upper,
-    p_value = p,
-    robust_se = se,
+    hazard_ratio = s$conf.int[1, "exp(coef)"],
+    ci_lower = s$conf.int[1, "lower .95"],
+    ci_upper = s$conf.int[1, "upper .95"],
+    p_value = s$coefficients[1, "Pr(>|z|)"],
+    robust_se = s$coefficients[1, "robust se"],
     ph_p_value = ph_p,
     comparator = comparator,
     reference = reference,
-    follow_up_period = "overall"
-)
-
+    follow_up_period = overall_label
+  )
 }
 
 
-plotSchoenfeld <- function(data, outcome_name) {
-
-  # Set treatment reference group
-  data <- data |>
-    dplyr::mutate(
-      cohort_name = factor(
-        cohort_name,
-        levels = c("sulfasalazine", "methotrexate")
-      )
-    )
-
-  # Fit the same weighted Cox model as your main analysis
-  fit <- survival::coxph(
-    survival::Surv(time, status) ~ cohort_name,
-    data = data,
-    weights = weights,
-    cluster = cluster_id,
-    robust = TRUE,
-    ties = "efron"
-  )
-
-  # Extract fitted log hazard ratio
-  log_hr <- as.numeric(coef(fit)[1])
-
-  # Calculate scaled Schoenfeld residuals
-  ph <- survival::cox.zph(
-    fit,
-    transform = "identity"
-  )
-
-  # Extract residuals and event times
-  plot_data <- data.frame(
-    time = ph$x,
-    residual = as.numeric(ph$y[, 1])
-  )
-
-  plot_data <- plot_data[complete.cases(plot_data), ]
-
-  # Plot residuals against time
-  p <- ggplot2::ggplot(
-    plot_data,
-    ggplot2::aes(x = time, y = residual)
-  ) +
-    ggplot2::geom_point(
-      colour = "grey50",
-      alpha = 0.4,
-      size = 1
-    ) +
-    ggplot2::geom_smooth(
-      method = "loess",
-      formula = y ~ x,
-      se = FALSE,
-      colour = "red",
-      linewidth = 1
-    ) +
-    ggplot2::geom_hline(
-      yintercept = log_hr,
-      linetype = "dashed",
-      colour = "blue",
-      linewidth = 0.8
-    ) +
-    ggplot2::labs(
-      title = paste("Schoenfeld residuals:", outcome_name),
-      x = "Time since cohort entry (days)",
-      y = "Estimated time-varying log hazard ratio"
-    ) +
-    ggplot2::theme_minimal()
-
-  return(p)
-}
-
-
-# Time-period-specific Cox models
-# Days 1-365 and day 366 onwards
-
-
+# Cox models by period: days 1-365 and day 366 onwards
 fitOutcomeCoxByPeriod <- function(data, outcome_name) {
 
   data <- data |>
-    dplyr::mutate(
-      cohort_name = factor(
-        cohort_name,
-        levels = c("sulfasalazine", "methotrexate")
-      )
+    mutate(
+      cohort_name = factor(cohort_name, levels = c("sulfasalazine", "methotrexate"))
     )
+
   # Split follow-up at day 365
   split_data <- survival::survSplit(
     data = data,
@@ -397,9 +341,7 @@ fitOutcomeCoxByPeriod <- function(data, outcome_name) {
   fit_period <- function(period_id, period_label) {
 
     d <- split_data |>
-      dplyr::filter(interval == period_id)
-
-
+      filter(interval == period_id)
 
     fit <- tryCatch(
       survival::coxph(
@@ -415,125 +357,87 @@ fitOutcomeCoxByPeriod <- function(data, outcome_name) {
 
     if (is.null(fit) ||
         sum(fit$nevent) == 0 ||
-        all(is.na(fit$coefficients))) return(tibble::tibble())
+        all(is.na(fit$coefficients))) return(tibble())
 
     s <- summary(fit)
-    hr <- s$conf.int[1, "exp(coef)"]
-    lower <- s$conf.int[1, "lower .95"]
-    upper <- s$conf.int[1, "upper .95"]
-    p <- s$coefficients[1, "Pr(>|z|)"]
-    se <- s$coefficients[1, "robust se"]
-    follow_up_period = period_label
-    comparator <- sub("&.*$", "", stringr::str_replace(rownames(s$coefficients)  , "^cohort_name", ""))
-    reference <- if(comparator == "methotrexate") "sulfasalazine" else "methotrexate"
+
+    comparator <- sub("&.*$", "", stringr::str_replace(rownames(s$coefficients), "^cohort_name", ""))
+    reference  <- if (comparator == "methotrexate") "sulfasalazine" else "methotrexate"
 
     tibble(
       outcome = outcome_name,
-      hazard_ratio = hr,
-      ci_lower = lower,
-      ci_upper = upper,
-      p_value = p,
-      robust_se = se,
+      hazard_ratio = s$conf.int[1, "exp(coef)"],
+      ci_lower = s$conf.int[1, "lower .95"],
+      ci_upper = s$conf.int[1, "upper .95"],
+      p_value = s$coefficients[1, "Pr(>|z|)"],
+      robust_se = s$coefficients[1, "robust se"],
       comparator = comparator,
       reference = reference,
-      follow_up_period = follow_up_period
+      follow_up_period = period_label
     )
-
-
-
   }
 
-  dplyr::bind_rows(
-    fit_period(1, "1-365 days"),
-    fit_period(2, "366 days to end of follow-up")
+  bind_rows(
+    fit_period(1, period_labels[["early"]]),
+    fit_period(2, period_labels[["late"]])
   )
 }
 
 
-# ============================================================
-# Descriptive event counts and incidence rates by period
-# ============================================================
+# Schoenfeld residual plot (checks the proportional hazards assumption)
 
-summariseOutcomeEventsByPeriod <- function(data, outcome_name) {
+plotSchoenfeld <- function(data, outcome_name) {
 
   data <- data |>
-    dplyr::filter(
-      !is.na(time),
-      !is.na(status),
-      time > 0
+    mutate(
+      cohort_name = factor(cohort_name, levels = c("sulfasalazine", "methotrexate"))
     )
 
-  # Split follow-up at day 365
-  split_data <- survival::survSplit(
+  # Same weighted Cox model as the main analysis
+  fit <- survival::coxph(
+    survival::Surv(time, status) ~ cohort_name,
     data = data,
-    cut = 365,
-    start = "start",
-    end = "time",
-    event = "status",
-    episode = "interval"
+    weights = weights,
+    cluster = cluster_id,
+    robust = TRUE,
+    ties = "efron"
   )
 
-  # Overall descriptive statistics
-  overall <- data |>
-    dplyr::group_by(cohort_name) |>
-    dplyr::summarise(
-      n_subjects = dplyr::n_distinct(subject_id),
-      n_events = sum(status == 1, na.rm = TRUE),
-      person_years = sum(time) / 365.25,
-      .groups = "drop"
-    ) |>
-    dplyr::mutate(
-      follow_up_period = "overall"
-    )
+  log_hr <- as.numeric(stats::coef(fit)[1])
 
-  # Period-specific descriptive statistics
-  by_period <- split_data |>
-    dplyr::group_by(interval, cohort_name) |>
-    dplyr::summarise(
-      n_subjects = dplyr::n_distinct(subject_id),
-      n_events = sum(status == 1, na.rm = TRUE),
-      person_years = sum(time - start) / 365.25,
-      .groups = "drop"
-    ) |>
-    dplyr::mutate(
-      follow_up_period = dplyr::if_else(
-        interval == 1,
-        "1-365 days",
-        "366 days to end of follow-up"
-      )
-    ) |>
-    dplyr::select(-interval)
+  # Scaled Schoenfeld residuals
+  ph <- survival::cox.zph(fit, transform = "identity")
 
-  dplyr::bind_rows(
-    overall,
-    by_period
-  ) |>
-    dplyr::mutate(
-      outcome = outcome_name,
-      incidence_per_1000_py = dplyr::if_else(
-        person_years > 0,
-        n_events / person_years * 1000,
-        NA_real_
-      )
-    ) |>
-    dplyr::select(
-      outcome,
-      follow_up_period,
-      cohort_name,
-      n_subjects,
-      n_events,
-      person_years,
-      incidence_per_1000_py
-    )
+  plot_data <- data.frame(
+    time = ph$x,
+    residual = as.numeric(ph$y[, 1])
+  )
+  plot_data <- plot_data[stats::complete.cases(plot_data), ]
+
+  ggplot2::ggplot(plot_data, ggplot2::aes(x = time, y = residual)) +
+    ggplot2::geom_point(colour = "grey50", alpha = 0.4, size = 1) +
+    ggplot2::geom_smooth(
+      method = "loess", formula = y ~ x, se = FALSE,
+      colour = "red", linewidth = 1
+    ) +
+    ggplot2::geom_hline(
+      yintercept = log_hr, linetype = "dashed",
+      colour = "blue", linewidth = 0.8
+    ) +
+    ggplot2::labs(
+      title = paste("Schoenfeld residuals:", outcome_name),
+      x = "Time since cohort entry (days)",
+      y = "Estimated time-varying log hazard ratio"
+    ) +
+    ggplot2::theme_minimal()
 }
 
 
 
-# ============================================================
+
 # Austin-based absolute risk differences
 # Overall, days 1-365, and day 366 onwards
 # Matched-set bootstrap 95% confidence intervals
-# ============================================================
 
 fitOutcomeARD <- function(
     data,
@@ -555,7 +459,7 @@ fitOutcomeARD <- function(
   )
 
   data <- data |>
-    dplyr::filter(
+    filter(
       !is.na(time),
       !is.na(status),
       !is.na(cohort_name),
@@ -566,7 +470,7 @@ fitOutcomeARD <- function(
       is.finite(weights),
       weights > 0
     ) |>
-    dplyr::mutate(
+    mutate(
       cohort_name = factor(
         as.character(cohort_name),
         levels = c("sulfasalazine", "methotrexate")
@@ -588,31 +492,31 @@ fitOutcomeARD <- function(
 
     if (start == 0) {
       interval_data <- d |>
-        dplyr::mutate(
+        mutate(
           interval_start = 0,
           interval_end = pmin(time, stop),
           interval_status = as.integer(
             status == 1 & time <= stop
           )
         ) |>
-        dplyr::filter(interval_end > interval_start)
+        filter(interval_end > interval_start)
     } else {
       interval_data <- d |>
-        dplyr::filter(time > start) |>
-        dplyr::mutate(
+        filter(time > start) |>
+        mutate(
           interval_start = start,
           interval_end = pmin(time, stop),
           interval_status = as.integer(
             status == 1 & time <= stop
           )
         ) |>
-        dplyr::filter(interval_end > interval_start)
+        filter(interval_end > interval_start)
     }
 
     if (
       nrow(interval_data) == 0 ||
       sum(interval_data$interval_status) == 0 ||
-      dplyr::n_distinct(interval_data$cohort_name) < 2
+      n_distinct(interval_data$cohort_name) < 2
     ) {
       return(c(
         risk_mtx = NA_real_,
@@ -693,7 +597,7 @@ fitOutcomeARD <- function(
 
     sampled <- cluster_ids[indices]
 
-    boot_data <- dplyr::bind_rows(
+    boot_data <- bind_rows(
       lapply(seq_along(sampled), function(i) {
 
         rows <- data[
@@ -734,7 +638,7 @@ fitOutcomeARD <- function(
   ci_lower <- apply(boot_rd, 2, get_ci, prob = 0.025)
   ci_upper <- apply(boot_rd, 2, get_ci, prob = 0.975)
 
-  tibble::tibble(
+  tibble(
     outcome = outcome_name,
     follow_up_period = periods,
     risk_mtx = unname(point[, "risk_mtx"]),
@@ -753,381 +657,192 @@ fitOutcomeARD <- function(
 
 # Main analysis ----
 
+period_labels <- c(
+  early   = "1-365 days",
+  late    = "366 days to end of follow-up"
+)
+
+# One list per result type. Each list gets one entry per outcome.
+incidence          <- list()   # events, person-years, incidence rate
+survival_results   <- list()   # Kaplan-Meier curves
+cox_results        <- list()   # overall hazard ratio
+cox_period_results <- list()   # hazard ratio by follow-up period
+schoenfeld_plots   <- list()   # proportional hazards check
 
 
-# Named list that collects one incidence table per outcome
-incidence <- list()
-
-# Store Kaplan-Meier survival results
-survival_results <- list()
-
-# Cox results
-cox_results <- list()
-
-# Cox results by time
-cox_period_results <- list()
-
-# Event counts and incidence rates by follow-up period
-event_summary_results <- list()
-
-# Store Schoenfeld residual plots
-schoenfeld_plots <- list()
-
-## ---- Infections (short-term, 90-day washout) ---------------------------------
-# Outcome names come from the settings of the infections cohort table.
+## Infections (short-term, 90-day washout) ---------------------------------
 infections <- cdm$infections |>
   settings() |>
   distinct(cohort_name) |>
   pull()
-
+follow_up_label <- "2 years"
 for (outcome in infections) {
-  # Build the at-risk population, then add follow-up time and status
+
   data <- createOutcomePopulation(
-    cohort = cdm$tte_study_matched_2y,   # matched cohort, 2-year follow-up
+    cohort = cdm$tte_study_matched_2y,     # matched cohort, 2-year follow-up
     target_cohort_table = "infections",
     outcome_name = outcome,
-    washout_window = c(-90, 0)           # no infection in the 90 days before index
+    washout_window = c(-90, 0)             # no infection in the 90 days before index
   ) |>
     createOutcomePopulationWithEvent(
       target_cohort_table = "infections",
       outcome_name = outcome
     )
 
-  # Incidence per cohort (SSZ vs MTX):
-  #   eligible_subjects : number of people at risk
-  #   event_count       : number with an event
-  #   person_years      : total follow-up, converted from days
-  #   incidence_10000   : events per 10,000 person-years
-  incidence[[outcome]] <- data |>
-    group_by(cohort_name) |>
-    summarise(number_subjects = n(),
-              event_count = sum(status),
-              person_years = sum(time)/365.25) |>
-    mutate(incidence_10000 = event_count / person_years * 10000)
-
-  # Kaplan-Meier survival analysis
-  survival_results[[outcome]] <- fitOutcomeSurvival(
-    data = data,
-    outcome_name = outcome
-  )
-
-  cox_results[[outcome]] <- fitOutcomeCox(data = data,
-                                          outcome_name = outcome)
-
-  # Schoenfeld residual plot
-  schoenfeld_plots[[outcome]] <- tryCatch(
-    plotSchoenfeld(
-      data = data,
-      outcome_name = outcome
-    ),
+  incidence[[outcome]]          <- summariseIncidence(data, outcome, follow_up_label)
+  survival_results[[outcome]]   <- fitOutcomeSurvival(data, outcome)
+  cox_results[[outcome]]        <- fitOutcomeCox(data, outcome, follow_up_label)
+  cox_period_results[[outcome]] <- fitOutcomeCoxByPeriod(data, outcome)
+  schoenfeld_plots[[outcome]]   <- tryCatch(
+    plotSchoenfeld(data, outcome),
     error = function(e) {
       warning(paste("Schoenfeld plot failed for", outcome, e$message))
       NULL
     }
   )
-
-  cox_period_results[[outcome]] <- fitOutcomeCoxByPeriod(
-    data = data,
-    outcome_name = outcome
-  )
-
-  # Event counts and incidence rates
-  event_summary_results[[outcome]] <-
-    summariseOutcomeEventsByPeriod(
-      data = data,
-      outcome_name = outcome
-    )
-
-
 }
 
 
-## ---- Abnormal blood tests (short-term, 365-day washout) ----------------------
+## Abnormal blood tests (short-term, 365-day washout) ----------------------
 abnormalities <- cdm$abnormal_blood_test |>
   settings() |>
   distinct(cohort_name) |>
   pull()
-
+follow_up_label <- "2 years"
 for (outcome in abnormalities) {
+
   data <- createOutcomePopulation(
     cohort = cdm$tte_study_matched_2y,
     target_cohort_table = "abnormal_blood_test",
     outcome_name = outcome,
-    washout_window = c(-365, 0)          # no abnormality in the year before index
+    washout_window = c(-365, 0)            # no abnormality in the year before index
   ) |>
     createOutcomePopulationWithEvent(
       target_cohort_table = "abnormal_blood_test",
       outcome_name = outcome
     )
 
-  incidence[[outcome]] <- data |>
-    group_by(cohort_name) |>
-    summarise(number_subjects = n(),
-              event_count = sum(status),
-              person_years = sum(time)/365.25) |>
-    mutate(incidence_10000 = event_count / person_years * 10000)
-
-  # Kaplan-Meier survival analysis
-  survival_results[[outcome]] <- fitOutcomeSurvival(
-    data = data,
-    outcome_name = outcome
-  )
-
-  cox_results[[outcome]] <- fitOutcomeCox(data = data,
-                                          outcome_name = outcome)
-
-
-  # Schoenfeld residual plot
-  schoenfeld_plots[[outcome]] <- tryCatch(
-    plotSchoenfeld(
-      data = data,
-      outcome_name = outcome
-    ),
+  incidence[[outcome]]          <- summariseIncidence(data, outcome, follow_up_label)
+  survival_results[[outcome]]   <- fitOutcomeSurvival(data, outcome)
+  cox_results[[outcome]]        <- fitOutcomeCox(data, outcome, follow_up_label)
+  cox_period_results[[outcome]] <- fitOutcomeCoxByPeriod(data, outcome)
+  schoenfeld_plots[[outcome]]   <- tryCatch(
+    plotSchoenfeld(data, outcome),
     error = function(e) {
       warning(paste("Schoenfeld plot failed for", outcome, e$message))
       NULL
     }
   )
-
-  cox_period_results[[outcome]] <- fitOutcomeCoxByPeriod(
-    data = data,
-    outcome_name = outcome
-  )
-
-  # Event counts and incidence rates
-  event_summary_results[[outcome]] <-
-    summariseOutcomeEventsByPeriod(
-      data = data,
-      outcome_name = outcome
-    )
-
-
 }
 
 
-## ---- Long-term outcomes (5-year cohort, any prior history excluded) ----------
+# Long-term outcomes (5-year cohort, any prior history excluded) ----------
 long_term_outcomes <- cdm$long_term_outcomes |>
   settings() |>
   distinct(cohort_name) |>
   pull()
-
+follow_up_label <- "5 years"
 for (outcome in long_term_outcomes) {
+
   data <- createOutcomePopulation(
-    cohort = cdm$tte_study_matched_5y,   # matched cohort, 5-year follow-up
+    cohort = cdm$tte_study_matched_5y,     # matched cohort, 5-year follow-up
     target_cohort_table = "long_term_outcomes",
     outcome_name = outcome,
-    washout_window = c(-Inf, 0)          # no prior occurrence at any time
+    washout_window = c(-Inf, 0)            # no prior occurrence at any time
   ) |>
     createOutcomePopulationWithEvent(
       target_cohort_table = "long_term_outcomes",
       outcome_name = outcome
     )
 
-
-  incidence[[outcome]] <- data |>
-    group_by(cohort_name) |>
-    summarise(number_subjects = n(),
-              event_count = sum(status),
-              person_years = sum(time)/365.25) |>
-    mutate(incidence_10000 = event_count / person_years * 10000)
-
-  # Kaplan-Meier survival analysis
-  survival_results[[outcome]] <- fitOutcomeSurvival(
-    data = data,
-    outcome_name = outcome
-  )
-
-  cox_results[[outcome]] <- fitOutcomeCox(data = data,
-                                          outcome_name = outcome)
-
-  # Schoenfeld residual plot
-  schoenfeld_plots[[outcome]] <- tryCatch(
-    plotSchoenfeld(
-      data = data,
-      outcome_name = outcome
-    ),
+  incidence[[outcome]]          <- summariseIncidence(data, outcome, follow_up_label)
+  survival_results[[outcome]]   <- fitOutcomeSurvival(data, outcome)
+  cox_results[[outcome]]        <- fitOutcomeCox(data, outcome, follow_up_label)
+  cox_period_results[[outcome]] <- fitOutcomeCoxByPeriod(data, outcome)
+  schoenfeld_plots[[outcome]]   <- tryCatch(
+    plotSchoenfeld(data, outcome),
     error = function(e) {
       warning(paste("Schoenfeld plot failed for", outcome, e$message))
       NULL
     }
   )
-
-  cox_period_results[[outcome]] <- fitOutcomeCoxByPeriod(
-    data = data,
-    outcome_name = outcome
-  )
-
-
-  # Event counts and incidence rates
-  event_summary_results[[outcome]] <-
-    summariseOutcomeEventsByPeriod(
-      data = data,
-      outcome_name = outcome
-    )
-
-
 }
 
-results[["outcome_incidence"]] <- bind_rows(incidence, .id = "outcome") |>
-  dplyr::mutate(
-    cdm_name = cdmName(cdm),
-    package_name = pkg_name,
-    package_version = pkg_version,
-    result_type = "outcome_incidence",
+
+
+# EXPORT ----
+
+outcome_info <- bind_rows(
+  tibble(outcome = infections,         outcome_group = "infection",           washout = "-90 to 0 days"),
+  tibble(outcome = abnormalities,      outcome_group = "abnormal blood test", washout = "-365 to 0 days"),
+  tibble(outcome = long_term_outcomes, outcome_group = "long-term outcome",   washout = "-Inf to 0 days")
+)
+
+## Helper: adds the standard columns and formats the table ----
+exportResult <- function(x, result_type, variable_name, group, additional, estimates) {
+
+  if (!"variable_level" %in% names(x)) x$variable_level <- NA_character_
+
+  x |>
+    left_join(outcome_info, by = "outcome") |>
+    mutate(
+      cdm_name        = cdmName(cdm),
+      package_name    = pkg_name,
+      package_version = pkg_version,
+      result_type     = result_type,
+      variable_name   = variable_name
+    ) |>
+    transformToSummarisedResult(
+      group      = group,
+      strata     = "outcome",
+      additional = additional,
+      estimates  = estimates,
+      settings   = c("result_type", "package_name", "package_version")
+    )
+}
+
+## Incidence: events, person-years and rate, overall and by period ----
+results[["outcome_incidence"]] <- bind_rows(incidence) |>
+  exportResult(
+    result_type   = "outcome_incidence",
     variable_name = "Incidence rate",
-    variable_level = NA_character_,
-    outcome_group = dplyr::case_when(
-      outcome %in% infections ~ "infection",
-      outcome %in% abnormalities ~ "abnormal blood test",
-      outcome %in% long_term_outcomes ~ "long-term outcome"
-    ),
-    washout = dplyr::case_when(
-      outcome_group == "infection" ~ "-90 to 0 days",
-      outcome_group == "abnormal blood test" ~ "-365 to 0 days",
-      outcome_group == "long-term outcome" ~ "-Inf to 0 days"
-    ),
-    follow_up = dplyr::case_when(
-      outcome_group %in% c("infection", "abnormal blood test") ~ "2 years",
-      outcome_group == "long-term outcome" ~ "5 years"
-    ),
-    .after = outcome
-  ) |>
-  transformToSummarisedResult(group = c("cohort_name"),
-                              strata = c("outcome"),
-                              additional = c("outcome_group", "washout", "follow_up"),
-                              estimates = c("number_subjects", "event_count", "person_years", "incidence_10000"),
-                              settings = c("result_type", "package_name", "package_version"))
+    group         = "cohort_name",
+    additional    = c("follow_up_period", "outcome_group", "washout"),
+    estimates     = c("n_subjects", "n_events", "person_years", "incidence_per_1000_py")
+  )
 
-
-
-results[["outcome_survival"]] <- bind_rows(survival_results, .id = "outcome") |>
-  dplyr::mutate(
-    cdm_name = cdmName(cdm),
-    package_name = pkg_name,
-    package_version = pkg_version,
-    result_type = "outcome_survival",
+## Survival: Kaplan-Meier curves ----
+results[["outcome_survival"]] <- bind_rows(survival_results) |>
+  mutate(variable_level = as.character(time)) |>
+  exportResult(
+    result_type   = "outcome_survival",
     variable_name = "Time",
-    variable_level = as.character(.data$time),
-    outcome_group = dplyr::case_when(
-      outcome %in% infections ~ "infection",
-      outcome %in% abnormalities ~ "abnormal blood test",
-      outcome %in% long_term_outcomes ~ "long-term outcome"
-    ),
-    .after = outcome
-  ) |>
-  transformToSummarisedResult(group = c("treatment"),
-                              strata = c("outcome"),
-                              additional = c("outcome_group"),
-                              estimates = c("survival", "lower_survival", "upper_survival"),
-                              settings = c("result_type", "package_name", "package_version"))
-
-
-# ============================================================
-# Export Cox HRs with participant numbers and event rates
-# ============================================================
-
-# Combine overall and time-period-specific Cox results
-cox_combined <- dplyr::bind_rows(
-  dplyr::bind_rows(unname(cox_results)),
-  dplyr::bind_rows(unname(cox_period_results))
-)
-
-# Combine event summaries
-event_summary_check <- dplyr::bind_rows(
-  event_summary_results
-)
-
-# Put MTX and SSZ statistics side by side
-event_summary_wide <- event_summary_check |>
-  dplyr::mutate(
-    cohort_name = dplyr::recode(
-      cohort_name,
-      "methotrexate" = "mtx",
-      "sulfasalazine" = "ssz"
-    )
-  ) |>
-  tidyr::pivot_wider(
-    id_cols = c(outcome, follow_up_period),
-    names_from = cohort_name,
-    values_from = c(
-      n_subjects,
-      n_events,
-      person_years,
-      incidence_per_1000_py
-    ),
-    names_glue = "{.value}_{cohort_name}"
+    group         = "treatment",
+    additional    = "outcome_group",
+    estimates     = c("survival", "lower_survival", "upper_survival")
   )
 
-# Join descriptive statistics with Cox results
-cox_with_events <- event_summary_wide |>
-  dplyr::left_join(
-    cox_combined,
-    by = c("outcome", "follow_up_period")
-  )
-
-
-# Export in existing SummarisedResult format
-results[["outcome_cox"]] <- cox_with_events |>
-  dplyr::mutate(
-    cdm_name = cdmName(cdm),
-    package_name = pkg_name,
-    package_version = pkg_version,
-    result_type = "outcome_cox",
+## Cox: hazard ratios, overall and by period ----
+results[["outcome_cox"]] <- bind_rows( bind_rows(cox_results),  bind_rows(cox_period_results)) |>
+  exportResult(
+    result_type   = "outcome_cox",
     variable_name = "Cox model",
-    variable_level = NA_character_,
-    outcome_group = dplyr::case_when(
-      outcome %in% infections ~ "infection",
-      outcome %in% abnormalities ~ "abnormal blood test",
-      outcome %in% long_term_outcomes ~ "long-term outcome"
-    ),
-    .after = outcome
-  ) |>
-  transformToSummarisedResult(
-    group = c("follow_up_period"),
-    strata = c("outcome"),
-    additional = c(
-      "outcome_group",
-      "comparator",
-      "reference"
-    ),
-    estimates = c(
-      "hazard_ratio",
-      "ci_lower",
-      "ci_upper",
-      "p_value",
-      "robust_se",
-      "ph_p_value",
-      "n_subjects_mtx",
-      "n_subjects_ssz",
-      "n_events_mtx",
-      "n_events_ssz",
-      "person_years_mtx",
-      "person_years_ssz",
-      "incidence_per_1000_py_mtx",
-      "incidence_per_1000_py_ssz"
-    ),
-    settings = c(
-      "result_type",
-      "package_name",
-      "package_version"
-    )
+    group         = "follow_up_period",
+    additional    = c("outcome_group", "comparator", "reference"),
+    estimates     = c("hazard_ratio", "ci_lower", "ci_upper", "p_value", "robust_se", "ph_p_value")
   )
 
 
-# Create folder for Schoenfeld plots
+## Save the Schoenfeld plots ----
 dir.create("schoenfeld_plots", showWarnings = FALSE)
 
-# Save each plot
 for (outcome in names(schoenfeld_plots)) {
 
   p <- schoenfeld_plots[[outcome]]
 
   if (!is.null(p)) {
     ggplot2::ggsave(
-      filename = file.path(
-        "schoenfeld_plots",
-        paste0(make.names(outcome), "_schoenfeld.png")
-      ),
+      filename = file.path("schoenfeld_plots", paste0(make.names(outcome), "_schoenfeld.png")),
       plot = p,
       width = 8,
       height = 5,
@@ -1135,4 +850,3 @@ for (outcome in names(schoenfeld_plots)) {
     )
   }
 }
-
