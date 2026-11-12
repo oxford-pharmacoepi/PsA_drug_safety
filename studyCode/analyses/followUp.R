@@ -100,25 +100,11 @@ cdm$tte_study_matched_2y <- cdm$tte_study_matched |>
     keepDateColumns = FALSE,
     returnReason = FALSE
   ) |>
+  inner_join(cdm$matched_data, by = c("subject_id" = "person_id")) |>
   compute(name = "tte_study_matched_2y")
 
+
 # Five-year matched follow-up ----
-
-cdm$tte_study_matched_5y <- cdm$tte_study_matched |>
-  padCohortEnd(
-    days = 7L,
-    name = "tte_study_matched_5y"
-  ) |>
-  mutate(
-    five_years = add_years(cohort_start_date, 5L)
-  ) |>
-  exitAtFirstDate(
-    dateColumns = c("cohort_end_date", "five_years"),
-    keepDateColumns = FALSE,
-    returnReason = FALSE
-  ) |>
-  compute(name = "tte_study_matched_5y")
-
 
 cdm$tte_study_matched_5y <- cdm$tte_study_matched |>
   padCohortEnd(days = 7L, name =  "tte_study_matched_5y") |>
