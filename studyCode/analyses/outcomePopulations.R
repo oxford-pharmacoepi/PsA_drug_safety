@@ -832,8 +832,8 @@ results[["outcome_cox"]] <- bind_rows( bind_rows(cox_results),  bind_rows(cox_pe
     estimates     = c("hazard_ratio", "ci_lower", "ci_upper", "p_value", "robust_se", "ph_p_value")
   )
 
-
 ## Save the Schoenfeld plots ----
+
 dir.create("schoenfeld_plots", showWarnings = FALSE)
 
 for (outcome in names(schoenfeld_plots)) {
@@ -841,12 +841,17 @@ for (outcome in names(schoenfeld_plots)) {
   p <- schoenfeld_plots[[outcome]]
 
   if (!is.null(p)) {
+
     ggplot2::ggsave(
-      filename = file.path("schoenfeld_plots", paste0(make.names(outcome), "_schoenfeld.png")),
+      filename = file.path(
+        "schoenfeld_plots",
+        paste0(make.names(outcome), "_schoenfeld.pdf")
+      ),
       plot = p,
+      device = "pdf",
       width = 8,
-      height = 5,
-      dpi = 300
+      height = 5
     )
+
   }
 }
