@@ -183,37 +183,42 @@ createOutcomePopulationWithEvent <- function(
     select(-any_of(event_name))
 }
 
-# Incidence: events, person-years and rate (overall and by period)
-summariseIncidence <- function(data, outcome_name, overall_label, cut = 365) {
+# Incidence: events, person-years and rate (overall, and optionally by period)
+summariseIncidence <- function(data, outcome_name, overall_label,
+                               byPeriod = TRUE, cut = 365) {
 
   data <- data |>
     filter(!is.na(time), !is.na(status), time > 0) |>
     select(subject_id, cohort_name, time, status)
 
   # Overall = a single interval starting at day 0
-  overall <- data |>
+  intervals <- data |>
     mutate(start = 0, follow_up_period = overall_label)
 
-  # By period = the same data split at day `cut`
-  by_period <- survival::survSplit(
-    data = data,
-    cut = cut,
-    start = "start",
-    end = "time",
-    event = "status",
-    episode = "interval"
-  ) |>
-    mutate(
-      follow_up_period = if_else(
-        interval == 1,
-        period_labels[["early"]],
-        period_labels[["late"]]
-      )
+  # By period = the same data split at day `cut` (only if requested)
+  if (byPeriod) {
+    period_data <- survival::survSplit(
+      data = data,
+      cut = cut,
+      start = "start",
+      end = "time",
+      event = "status",
+      episode = "interval"
     ) |>
-    select(-interval)
+      mutate(
+        follow_up_period = if_else(
+          interval == 1,
+          period_labels[["early"]],
+          period_labels[["late"]]
+        )
+      ) |>
+      select(-interval)
+
+    intervals <- bind_rows(intervals, period_data)
+  }
 
   # One summary for everything
-  bind_rows(overall, by_period) |>
+  intervals |>
     group_by(follow_up_period, cohort_name) |>
     summarise(
       n_subjects   = n_distinct(subject_id),
@@ -234,7 +239,6 @@ summariseIncidence <- function(data, outcome_name, overall_label, cut = 365) {
       n_subjects, n_events, person_years, incidence_per_1000_py
     )
 }
-
 # Kaplan-Meier survival analysis
 
 #
