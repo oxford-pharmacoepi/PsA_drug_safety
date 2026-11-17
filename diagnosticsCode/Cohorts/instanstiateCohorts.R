@@ -1,31 +1,93 @@
 
 # Import PsA codelist ----
-codelist_psa <- CodelistGenerator::importCodelist(
+codelist_psa <- omopgenerics::importCodelist(
   type = "csv",
-  path = here("Codelist"),
-  recursive = FALSE
+  path = here("Codelist")
 )
 
-# Import drug codelists ----
-codelist_drugs <- CodelistGenerator::importCodelist(
-  type = "csv",
-  path = here("Codelist", "drugs"),
-  recursive = FALSE
+
+
+# Import outcome codelists ----
+
+outcome_dirs <- unique(c(
+  here("Codelist", "outcomes"),
+  list.dirs(
+    here("Codelist", "outcomes"),
+    recursive = TRUE,
+    full.names = TRUE
+  )
+))
+
+# Only use folders containing CSV files
+outcome_dirs <- outcome_dirs[
+  vapply(
+    outcome_dirs,
+    function(folder) {
+      length(list.files(
+        folder,
+        pattern = "\\.csv$",
+        ignore.case = TRUE
+      )) > 0
+    },
+    logical(1)
+  )
+]
+
+# Import all outcome codelists
+codelist_outcomes <- do.call(
+  c,
+  lapply(outcome_dirs, function(folder) {
+    omopgenerics::importCodelist(
+      type = "csv",
+      path = folder
+    )
+  })
 )
 
-# Import outcome and comorbidity codelists ----
 
-codelist_outcomes <- CodelistGenerator::importCodelist(
-  type = "csv",
-  path = here("Codelist", "outcomes"),
-  recursive = TRUE
+
+
+
+
+
+# Import comorbidity codelists ----
+
+comorbidity_dirs <- unique(c(
+  here("Codelist", "comorbidities"),
+  list.dirs(
+    here("Codelist", "comorbidities"),
+    recursive = TRUE,
+    full.names = TRUE
+  )
+))
+
+# Only use folders containing CSV files
+comorbidity_dirs <- comorbidity_dirs[
+  vapply(
+    comorbidity_dirs,
+    function(folder) {
+      length(list.files(
+        folder,
+        pattern = "\\.csv$",
+        ignore.case = TRUE
+      )) > 0
+    },
+    logical(1)
+  )
+]
+
+# Import all comorbidity codelists
+codelist_comorbidities <- do.call(
+  c,
+  lapply(comorbidity_dirs, function(folder) {
+    omopgenerics::importCodelist(
+      type = "csv",
+      path = folder
+    )
+  })
 )
 
-codelist_comorbidities <- CodelistGenerator::importCodelist(
-  type = "csv",
-  path = here("Codelist", "comorbidities"),
-  recursive = TRUE
-)
+
 
 
 # csDMARD concept cohorts ----
