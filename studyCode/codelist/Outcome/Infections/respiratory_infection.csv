@@ -23,13 +23,11 @@ concept_id,concept_name
 260427,Common cold
 260754,Haemophilus influenzae pneumonia
 261326,Viral pneumonia
-320752,Influenza with non-respiratory manifestation
 433513,Acute epiglottitis with obstruction
 435840,Acute epiglottitis without obstruction
 436145,Pneumonia caused by respiratory syncytial virus
 439857,Parainfluenza virus pneumonia
 443449,Acute laryngitis with obstruction
-443775,Gangosa of yaws
 4035960,Acute bronchiolitis with bronchospasm
 4049240,Vincent's laryngitis
 4049964,Acute bacterial bronchitis
@@ -71,7 +69,6 @@ concept_id,concept_name
 4112359,Acute parainfluenza virus bronchitis
 4112521,Acute bronchitis caused by rhinovirus
 4112664,Influenza with laryngitis
-4112824,Influenza with gastrointestinal tract involvement
 4141503,Acute epiglottitis (non-streptococcal)
 4170143,Respiratory tract infection
 4173027,Acute laryngitis and/or tracheitis
@@ -82,13 +79,10 @@ concept_id,concept_name
 4226263,Pharyngitis
 4228816,Maxillary sinusitis
 4234533,Tonsillitis
-4241326,Laryngitis sicca
-4252885,Influenza with encephalopathy
 4266367,Influenza
 4270139,Subacute bronchitis
 4283893,Sinusitis
 4301383,Frontal sinusitis
-4319159,Influenza-like illness
 4329087,Acute rhinosinusitis
 40479600,Inflammation of larynx caused by virus
 40482061,Pneumonia caused by Human metapneumovirus
@@ -96,9 +90,7 @@ concept_id,concept_name
 40483537,Influenza caused by Influenza A virus
 40484544,"Influenza due to Influenza virus, type A, porcine"
 40484544,Influenza caused by Influenza A virus subtype H1N1
-44802950,Possible influenza due to Influenza A virus subtype H1N1
 44808497,Acute bacterial laryngitis
-44813193,Suspected Influenza A virus subtype H1N1 infection
 46273463,Upper respiratory tract infection caused by Influenza virus
 132932,Chronic ethmoidal sinusitis
 134661,Chronic sphenoidal sinusitis
@@ -127,13 +119,11 @@ concept_id,concept_name
 256023,Amebic lung abscess
 256622,Pulmonary disease caused by Mycobacteria
 256896,Tuberculosis of bronchus
-257012,Chronic sinusitis
 257315,Bacterial pneumonia
 257778,Pertussis
 258061,Pulmonary tularemia
 258180,Pneumonia caused by Gram negative bacteria
 258333,Salmonella pneumonia
-258335,Tuberculous fibrosis of lung
 258354,Pulmonary African histoplasmosis
 258458,Bacterial pleurisy with effusion
 258675,Tuberculous pleurisy in primary progressive tuberculosis
@@ -178,7 +168,6 @@ concept_id,concept_name
 4050869,Atypical pneumonia
 4051338,Herpes simplex pneumonia
 4080451,Pharyngeal candidiasis
-4081994,Tropical pulmonary eosinophilia
 4084795,Tuberculous hydrothorax
 4085100,Viral upper respiratory tract infection
 4085253,Pneumococcal pleurisy with effusion
@@ -215,7 +204,6 @@ concept_id,concept_name
 4116487,Basal pneumonia
 4133224,Lobar pneumonia
 4135197,Hypostatic bronchopneumonia
-4136096,Furuncle of nasal septum
 4137435,Pneumonia in Q fever
 4137770,Invasive pulmonary aspergillosis
 4141120,Pyopneumothorax
@@ -226,7 +214,6 @@ concept_id,concept_name
 4166072,Pneumonia in typhoid fever
 4175297,Lower respiratory tract infection
 4181583,Upper respiratory infection
-4185761,Furuncle of nasal cavity
 4190647,Pneumocystosis pneumonia
 4195452,Aspiration pneumonia following procedure
 4198045,Isolated bronchial tuberculosis
@@ -235,14 +222,11 @@ concept_id,concept_name
 4203768,Tuberculosis of nasal sinus
 4212727,Streptococcal tonsillitis
 4218560,Secondary syphilis of tonsil
-4219067,Carbuncle of nasal septum
 4230641,Chronic pansinusitis
-4232302,Catarrhal bronchitis
 4241693,Acute pulmonary histoplasmosis
 4245409,Pulmonary aspergillosis
 4251772,Tuberculosis of hilar lymph nodes
 4273095,Acute tracheitis without obstruction
-4273378,Interstitial pneumonia
 4293463,Community acquired pneumonia
 4299862,Pneumonia caused by Histoplasma capsulatum
 4307774,Acute lower respiratory tract infection
@@ -277,7 +261,6 @@ concept_id,concept_name
 4008269,Parainfluenza
 4010826,Peritonsillar cellulitis
 4028389,Infectious disease of lung
-4034024,Nasal vestibulitis
 40481087,Viral sinusitis
 4048489,Recurrent acute sinusitis
 4058712,Viral bronchitis
@@ -301,6 +284,5 @@ concept_id,concept_name
 4236311,Bilateral pneumonia
 4238808,Empyema of pleura
 4270490,Tracheitis
-4308280,Tuberculosis of mediastinum
 438967,Ornithosis
 619759,Rhinosinusitis
