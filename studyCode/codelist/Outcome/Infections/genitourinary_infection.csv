@@ -4,26 +4,17 @@ concept_id,concept_name
 193522,Acute prostatitis
 194081,Acute cystitis
 194571,Acute gonococcal prostatitis
-194687,Uterine inflammatory diseases excluding the cervix
 194863,Chronic gonococcal cervicitis
 195588,Cystitis
-195598,Chronic uterine inflammatory disease
-196162,Inflammatory disease of the uterus
 196163,Cervicitis and endocervicitis
-444078,Inflammation of cervix
-4056780,Acute uterine inflammatory disease
-4061209,Cervicitis with Nabothian cyst
 4078704,Acute cervicitis
 4127403,Chlamydial cervicitis
-4194792,Ectropion of cervix
 4266861,Tuberculous cervicitis
-4308278,Cervicitis with erosion
 192964,Infectious disorder of kidney
 193132,Chronic gonorrhea lower genitourinary tract
 193140,Acute gonococcal cystitis
 193699,Chronic gonococcal endometritis
 193955,Tuberculosis of kidney
-194685,Non-obstructive reflux-associated chronic pyelonephritis
 194997,Prostatitis
 195743,Diphtheritic cystitis
 196338,Chronic gonococcal cystitis
@@ -61,7 +52,6 @@ concept_id,concept_name
 4060295,Infections of kidney in pregnancy
 4060312,Infections of urethra in pregnancy
 4060954,Subacute pyometra
-4061049,Endocervicitis with Nabothian cyst
 4061203,Subacute endometritis
 4061204,Subacute endomyometritis
 4061205,Subacute myometritis
@@ -87,7 +77,6 @@ concept_id,concept_name
 4230796,Pyometra
 4261372,Tuberculous endometritis
 4269363,Chronic pyelonephritis
-4272466,Endocervicitis with erosion
 4273703,Chronic endometritis
 4280571,Acute pyelonephritis
 4290623,Tuberculous pyelitis
@@ -115,7 +104,6 @@ concept_id,concept_name
 4116490,Coliform urinary tract infection
 79732,Genitourinary chlamydia infection
 78073,Urogenital infection by Trichomonas vaginalis
-4277092,Diverticulitis of urinary bladder
 4034818,Calculous pyelonephritis
 4311853,Upper urinary tract infection
 4116491,Urinary tract infection caused by Escherichia coli
