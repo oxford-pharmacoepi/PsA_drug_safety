@@ -1,4 +1,4 @@
-cohortCharacterisation <- function(cohort, exitReason = FALSE) {
+cohortCharacterisation <- function(cohort, exitReason = FALSE, bloodTests = FALSE) {
 
   cohort <- cohort |> addCohortName()
 
@@ -15,26 +15,41 @@ cohortCharacterisation <- function(cohort, exitReason = FALSE) {
 
   variables <- colnames(joined)
   variables <- variables[!variables %in% c("subject_id", "cohort_definition_id", "cohort_start_date", "cohort_end_date", "cohort_name", "exit_reason"[!exitReason])]
-  comorbs <- variables[grepl("minf_to_0",variables)]
+  comorbs <- variables[grepl("minf_to_0", variables)]
   estimates <- rep(list(c("count", "percentage")), length(comorbs))
   names(estimates) <- comorbs
+
+  # Blood test monitoring is only included when requested
+  bloodTestCounts <- list()
+  if (bloodTests) {
+    bloodTestCounts <- list(
+      "Blood test monitoring [0, 365]" = list(
+        targetCohortTable = "blood_test_monitoring",
+        window = c(0, 365)
+      ),
+    "Blood test monitoring [366, Inf]" = list(
+      targetCohortTable = "blood_test_monitoring",
+      window = c(366, Inf)
+    )
+    )
+  }
+
   joined |>
     summariseCharacteristics(
       strata = list("year_group", "country", c("year_group", "country")),
       cohortIntersectFlag = list(
-
-
-        "Route" = list(targetCohortTable = "csdmard_by_route",
-                       window = c(0, 0)
-                       )
-
+        "Route" = list(
+          targetCohortTable = "csdmard_by_route",
+          window = c(0, 0)
+        )
       ),
       tableIntersectCount = list(
-        "GP visits [-365, 0]" =
-          list(tableName = "visit_occurrence",
-               window = c(-365, 0)
-               )
+        "GP visits [-365, 0]" = list(
+          tableName = "visit_occurrence",
+          window = c(-365, 0)
+        )
       ),
+      cohortIntersectCount = bloodTestCounts,
       otherVariables = variables,
       estimates = estimates
     )
