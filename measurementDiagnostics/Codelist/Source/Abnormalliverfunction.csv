@@ -1,3 +1,0 @@
-concept_id,concept_name,domain_id,vocabulary_id,concept_class_id,standard_concept,concept_code,valid_start_date,valid_end_date,invalid_reason,Abnormalliverfunction
-4248421,Abnormal bile secretion,Condition,SNOMED,Clinical Finding,S,73426008,31/01/2002,31/12/2099,NA,F
-4326594,Abnormal liver function,Condition,SNOMED,Clinical Finding,S,75183008,31/01/2002,31/12/2099,NA,T
