@@ -401,8 +401,63 @@ cdm$obesity <- cdm$obesity_combined |>
 cdm <- bind(cdm$com_cohort, cdm$obesity, cdm$dyslipidemia, cdm$hypercholesterolaemia, cdm$chd, name = "com_cohort")
 
 
+################
+
+# ============================================================
+# Blood-test monitoring cohorts
+# FBC and LFT measurement concepts
+# ============================================================
+
+blood_test_codelists <- importCodelist(
+  type = "csv",
+  path = here::here("codelist", "Outcome", "Blood_tests")
+)
+
+fbc_names <- c(
+  "Haemoglobin_v1",
+  "White_blood_cell_count_v1",
+  "Leucocyte_v1",
+  "Platelet_v1",
+  "Neutrophil_v1",
+  "Lymphocyte_v1",
+  "Eosinophil_v1"
+)
+
+lft_names <- c(
+  "ALT_v1",
+  "AST_v1"
+)
+
+stopifnot(
+  all(c(fbc_names, lft_names) %in% names(blood_test_codelists))
+)
+
+fbc_concepts <- unique(as.integer(
+  unlist(blood_test_codelists[fbc_names], use.names = FALSE)
+))
+
+lft_concepts <- unique(as.integer(
+  unlist(blood_test_codelists[lft_names], use.names = FALSE)
+))
+
+# Create three codelists
+blood_test_concepts <- list(
+  fbc = fbc_concepts,
+  lft = lft_concepts,
+  any_blood_test = unique(c(fbc_concepts, lft_concepts))
+)
 
 
+cdm$blood_test <- CohortConstructor::conceptCohort(
+  cdm = cdm,
+  conceptSet = blood_test_concepts,
+  name = "blood_test",
+  exit = "event_start_date",
+  overlap = "merge"
+)
+
+
+##################
 # Route ----
 
 codelist_by_route <- codelist_drugs |> stratifyByRouteCategory(cdm = cdm)

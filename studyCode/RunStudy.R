@@ -43,12 +43,16 @@ source(here("analyses", "drugUtilisation.R"))
 logMessage("Extract features")
 source(here("analyses", "featureExtraction.R"))
 
+
+# Match cohorts ----
 logMessage("Match cohorts")
 source(here("analyses", "matching.R"))
 
+# Evaluate confounding ----
 logMessage("Evaluate confounding")
 source(here("analyses", "confounding.R"))
 
+# Analyse follow-up ----
 logMessage("Analyse follow up")
 source(here("analyses", "followUp.R"))
 
