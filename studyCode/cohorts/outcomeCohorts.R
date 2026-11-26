@@ -2,65 +2,95 @@ codelist_outcome <- importCodelist(type="csv", path=here("codelist", "Outcome", 
 names(codelist_outcome) <- str_to_snake(gsub("_v[0-9]+$", "", names(codelist_outcome)))
 
 codelist_exclude <- importCodelist(type="csv", path=here("codelist", "Outcome-Exclude"))
-### Liver toxicity ----
-cdm$abnormal_liver_function <- conceptCohort(cdm,
-                                    conceptSet = codelist_outcome["abnormal_liver_function"],
-                                    subsetCohort = "tte_study_matched",
-                                    name = "abnormal_liver_function"
-                                    )
-
-cdm$alt <- measurementCohort(cdm,
-                             conceptSet = codelist_outcome["alt"],
-                             name = "alt",
-                             subsetCohort = "tte_study_matched",
-                             valueAsNumber = list("alt>100" = list("8923" = c(100, Inf),
-                                                                "8645" = c(100000, Inf),
-                                                                "8923" = c(100000, Inf)))
 
 
-                                             ) |>
-  requireConceptIntersect(conceptSet = codelist_exclude["alt_source_code_exclude"],
-                          window = c(0,0),
-                          intersections = 0L)
 
-cdm$ast <- measurementCohort(cdm,
-                             conceptSet = codelist_outcome["ast"],
-                             name = "ast",
-                             subsetCohort = "tte_study_matched",
-                             valueAsNumber = list("ast>100" = list("8923" = c(100, Inf),
-                                                                "8645" = c(100000, Inf),
-                                                                "8923" = c(100000, Inf)))
+### Elevated liver transaminases ----
 
+# Condition code for abnormal liver function
+cdm$abnormal_liver_function <- conceptCohort(
+  cdm,
+  conceptSet = codelist_outcome["abnormal_liver_function"],
+  subsetCohort = "tte_study_matched",
+  name = "abnormal_liver_function"
+)
 
+# ALT >100 IU/L
+cdm$alt <- measurementCohort(
+  cdm,
+  conceptSet = codelist_outcome["alt"],
+  name = "alt",
+  subsetCohort = "tte_study_matched",
+  valueAsNumber = list(
+    "alt>100" = list(
+      "8923" = c(100 + 1e-10, Inf),
+      "8645" = c(100 + 1e-10, Inf)
+    )
+  )
 ) |>
-  requireConceptIntersect(conceptSet = codelist_exclude["ast_source_code_exclude"],
-                          window = c(0,0),
-                          intersections = 0L)
+  requireConceptIntersect(
+    conceptSet = codelist_exclude["alt_source_code_exclude"],
+    window = c(0, 0),
+    intersections = 0L
+  )
 
-cdm <- bind(cdm$abnormal_liver_function, cdm$alt, cdm$ast, name = "liver_toxicity")
+# AST >100 IU/L
+cdm$ast <- measurementCohort(
+  cdm,
+  conceptSet = codelist_outcome["ast"],
+  name = "ast",
+  subsetCohort = "tte_study_matched",
+  valueAsNumber = list(
+    "ast>100" = list(
+      "8923" = c(100 + 1e-10, Inf),
+      "8645" = c(100 + 1e-10, Inf)
+    )
+  )
+) |>
+  requireConceptIntersect(
+    conceptSet = codelist_exclude["ast_source_code_exclude"],
+    window = c(0, 0),
+    intersections = 0L
+  )
 
-cdm$liver_toxicity <- cdm$liver_toxicity |> unionCohorts(cohortName = "liver_toxicity")
+# Combine liver toxicity outcomes
+cdm <- bind(
+  cdm$abnormal_liver_function,
+  cdm$alt,
+  cdm$ast,
+  name = "liver_toxicity"
+)
+
+cdm$liver_toxicity <- cdm$liver_toxicity |>
+  unionCohorts(cohortName = "liver_toxicity")
+
+
+
 ### Low leucocytes or white blood cells ----
 cdm$leucocyte_count <-  measurementCohort(cdm,
                                           conceptSet = codelist_outcome["leucocyte"],
                                           name = "leucocyte_count",
                                           subsetCohort = "tte_study_matched",
-                                          valueAsNumber = list("leucocyte<3.5" = list("9444" = c(0, 3.5),
-                                                                            "9445" = c(0, 0.0035),
-                                                                            "8734" = c(0, 0.0035),
-                                                                            "8816" = c(0, 3.5),
-                                                                            "9436" = c(0, 3500))))
+                                          valueAsNumber = list("leucocyte<3.5" = list("9444" = c(0, 3.5 - 1e-10),
+                                                                            "44777588" = c(0, 3.5 - 1e-10), # NEW AURUM
+                                                                            "8785" = c(0, 3500 - 1e-10),   # NEW AURUM
+                                                                            "9445" = c(0, 0.0035 - 1e-10),
+                                                                            "8734" = c(0, 0.0035 - 1e-10),
+                                                                            "8816" = c(0, 3.5 - 1e-10),
+                                                                            "9436" = c(0, 3500 - 1e-10))))
 cdm$white_blood_cell_count <-  measurementCohort(cdm,
                                              conceptSet = codelist_outcome["white_blood_cell_count"],
                                              name = "white_blood_cell_count",
                                              subsetCohort = "tte_study_matched",
-                                             valueAsNumber = list("white_blood_cell<3.5" = list("9444" = c(0,3.5 ),
-                                                                               "9445" = c(0,0.0035 ),
-                                                                               "9435" = c(0,3500000 ),
-                                                                               "8816" = c(0, 3.5),
-                                                                               "9442" = c(0,3500 ),
-                                                                               "8734" = c(0, 0.0035),
-                                                                               "9436" = c(0, 3500)
+                                             valueAsNumber = list("white_blood_cell<3.5" = list("9444" = c(0,3.5 - 1e-10),
+                                                                                "44777588" = c(0, 3.5 - 1e-10), # NEW AURUM
+                                                                                "8848" = c(0, 3.5 - 1e-10),     # NEW AURUM
+                                                                               "9445" = c(0,0.0035 - 1e-10),
+                                                                               "9435" = c(0, 3500000 - 1e-6),
+                                                                               "8816" = c(0, 3.5 - 1e-10),
+                                                                               "9442" = c(0,3500 - 1e-10),
+                                                                               "8734" = c(0, 0.0035 - 1e-10),
+                                                                               "9436" = c(0, 3500 - 1e-10)
                                                                           ))) |>
   requireConceptIntersect(conceptSet = codelist_exclude["whitebloodcellcount_source_code_exclude"],
                           window = c(0,0),
@@ -76,58 +106,61 @@ cdm$leukopenia_cond <- conceptCohort(cdm,
 cdm <- bind(cdm$white_blood_cell_count, cdm$leucocyte_count, cdm$leukopenia_cond, name = "leukopenia")
 cdm$leukopenia <- cdm$leukopenia |> unionCohorts(cohortName = "leukopenia")
 
-### Low neutrophils ----
-cdm$neutrophil_count <- measurementCohort(cdm,
-                                       conceptSet = codelist_outcome["neutrophil"],
-                                       name = "neutrophil_count",
-                                       subsetCohort = "tte_study_matched",
-                                       valueAsNumber = list("neutrophil<1.6" = list("9444" = c(0, 1.6),
-                                                                         "9445" = c(0, 0.0016 ),
-                                                                         "8816" = c(0, 1.6),
-                                                                         "8734" = c(0, 0.0016),
-                                                                         "9436" = c(0, 1600)
-                                       ))) |>
-  requireConceptIntersect(conceptSet = codelist_exclude["neutrophil_source_code_exclude"],
-                          window = c(0,0),
-                          intersections = 0L)
 
-cdm$neutropenia <- conceptCohort(cdm,
-                                 conceptSet = codelist_outcome["neutropenia"],
-                                 subsetCohort = "tte_study_matched",
-                                 name = "neutropenia"
+### Low neutrophils ----
+
+cdm$neutrophil_count <- measurementCohort(
+  cdm,
+  conceptSet = codelist_outcome["neutrophil"],
+  name = "neutrophil_count",
+  subsetCohort = "tte_study_matched",
+  valueAsNumber = list(
+    "neutrophil<1.6" = list(
+      "9444" = c(0, 1.6 - 1e-10),
+      "44777588" = c(0, 1.6 - 1e-10), # NEW AURUM
+      "8848" = c(0, 1.6 - 1e-10),     # NEW AURUM
+      "9445" = c(0, 0.0016 - 1e-10),
+      "8816" = c(0, 1.6 - 1e-10),
+      "8734" = c(0, 0.0016 - 1e-10),
+      "9436" = c(0, 1600 - 1e-10)
+    )
+  )
 ) |>
-  requireConceptIntersect(conceptSet = codelist_exclude["neutropenia_source_code_exclude"],
-                          window = c(0,0),
-                          intersections = 0L)
+  requireConceptIntersect(
+    conceptSet = codelist_exclude["neutrophil_source_code_exclude"],
+    window = c(0, 0),
+    intersections = 0L
+  )
+
 
 cdm <- bind(cdm$neutrophil_count, cdm$neutropenia, name = "low_neutrophils")
 cdm$low_neutrophils <- cdm$low_neutrophils |> unionCohorts(cohortName = "low_neutrophils")
 
 ### Low platelets ----
-cdm$platelet_count <- measurementCohort(cdm,
-                                          conceptSet = codelist_outcome["platelet"],
-                                          name = "platelet_count",
-                                          subsetCohort = "tte_study_matched",
-                                          valueAsNumber = list("platelet<140" = list("9444" = c(0, 140),
-                                                                            "9445" = c(0, 0.14),
-                                                                            "8816" = c(0, 140),
-                                                                            "8734" = c(0, 0.14),
-                                                                            "9435" = c(0, 140000000),
-                                                                            "9436" = c(0, 140000)
-                                          ))) |>
-  requireConceptIntersect(conceptSet = codelist_exclude["platelets_source_code_exclude"],
-                          window = c(0,0),
-                          intersections = 0L)
 
-
-cdm$thrombocytopenia_caused_by_drugs <- conceptCohort(cdm,
-                                 conceptSet = codelist_outcome["thrombocytopenia_caused_by_drugs"],
-                                 subsetCohort = "tte_study_matched",
-                                 name = "thrombocytopenia_caused_by_drugs"
-)  |>
-  requireConceptIntersect(conceptSet = codelist_exclude["thrombocytopeniacausedbydrugs_source_code_exclude"],
-                          window = c(0,0),
-                          intersections = 0L)
+cdm$platelet_count <- measurementCohort(
+  cdm,
+  conceptSet = codelist_outcome["platelet"],
+  name = "platelet_count",
+  subsetCohort = "tte_study_matched",
+  valueAsNumber = list(
+    "platelet<140" = list(
+      "9444" = c(0, 140 - 1e-10),
+      "44777588" = c(0, 140 - 1e-10), # NEW AURUM
+      "8848" = c(0, 140 - 1e-10),     # NEW AURUM
+      "9445" = c(0, 0.14 - 1e-10),
+      "8816" = c(0, 140 - 1e-10),
+      "8734" = c(0, 0.14 - 1e-10),
+      "9435" = c(0, 140000000 - 1e-6),
+      "9436" = c(0, 140000 - 1e-10)
+    )
+  )
+) |>
+  requireConceptIntersect(
+    conceptSet = codelist_exclude["platelets_source_code_exclude"],
+    window = c(0, 0),
+    intersections = 0L
+  )
 
 
 cdm <- bind(cdm$platelet_count, cdm$thrombocytopenia_caused_by_drugs, name = "low_platelets")
@@ -135,19 +168,29 @@ cdm$low_platelets <- cdm$low_platelets |> unionCohorts(cohortName = "low_platele
 
 ### Low lymphocytes ----
 
-cdm$lymphocyte_count <- measurementCohort(cdm,
-                                        conceptSet = codelist_outcome["lymphocyte"],
-                                        name = "lymphocyte_count",
-                                        subsetCohort = "tte_study_matched",
-                                        valueAsNumber = list("lymphocyte<0.5" = list("9444" = c(0, 0.5),
-                                                                          "9445" = c(0, 0.0005),
-                                                                          "8816" = c(0, 0.5),
-                                                                          "8734" = c(0, 0.0005),
-                                                                          "9436" = c(0, 500)
-                                        ))) |>
-  requireConceptIntersect(conceptSet = codelist_exclude["lymphocyte_source_code_exclude"],
-                          window = c(0,0),
-                          intersections = 0L)
+cdm$lymphocyte_count <- measurementCohort(
+  cdm,
+  conceptSet = codelist_outcome["lymphocyte"],
+  name = "lymphocyte_count",
+  subsetCohort = "tte_study_matched",
+  valueAsNumber = list(
+    "lymphocyte<0.5" = list(
+      "9444" = c(0, 0.5 - 1e-10),
+      "44777588" = c(0, 0.5 - 1e-10), # NEW AURUM
+      "8848" = c(0, 0.5 - 1e-10),     # NEW AURUM
+      "9445" = c(0, 0.0005 - 1e-10),
+      "8816" = c(0, 0.5 - 1e-10),
+      "8734" = c(0, 0.0005 - 1e-10),
+      "9436" = c(0, 500 - 1e-10)
+    )
+  )
+) |>
+  requireConceptIntersect(
+    conceptSet = codelist_exclude["lymphocyte_source_code_exclude"],
+    window = c(0, 0),
+    intersections = 0L
+  )
+
 
 cdm$lymphocytopenia <- conceptCohort(cdm,
                                  conceptSet = codelist_outcome["lymphocytopenia"],
@@ -165,11 +208,11 @@ cdm$haemoglobin_count <- measurementCohort(cdm,
                                           conceptSet = codelist_outcome["haemoglobin"],
                                           name = "haemoglobin_count",
                                           subsetCohort = "tte_study_matched",
-                                          valueAsNumber = list("haemoglobin<10" = list( "8636" = c(0, 100),
-                                                                             "8713" = c(0, 10),
-                                                                             "8845" = c(0, 1),
-                                                                             "8842" = c(0, 1),
-                                                                             "8748" = c(0, 1)
+                                          valueAsNumber = list("haemoglobin<10" = list( "8636" = c(0, 100 - 1e-10),
+                                                                             "8713" = c(0, 10 - 1e-10)
+                                                                            #"8845" = c(0, 1e11 - 1e-4), ###check in gold
+                                                                           #  "8842" = c(0, 1e8 - 1e-6), ###check in gold
+                                                                            # "8748" = c(0, 1e8 - 1e-6) ###check in gold
 
                                           )))
 cdm$anaemia <- conceptCohort(cdm,
@@ -185,51 +228,84 @@ cdm$low_haemoglobin <- cdm$low_haemoglobin |> unionCohorts(cohortName = "low_hae
 
 
 ### Pancytopenia ----
-cdm$platelet_count_100 <- measurementCohort(cdm,
-                                        conceptSet = codelist_outcome["platelet"],
-                                        name = "platelet_count_100",
-                                        subsetCohort = "tte_study_matched",
-                                        valueAsNumber = list("platelet<100" = list("9444" = c(0, 100),
-                                                                          "9445" = c(0, 0.10),
-                                                                          "8816" = c(0, 100),
-                                                                          "8734" = c(0, 0.10),
-                                                                          "9435" = c(0, 100000000),
-                                                                          "9436" = c(0, 100000)
-                                        ))) |>
-  requireConceptIntersect(conceptSet = codelist_exclude["platelets_source_code_exclude"],
-                          window = c(0,0),
-                          intersections = 0L)
 
-cdm$white_blood_cell_count_4 <-  measurementCohort(cdm,
-                                                 conceptSet = codelist_outcome["white_blood_cell_count"],
-                                                 name = "white_blood_cell_count_4",
-                                                 subsetCohort = "tte_study_matched",
-                                                 valueAsNumber = list("white_blood_cell<4" = list("9444" = c(0,4 ),
-                                                                                    "9445" = c(0,0.0040 ),
-                                                                                    "9435" = c(0,4000000 ),
-                                                                                    "8816" = c(0, 4),
-                                                                                    "9442" = c(0,4000 ),
-                                                                                    "8734" = c(0, 0.0040),
-                                                                                    "9436" = c(0, 4000)
-                                                 ))) |>
-  requireConceptIntersect(conceptSet = codelist_exclude["whitebloodcellcount_source_code_exclude"],
-                          window = c(0,0),
-                          intersections = 0L)
+cdm$platelet_count_100 <- measurementCohort(
+  cdm,
+  conceptSet = codelist_outcome["platelet"],
+  name = "platelet_count_100",
+  subsetCohort = "tte_study_matched",
+  valueAsNumber = list(
+    "platelet<100" = list(
+      "9444" = c(0, 100 - 1e-10),
+      "44777588" = c(0, 100 - 1e-10), # NEW AURUM
+      "8848" = c(0, 100 - 1e-10),     # NEW AURUM
+      "9445" = c(0, 0.10 - 1e-10),
+      "8816" = c(0, 100 - 1e-10),
+      "8734" = c(0, 0.10 - 1e-10),
+      "9435" = c(0, 100000000 - 1e-6),
+      "9436" = c(0, 100000 - 1e-10)
+    )
+  )
+) |>
+  requireConceptIntersect(
+    conceptSet = codelist_exclude["platelets_source_code_exclude"],
+    window = c(0, 0),
+    intersections = 0L
+  )
 
 
-cdm$neutrophil_count_1_5 <- measurementCohort(cdm,
-                                          conceptSet = codelist_outcome["neutrophil"],
-                                          name = "neutrophil_count_1_5",
-                                          subsetCohort = "tte_study_matched",
-                                          valueAsNumber = list("neutrophil<1.5" = list("9444" = c(0, 1.5),
-                                                                             "9445" = c(0, 0.0015 ),
-                                                                             "8816" = c(0, 1.5),
-                                                                             "8734" = c(0, 0.0015),
-                                                                             "9436" = c(0, 1500)
-                                          ))) |>
-  requireConceptIntersect(conceptSet = codelist_exclude["neutrophil_source_code_exclude"],
-                          window = c(0,0),
-                          intersections = 0L)
+
+cdm$white_blood_cell_count_4 <- measurementCohort(
+  cdm,
+  conceptSet = codelist_outcome["white_blood_cell_count"],
+  name = "white_blood_cell_count_4",
+  subsetCohort = "tte_study_matched",
+  valueAsNumber = list(
+    "white_blood_cell<4" = list(
+      "9444" = c(0, 4 - 1e-10),
+      "44777588" = c(0, 4 - 1e-10), # NEW AURUM
+      "8848" = c(0, 4 - 1e-10),     # NEW AURUM
+      "9445" = c(0, 0.0040 - 1e-10),
+      "9435" = c(0, 4000000 - 1e-6),
+      "8816" = c(0, 4 - 1e-10),
+      "9442" = c(0, 4000 - 1e-10),
+      "8734" = c(0, 0.0040 - 1e-10),
+      "9436" = c(0, 4000 - 1e-10)
+    )
+  )
+) |>
+  requireConceptIntersect(
+    conceptSet = codelist_exclude["whitebloodcellcount_source_code_exclude"],
+    window = c(0, 0),
+    intersections = 0L
+  )
+
+
+
+
+cdm$neutrophil_count_1_5 <- measurementCohort(
+  cdm,
+  conceptSet = codelist_outcome["neutrophil"],
+  name = "neutrophil_count_1_5",
+  subsetCohort = "tte_study_matched",
+  valueAsNumber = list(
+    "neutrophil<1.5" = list(
+      "9444" = c(0, 1.5 - 1e-10),
+      "44777588" = c(0, 1.5 - 1e-10), # NEW AURUM
+      "8848" = c(0, 1.5 - 1e-10),     # NEW AURUM
+      "9445" = c(0, 0.0015 - 1e-10),
+      "8816" = c(0, 1.5 - 1e-10),
+      "8734" = c(0, 0.0015 - 1e-10),
+      "9436" = c(0, 1500 - 1e-10)
+    )
+  )
+) |>
+  requireConceptIntersect(
+    conceptSet = codelist_exclude["neutrophil_source_code_exclude"],
+    window = c(0, 0),
+    intersections = 0L
+  )
+
 
 cdm <- bind(cdm$neutrophil_count_1_5, cdm$white_blood_cell_count_4, name = "neutrophil_count_or_white_blood_cell_count" )
 
@@ -237,7 +313,7 @@ cdm <- bind(cdm$neutrophil_count_1_5, cdm$white_blood_cell_count_4, name = "neut
 
 
 
-cdm$pancytopenia <- cdm$haemoglobin_count |>
+cdm$pancytopenia_lab <- cdm$haemoglobin_count |>
 
   requireCohortIntersect(
     targetCohortTable =
@@ -245,7 +321,7 @@ cdm$pancytopenia <- cdm$haemoglobin_count |>
     intersections = c(1, Inf),
     window = c(0, 0),
     cohortCombinationCriteria = "any",
-    name = "pancytopenia",
+    name = "pancytopenia_lab",
     targetEndDate = NULL
   ) |>
 
@@ -254,10 +330,38 @@ cdm$pancytopenia <- cdm$haemoglobin_count |>
     intersections = c(1, Inf),
     window = c(0, 0),
     cohortCombinationCriteria = "any",
-    name = "pancytopenia",
+    name = "pancytopenia_lab",
     targetEndDate = NULL
   ) |>
-  renameCohort(newCohortName = "pancytopenia")
+  renameCohort(newCohortName = "pancytopenia_lab")
+
+
+
+# Pancytopenia diagnostic codes
+cdm$pancytopenia_cond <- conceptCohort(
+  cdm,
+  conceptSet = codelist_outcome["pancytopenia"],
+  name = "pancytopenia_cond",
+  subsetCohort = "tte_study_matched"
+) |>
+  requireConceptIntersect(
+    conceptSet = codelist_exclude["pancytopenia_source_code_exclude"],
+    window = c(0, 0),
+    intersections = 0L
+  )
+
+
+
+# Combine laboratory and diagnostic pancytopenia
+cdm <- bind(
+  cdm$pancytopenia_lab,
+  cdm$pancytopenia_cond,
+  name = "pancytopenia"
+)
+
+cdm$pancytopenia <- cdm$pancytopenia |>
+  unionCohorts(cohortName = "pancytopenia")
+
 
 
 cdm <- bind(cdm$liver_toxicity, cdm$leukopenia, cdm$low_neutrophils, cdm$low_platelets, cdm$low_lymphocytes, cdm$low_haemoglobin, cdm$pancytopenia, name = "abnormal_blood_test")
@@ -266,6 +370,10 @@ cdm$abnormal_blood_test <- cdm$abnormal_blood_test |>
   unionCohorts(cohortId = c("leukopenia", "low_neutrophils", "low_platelets", "low_lymphocytes", "low_haemoglobin", "pancytopenia"),
                cohortName = "any_abnormal_haem_blood_test",
                keepOriginalCohorts = TRUE)
+
+
+
+
 
 # Infections cohorts ----
 
