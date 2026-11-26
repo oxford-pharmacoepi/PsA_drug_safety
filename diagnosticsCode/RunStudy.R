@@ -1,41 +1,100 @@
 # Check code_to_run inputs ----
-validateCdmArgument(cdm = cdm, requiredTables = c(
-  "person", "observation_period", "condition_occurrence", "drug_exposure",
-  "concept"
-))
-assertNumeric(minCellCount, length = 1)
+
+omopgenerics::validateCdmArgument(
+  cdm = cdm,
+  requiredTables = c(
+    "person",
+    "observation_period",
+    "condition_occurrence",
+    "drug_exposure",
+    "measurement",
+    "concept"
+  )
+)
+
+omopgenerics::assertNumeric(minCellCount, length = 1)
 
 study_period <- as.Date(c("2000-01-01", NA))
 
 # Create a log file ----
-createLogFile(logFile = here("Results", "log_{date}_{time}"))
-logMessage("LOG CREATED")
-
+omopgenerics::createLogFile(
+  logFile = here("Results", "log_{date}_{time}")
+)
+omopgenerics::logMessage("LOG CREATED")
 
 # Instantiate study cohorts ----
 logMessage("Instantiating study cohorts")
 source(here("Cohorts", "instanstiateCohorts.R"))
 
-# Run phenotyper ----
+
+
+# Run PhenotypeR ----
 logMessage("Run PhenotypeR")
-results_phenotyper <- phenotypeDiagnostics(
-  cdm$csdmard_study_cohorts,
+
+# PsA and outcomes ----
+
+results_psa_outcomes <- PhenotypeR::phenotypeDiagnostics(
+  cohort = cdm$phenotype_diagnostics_all,
   databaseDiagnostics = list(),
-  codelistDiagnostics = list(cohortId =  c("hydroxychloroquine",
-                                           "leflunomide",
-                                           "methotrexate",
-                                           "sulfasalazine"),
-                             orphanCodeUse = FALSE),
-  cohortDiagnostics = list(),
-  populationDiagnostics = list(),
-  stagingDirectory = here("Results", "IncrementalResults")
+  codelistDiagnostics = list(
+    cohortId = c(
+      "psa_specific",
+      omopgenerics::toSnakeCase(names(codelist_outcomes))
+    ),
+    achillesCodeUse = TRUE,
+    orphanCodeUse = TRUE,
+    cohortCodeUse = TRUE,
+    measurementDiagnostics = TRUE,
+    measurementDiagnosticsSample = 20000
+  ),
+  cohortDiagnostics = NULL,
+  populationDiagnostics = NULL,
+  stagingDirectory = here(
+    "Results",
+    "IncrementalResults",
+    "psa_outcomes_with_measurements"
+  )
 )
 
+
+# Comorbidities and csDMARDs ----
+
+results_comorbidities_drugs <- PhenotypeR::phenotypeDiagnostics(
+  cohort = cdm$phenotype_diagnostics_all,
+  databaseDiagnostics = NULL,
+  codelistDiagnostics = list(
+    cohortId = c(
+      omopgenerics::toSnakeCase(names(codelist_comorbidities)),
+      names(codelist_drugs)
+    ),
+    achillesCodeUse = TRUE,
+    orphanCodeUse = TRUE,
+    cohortCodeUse = FALSE
+  ),
+  cohortDiagnostics = NULL,
+  populationDiagnostics = NULL,
+
+  stagingDirectory = here(
+    "Results",
+    "IncrementalResults",
+    "comorbidities_drugs"
+  )
+  )
+
+
 # Export results ----
+
+results <- bind(
+  results_psa_outcomes |>
+    filterSettings(result_type != "summarise_log_file"),
+  results_comorbidities_drugs |>
+    filterSettings(result_type != "summarise_log_file")
+)
+
 exportSummarisedResult(
-  results_phenotyper,
+  results,
   minCellCount = minCellCount,
-  fileName = "results_{cdm_name}_{date}.csv",
+  fileName = "phenotyper_psa_drug_safety_{cdm_name}_{date}.csv",
   path = here("Results")
 )
 

@@ -1,117 +1,137 @@
 
-codelist <- importCodelist(type="csv", path=here("Codelist"))
+# Import PsA codelist ----
+codelist_psa <- omopgenerics::importCodelist(
+  type = "csv",
+  path = here("Codelist")
+)
 
-# concept cohorts -----
+
+
+# Import outcome codelists ----
+
+outcome_dirs <- unique(c(
+  here("Codelist", "outcomes"),
+  list.dirs(
+    here("Codelist", "outcomes"),
+    recursive = TRUE,
+    full.names = TRUE
+  )
+))
+
+# Only use folders containing CSV files
+outcome_dirs <- outcome_dirs[
+  vapply(
+    outcome_dirs,
+    function(folder) {
+      length(list.files(
+        folder,
+        pattern = "\\.csv$",
+        ignore.case = TRUE
+      )) > 0
+    },
+    logical(1)
+  )
+]
+
+# Import all outcome codelists
+codelist_outcomes <- do.call(
+  c,
+  lapply(outcome_dirs, function(folder) {
+    omopgenerics::importCodelist(
+      type = "csv",
+      path = folder
+    )
+  })
+)
+
+
+
+
+
+
+
+# Import comorbidity codelists ----
+
+comorbidity_dirs <- unique(c(
+  here("Codelist", "comorbidities"),
+  list.dirs(
+    here("Codelist", "comorbidities"),
+    recursive = TRUE,
+    full.names = TRUE
+  )
+))
+
+# Only use folders containing CSV files
+comorbidity_dirs <- comorbidity_dirs[
+  vapply(
+    comorbidity_dirs,
+    function(folder) {
+      length(list.files(
+        folder,
+        pattern = "\\.csv$",
+        ignore.case = TRUE
+      )) > 0
+    },
+    logical(1)
+  )
+]
+
+# Import all comorbidity codelists
+codelist_comorbidities <- do.call(
+  c,
+  lapply(comorbidity_dirs, function(folder) {
+    omopgenerics::importCodelist(
+      type = "csv",
+      path = folder
+    )
+  })
+)
+
+
+
+
+# csDMARD concept cohorts ----
 logMessage(message = " -- csdmards concept cohort")
 cdm$csdmards <- conceptCohort(cdm=cdm,
-                              conceptSet = codelist[c("hydroxychloroquine",
-                                                      "leflunomide",
-                                                      "methotrexate",
-                                                      "sulfasalazine")],
+                              conceptSet = codelist_drugs,
                               exit = "event_start_date",
-                              name = "csdmards")
+                              name = "csdmards"
+) |>
+  requireInDateRange(dateRange = study_period)
 
+
+# PsA concept cohorts ----
 logMessage(message = " -- psa concept cohort")
 cdm$psa <- conceptCohort(cdm=cdm,
-                         conceptSet = codelist["psa_specific"],
+                         conceptSet = codelist_psa["psa_specific"],
                          name = "psa") |>
   requireIsFirstEntry(name = "psa") |>
   exitAtObservationEnd()
 
-# csdmard specific cohorts -----
-logMessage(message = " -- hydroxychloroquine cohort")
-cdm$hydroxychloroquine <- cdm$csdmards |>
-  subsetCohorts(cohortId = "hydroxychloroquine",
-                name = "hydroxychloroquine") |>
-  requireIsFirstEntry(name = "hydroxychloroquine")  |>
-  requireCohortIntersect(targetCohortTable = "csdmards",
-                         window = c(-Inf, 0),
-                         intersections = c(0,0),
-                         targetCohortId = c("leflunomide",
-                                            "methotrexate",
-                                            "sulfasalazine"),
-                         name = "hydroxychloroquine") |>
-  requireCohortIntersect(targetCohortTable = "psa",
-                         window = c(-180, 0),
-                         intersections = c(1, Inf),
-                         name = "hydroxychloroquine") |>
-  requireInDateRange(dateRange = study_period,
-                     name = "hydroxychloroquine") |>
-  requirePriorObservation(365)
 
-logMessage(message = " -- leflunomide cohort")
-cdm$leflunomide <- cdm$csdmards |>
-  subsetCohorts(cohortId = "leflunomide",
-                name = "leflunomide") |>
-  requireIsFirstEntry(name = "leflunomide")  |>
-  requireCohortIntersect(targetCohortTable = "csdmards",
-                         window = c(-Inf, 0),
-                         intersections = c(0,0),
-                         targetCohortId = c("hydroxychloroquine",
-                                            "methotrexate",
-                                            "sulfasalazine"),
-                         name = "leflunomide") |>
-  requireCohortIntersect(targetCohortTable = "psa",
-                         window = c(-180, 0),
-                         intersections = c(1, Inf),
-                         name = "leflunomide") |>
-  requireInDateRange(dateRange = study_period,
-                     name = "leflunomide") |>
-  requirePriorObservation(365)
+# Outcome cohorts ----
+cdm$phenotype_outcomes <- conceptCohort(
+  cdm = cdm,
+  conceptSet = codelist_outcomes,
+  name = "phenotype_outcomes"
+) |>
+  requireInDateRange(dateRange = study_period)
 
-logMessage(message = " -- methotrexate cohort")
-cdm$methotrexate <- cdm$csdmards |>
-  subsetCohorts(cohortId = "methotrexate",
-                name = "methotrexate") |>
-  requireIsFirstEntry(name = "methotrexate")  |>
-  requireCohortIntersect(targetCohortTable = "csdmards",
-                         window = c(-Inf, 0),
-                         intersections = c(0,0),
-                         targetCohortId = c("hydroxychloroquine",
-                                            "leflunomide",
-                                            "sulfasalazine"),
-                         name = "methotrexate") |>
-  requireCohortIntersect(targetCohortTable = "psa",
-                         window = c(-180, 0),
-                         intersections = c(1, Inf),
-                         name = "methotrexate") |>
-  requireInDateRange(dateRange = study_period,
-                     name = "methotrexate") |>
-  requirePriorObservation(365)
+# Comorbidity cohorts ----
+cdm$phenotype_comorbidities <- conceptCohort(
+  cdm = cdm,
+  conceptSet = codelist_comorbidities,
+  name = "phenotype_comorbidities"
+) |>
+  requireInDateRange(dateRange = study_period)
 
-logMessage(message = " -- sulfasalazine cohort")
-cdm$sulfasalazine <- cdm$csdmards |>
-  subsetCohorts(cohortId = "sulfasalazine",
-                name = "sulfasalazine") |>
-  requireIsFirstEntry(name = "sulfasalazine")  |>
-  requireCohortIntersect(targetCohortTable = "csdmards",
-                         window = c(-Inf, 0),
-                         intersections = c(0,0),
-                         targetCohortId = c("hydroxychloroquine",
-                                            "leflunomide",
-                                            "methotrexate"),
-                         name = "sulfasalazine") |>
-  requireCohortIntersect(targetCohortTable = "psa",
-                         window = c(-180, 0),
-                         intersections = c(1, Inf),
-                         name = "sulfasalazine") |>
-  requireInDateRange(dateRange = study_period,
-                     name = "sulfasalazine") |>
-  requirePriorObservation(365)
 
-logMessage(message = " -- bind csdmard cohorts")
-cdm <- bind(cdm$hydroxychloroquine,
-            cdm$leflunomide,
-            cdm$methotrexate,
-            cdm$sulfasalazine,
-            name = "csdmard_study")
+# Combine phenotype cohorts for diagnostics ----
 
-# any csdmard cohort -----
-logMessage(message = " -- any csdmard cohort")
-cdm$csdmard_study_cohorts <- cdm$csdmard_study |>
-  unionCohorts(cohortName = "any_csdmard",
-               keepOriginalCohorts = TRUE,
-               name = "csdmard_study_cohorts")
-
-attr(cdm$csdmard_study_cohorts, "cohort_codelist") <- attr(cdm$csdmard_study_cohorts, "cohort_codelist") |>
-  dplyr::filter(codelist_type == "index event")
+cdm <- omopgenerics::bind(
+  cdm$psa,
+  cdm$csdmards,
+  cdm$phenotype_outcomes,
+  cdm$phenotype_comorbidities,
+  name = "phenotype_diagnostics_all"
+)

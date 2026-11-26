@@ -1,5 +1,5 @@
-renv::activate()
-renv::restore()
+#renv::activate()
+#renv::restore()
 
 library(DBI)
 library(dplyr)
@@ -32,7 +32,7 @@ host<- Sys.getenv("DB_HOST")
 dbName <- "cprd"
 
 db <- dbConnect(RPostgres::Postgres(),
-                  dbname = "cdm_gold_202507",
+                  dbname = "cdm_aurum_p22_001773",
                   port = port,
                   host = host,
                   user = user,
