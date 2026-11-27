@@ -148,7 +148,6 @@ cdm$platelet_count <- measurementCohort(
       "9444" = c(0, 140 - 1e-10),
       "44777588" = c(0, 140 - 1e-10), # NEW AURUM
       "8848" = c(0, 140 - 1e-10),     # NEW AURUM
-      "9445" = c(0, 0.14 - 1e-10),
       "8816" = c(0, 140 - 1e-10),
       "8734" = c(0, 0.14 - 1e-10),
       "9435" = c(0, 140000000 - 1e-6),
@@ -210,10 +209,6 @@ cdm$haemoglobin_count <- measurementCohort(cdm,
                                           subsetCohort = "tte_study_matched",
                                           valueAsNumber = list("haemoglobin<10" = list( "8636" = c(0, 100 - 1e-10),
                                                                              "8713" = c(0, 10 - 1e-10)
-                                                                            #"8845" = c(0, 1e11 - 1e-4), ###check in gold
-                                                                           #  "8842" = c(0, 1e8 - 1e-6), ###check in gold
-                                                                            # "8748" = c(0, 1e8 - 1e-6) ###check in gold
-
                                           )))
 cdm$anaemia <- conceptCohort(cdm,
                              conceptSet = codelist_outcome["anemia_broad"],
