@@ -173,51 +173,91 @@ attr(cdm$csdmard_study_cohorts, "cohort_codelist") <- attr(cdm$csdmard_study_coh
   dplyr::filter(codelist_type == "index event")
 
 
-# Comorbidities cohorts ----
-como_codes <- importCodelist(here::here("codelist", "Comorbidities", "Comorbidities"), type = "csv")
 
+
+
+# Comorbidities cohorts ----
+
+como_codes <- importCodelist(
+  path = here("codelist", "Comorbidities", "Comorbidities"),
+  type = "csv"
+)
 
 codelist_comorbidity_exclude <- importCodelist(
   type = "csv",
   path = here("codelist", "Comorbidities Exclude")
 )
 
-names(codelist_comorbidity_exclude)
+# 1. Create all general comorbidities except psoriasis
 
+other_como_codes <- como_codes[
+  names(como_codes) != "psoriasis"
+]
 
-
-# Create baseline comorbidity cohorts
-cdm$com_cohort <- conceptCohort(
+cdm$com_cohort_other <- conceptCohort(
   cdm,
-  conceptSet = como_codes,
-  name = "com_cohort",
+  conceptSet = other_como_codes,
+  name = "com_cohort_other",
   subsetCohort = "csdmard_study_cohorts",
   subsetCohortId = "any_csdmard"
 )
 
-# Exclude specified heart failure source codes
-cdm$com_cohort <- cdm$com_cohort |>
-  requireConceptIntersect(
-    conceptSet = codelist_comorbidity_exclude[
-      "heart_failure_source_code_exclude"
-    ],
-    cohortId = "heart_failure",
-    window = c(0, 0),
-    intersections = 0L
-  )
+# 2. Exclude incorrectly mapped psoriasis source codes
 
-# Exclude specified psoriasis source codes
-cdm$com_cohort <- cdm$com_cohort |>
-  requireConceptIntersect(
-    conceptSet = codelist_comorbidity_exclude[
+psoriasis_exclude_ids <- as.integer(
+  unlist(
+    codelist_comorbidity_exclude[
       "psoriasis_source_code_exclude"
     ],
-    cohortId = "psoriasis",
-    window = c(0, 0),
-    intersections = 0L
+    use.names = FALSE
+  )
+)
+
+psoriasis_include_ids <- as.integer(
+  unlist(
+    como_codes["psoriasis"],
+    use.names = FALSE
+  )
+)
+
+cdm$psoriasis_valid_records <- cdm$condition_occurrence |>
+  dplyr::filter(
+    condition_concept_id %in% psoriasis_include_ids,
+    is.na(condition_source_concept_id) |
+      !(condition_source_concept_id %in% psoriasis_exclude_ids)
+  ) |>
+  dplyr::compute(name = "psoriasis_valid_records")
+
+# 3. Create psoriasis using filtered records
+
+cdm_psoriasis <- cdm
+
+psoriasis_condition_table <- cdm$psoriasis_valid_records |>
+  dplyr::compute(
+    name = "condition_occurrence",
+    temporary = TRUE
   )
 
+cdm_psoriasis$condition_occurrence <-
+  psoriasis_condition_table
 
+cdm_psoriasis$psoriasis_filtered <- conceptCohort(
+  cdm = cdm_psoriasis,
+  conceptSet = como_codes["psoriasis"],
+  name = "psoriasis_filtered",
+  table = "condition_occurrence",
+  useSourceFields = FALSE,
+  subsetCohort = "csdmard_study_cohorts",
+  subsetCohortId = "any_csdmard"
+)
+
+# 4. Combine the general comorbidity cohorts
+
+cdm <- omopgenerics::bind(
+  cdm$com_cohort_other,
+  cdm_psoriasis$psoriasis_filtered,
+  name = "com_cohort"
+)
 
 
 
