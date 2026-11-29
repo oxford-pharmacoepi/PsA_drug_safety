@@ -176,12 +176,50 @@ attr(cdm$csdmard_study_cohorts, "cohort_codelist") <- attr(cdm$csdmard_study_coh
 # Comorbidities cohorts ----
 como_codes <- importCodelist(here::here("codelist", "Comorbidities", "Comorbidities"), type = "csv")
 
-cdm$com_cohort <- conceptCohort(cdm,
-                                conceptSet = como_codes,
-                                name = "com_cohort",
-                                subsetCohort = "csdmard_study_cohorts",
-                                subsetCohortId = "any_csdmard"
+
+codelist_comorbidity_exclude <- importCodelist(
+  type = "csv",
+  path = here("codelist", "Comorbidities Exclude")
 )
+
+names(codelist_comorbidity_exclude)
+
+
+
+# Create baseline comorbidity cohorts
+cdm$com_cohort <- conceptCohort(
+  cdm,
+  conceptSet = como_codes,
+  name = "com_cohort",
+  subsetCohort = "csdmard_study_cohorts",
+  subsetCohortId = "any_csdmard"
+)
+
+# Exclude specified heart failure source codes
+cdm$com_cohort <- cdm$com_cohort |>
+  requireConceptIntersect(
+    conceptSet = codelist_comorbidity_exclude[
+      "heart_failure_source_code_exclude"
+    ],
+    cohortId = "heart_failure",
+    window = c(0, 0),
+    intersections = 0L
+  )
+
+# Exclude specified psoriasis source codes
+cdm$com_cohort <- cdm$com_cohort |>
+  requireConceptIntersect(
+    conceptSet = codelist_comorbidity_exclude[
+      "psoriasis_source_code_exclude"
+    ],
+    cohortId = "psoriasis",
+    window = c(0, 0),
+    intersections = 0L
+  )
+
+
+
+
 
 # ---- CHD cohort (Coronary Heart Disease composite) ---------------------------
 #' Create a CHD cohort by combining CAD NOS, myocardial infarction,
@@ -341,6 +379,9 @@ cdm$dyslipidemia <- cdm$dyslipidemia_tmp |>
 obesity_codelist <- importCodelist(path = here::here("codelist", "Comorbidities", "Obesity"), type = "csv")
 cond_ids <- obesity_codelist["obesity_condition"]
 
+
+# Obesity condition cohort ----
+
 cdm$obesity_cond <- conceptCohort(
   cdm = cdm,
   conceptSet = cond_ids,
@@ -348,7 +389,16 @@ cdm$obesity_cond <- conceptCohort(
   exit = "event_start_date",
   subsetCohort = "csdmard_study_cohorts",
   subsetCohortId = "any_csdmard"
-)
+) |>
+  requireConceptIntersect(
+    conceptSet = codelist_comorbidity_exclude[
+      "obesity_source_code_exclude"
+    ],
+    window = c(0, 0),
+    intersections = 0L
+  )
+
+
 
 # create BMI cohort from measurement concept IDs
 measurementConceptIds <- unname(unlist(obesity_codelist["obesity_measurement"]))
