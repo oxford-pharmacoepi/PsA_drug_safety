@@ -65,46 +65,69 @@ cdm$liver_toxicity <- cdm$liver_toxicity |>
   unionCohorts(cohortName = "liver_toxicity")
 
 
-
 ### Low leucocytes or white blood cells ----
-cdm$leucocyte_count <-  measurementCohort(cdm,
-                                          conceptSet = codelist_outcome["leucocyte"],
-                                          name = "leucocyte_count",
-                                          subsetCohort = "tte_study_matched",
-                                          valueAsNumber = list("leucocyte<3.5" = list("9444" = c(0, 3.5 - 1e-10),
-                                                                            "44777588" = c(0, 3.5 - 1e-10), # NEW AURUM
-                                                                            "8785" = c(0, 3500 - 1e-10),   # NEW AURUM
-                                                                            "9445" = c(0, 0.0035 - 1e-10),
-                                                                            "8734" = c(0, 0.0035 - 1e-10),
-                                                                            "8816" = c(0, 3.5 - 1e-10),
-                                                                            "9436" = c(0, 3500 - 1e-10))))
-cdm$white_blood_cell_count <-  measurementCohort(cdm,
-                                             conceptSet = codelist_outcome["white_blood_cell_count"],
-                                             name = "white_blood_cell_count",
-                                             subsetCohort = "tte_study_matched",
-                                             valueAsNumber = list("white_blood_cell<3.5" = list("9444" = c(0,3.5 - 1e-10),
-                                                                                "44777588" = c(0, 3.5 - 1e-10), # NEW AURUM
-                                                                                "8848" = c(0, 3.5 - 1e-10),     # NEW AURUM
-                                                                               "9445" = c(0,0.0035 - 1e-10),
-                                                                               "9435" = c(0, 3500000 - 1e-6),
-                                                                               "8816" = c(0, 3.5 - 1e-10),
-                                                                               "9442" = c(0,3500 - 1e-10),
-                                                                               "8734" = c(0, 0.0035 - 1e-10),
-                                                                               "9436" = c(0, 3500 - 1e-10)
-                                                                          ))) |>
-  requireConceptIntersect(conceptSet = codelist_exclude["whitebloodcellcount_source_code_exclude"],
-                          window = c(0,0),
-                          intersections = 0L)
 
-
-cdm$leukopenia_cond <- conceptCohort(cdm,
-                                conceptSet = codelist_outcome["leukopenia"],
-                                subsetCohort = "tte_study_matched",
-                                             name = "leukopenia_cond"
+# Total leucocyte count <3.5 x 10^9/L
+cdm$leucocyte_count <- measurementCohort(
+  cdm,
+  conceptSet = codelist_outcome["leucocyte"],
+  name = "leucocyte_count",
+  subsetCohort = "tte_study_matched",
+  valueAsNumber = list(
+    "leucocyte<3.5" = list(
+      "9444" = c(0, 3.5 - 1e-10),
+      "44777588" = c(0, 3.5 - 1e-10), # NEW AURUM
+      "8816" = c(0, 3.5 - 1e-10),
+      "8785" = c(0, 3500 - 1e-10)
+    )
+  )
 )
 
-cdm <- bind(cdm$white_blood_cell_count, cdm$leucocyte_count, cdm$leukopenia_cond, name = "leukopenia")
-cdm$leukopenia <- cdm$leukopenia |> unionCohorts(cohortName = "leukopenia")
+
+# White blood cell count <3.5 x 10^9/L
+cdm$white_blood_cell_count <- measurementCohort(
+  cdm,
+  conceptSet = codelist_outcome["white_blood_cell_count"],
+  name = "white_blood_cell_count",
+  subsetCohort = "tte_study_matched",
+  valueAsNumber = list(
+    "white_blood_cell<3.5" = list(
+      "9444" = c(0, 3.5 - 1e-10),
+      "44777588" = c(0, 3.5 - 1e-10), # NEW AURUM
+      "8816" = c(0, 3.5 - 1e-10),
+      "8848" = c(0, 3.5 - 1e-10)      # NEW AURUM
+    )
+  )
+) |>
+  requireConceptIntersect(
+    conceptSet = codelist_exclude[
+      "whitebloodcellcount_source_code_exclude"
+    ],
+    window = c(0, 0),
+    intersections = 0L
+  )
+
+
+# Leukopenia diagnostic codes
+cdm$leukopenia_cond <- conceptCohort(
+  cdm,
+  conceptSet = codelist_outcome["leukopenia"],
+  subsetCohort = "tte_study_matched",
+  name = "leukopenia_cond"
+)
+
+
+# Combine measurement and diagnostic cohorts
+cdm <- bind(
+  cdm$white_blood_cell_count,
+  cdm$leucocyte_count,
+  cdm$leukopenia_cond,
+  name = "leukopenia"
+)
+
+cdm$leukopenia <- cdm$leukopenia |>
+  unionCohorts(cohortName = "leukopenia")
+
 
 
 ### Low neutrophils ----
@@ -117,12 +140,8 @@ cdm$neutrophil_count <- measurementCohort(
   valueAsNumber = list(
     "neutrophil<1.6" = list(
       "9444" = c(0, 1.6 - 1e-10),
-      "44777588" = c(0, 1.6 - 1e-10), # NEW AURUM
-      "8848" = c(0, 1.6 - 1e-10),     # NEW AURUM
-      "9445" = c(0, 0.0016 - 1e-10),
-      "8816" = c(0, 1.6 - 1e-10),
-      "8734" = c(0, 0.0016 - 1e-10),
-      "9436" = c(0, 1600 - 1e-10)
+      "44777588" = c(0, 1.6 - 1e-10), # AURUM
+      "8848" = c(0, 1.6 - 1e-10)      # AURUM
     )
   )
 ) |>
@@ -132,9 +151,29 @@ cdm$neutrophil_count <- measurementCohort(
     intersections = 0L
   )
 
+# Neutropenia diagnostic codes
+cdm$neutropenia <- conceptCohort(
+  cdm,
+  conceptSet = codelist_outcome["neutropenia"],
+  subsetCohort = "tte_study_matched",
+  name = "neutropenia"
+) |>
+  requireConceptIntersect(
+    conceptSet = codelist_exclude["neutropenia_source_code_exclude"],
+    window = c(0, 0),
+    intersections = 0L
+  )
 
-cdm <- bind(cdm$neutrophil_count, cdm$neutropenia, name = "low_neutrophils")
-cdm$low_neutrophils <- cdm$low_neutrophils |> unionCohorts(cohortName = "low_neutrophils")
+# Combine laboratory and diagnostic outcomes
+cdm <- bind(
+  cdm$neutrophil_count,
+  cdm$neutropenia,
+  name = "low_neutrophils"
+)
+
+cdm$low_neutrophils <- cdm$low_neutrophils |>
+  unionCohorts(cohortName = "low_neutrophils")
+
 
 ### Low platelets ----
 
@@ -149,9 +188,6 @@ cdm$platelet_count <- measurementCohort(
       "44777588" = c(0, 140 - 1e-10), # NEW AURUM
       "8848" = c(0, 140 - 1e-10),     # NEW AURUM
       "8816" = c(0, 140 - 1e-10),
-      "8734" = c(0, 0.14 - 1e-10),
-      "9435" = c(0, 140000000 - 1e-6),
-      "9436" = c(0, 140000 - 1e-10)
     )
   )
 ) |>
@@ -232,13 +268,9 @@ cdm$platelet_count_100 <- measurementCohort(
   valueAsNumber = list(
     "platelet<100" = list(
       "9444" = c(0, 100 - 1e-10),
-      "44777588" = c(0, 100 - 1e-10), # NEW AURUM
-      "8848" = c(0, 100 - 1e-10),     # NEW AURUM
-      "9445" = c(0, 0.10 - 1e-10),
-      "8816" = c(0, 100 - 1e-10),
-      "8734" = c(0, 0.10 - 1e-10),
-      "9435" = c(0, 100000000 - 1e-6),
-      "9436" = c(0, 100000 - 1e-10)
+      "44777588" = c(0, 100 - 1e-10),
+      "8848" = c(0, 100 - 1e-10),
+      "8816" = c(0, 100 - 1e-10)
     )
   )
 ) |>
