@@ -29,7 +29,7 @@ cdm$alt <- measurementCohort(
   name = "alt",
   subsetCohort = "tte_study_matched",
   valueAsNumber = list(
-    "alt>100" = list(
+    "alt_100" = list(
       "8923" = c(100 + 1e-10, Inf),
       "8645" = c(100 + 1e-10, Inf)
     )
@@ -48,7 +48,7 @@ cdm$ast <- measurementCohort(
   name = "ast",
   subsetCohort = "tte_study_matched",
   valueAsNumber = list(
-    "ast>100" = list(
+    "ast_100" = list(
       "8923" = c(100 + 1e-10, Inf),
       "8645" = c(100 + 1e-10, Inf)
     )
@@ -70,6 +70,7 @@ cdm <- bind(
 
 cdm$liver_toxicity <- cdm$liver_toxicity |>
   unionCohorts(cohortName = "liver_toxicity")
+
 
 
 ### Low leucocytes or white blood cells ----

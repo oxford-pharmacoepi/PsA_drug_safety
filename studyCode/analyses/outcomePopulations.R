@@ -672,7 +672,7 @@ survival_results   <- list()   # Kaplan-Meier curves
 cox_results        <- list()   # overall hazard ratio
 cox_period_results <- list()   # hazard ratio by follow-up period
 schoenfeld_plots   <- list()   # proportional hazards check
-
+ard_results        <- list()  # NEW: Austin ARD
 
 ## Infections (short-term, 90-day washout) ---------------------------------
 infections <- cdm$infections |>
@@ -697,6 +697,14 @@ for (outcome in infections) {
   survival_results[[outcome]]   <- fitOutcomeSurvival(data, outcome)
   cox_results[[outcome]]        <- fitOutcomeCox(data, outcome, follow_up_label)
   cox_period_results[[outcome]] <- fitOutcomeCoxByPeriod(data, outcome)
+
+  ard_results[[outcome]] <- fitOutcomeARD(
+    data = data,
+    outcome_name = outcome,
+    end_time = 730,
+    n_boot = 500
+  )
+
   schoenfeld_plots[[outcome]]   <- tryCatch(
     plotSchoenfeld(data, outcome),
     error = function(e) {
@@ -730,6 +738,14 @@ for (outcome in abnormalities) {
   survival_results[[outcome]]   <- fitOutcomeSurvival(data, outcome)
   cox_results[[outcome]]        <- fitOutcomeCox(data, outcome, follow_up_label)
   cox_period_results[[outcome]] <- fitOutcomeCoxByPeriod(data, outcome)
+
+  ard_results[[outcome]] <- fitOutcomeARD(
+    data = data,
+    outcome_name = outcome,
+    end_time = 730,
+    n_boot = 500
+  )
+
   schoenfeld_plots[[outcome]]   <- tryCatch(
     plotSchoenfeld(data, outcome),
     error = function(e) {
@@ -763,6 +779,15 @@ for (outcome in long_term_outcomes) {
   survival_results[[outcome]]   <- fitOutcomeSurvival(data, outcome)
   cox_results[[outcome]]        <- fitOutcomeCox(data, outcome, follow_up_label)
   cox_period_results[[outcome]] <- fitOutcomeCoxByPeriod(data, outcome)
+
+  ard_results[[outcome]] <- fitOutcomeARD(
+    data = data,
+    outcome_name = outcome,
+    end_time = 1825,
+    n_boot = 500
+  )
+
+
   schoenfeld_plots[[outcome]]   <- tryCatch(
     plotSchoenfeld(data, outcome),
     error = function(e) {
@@ -835,6 +860,33 @@ results[["outcome_cox"]] <- bind_rows( bind_rows(cox_results),  bind_rows(cox_pe
     additional    = c("outcome_group", "comparator", "reference"),
     estimates     = c("hazard_ratio", "ci_lower", "ci_upper", "p_value", "robust_se", "ph_p_value")
   )
+
+
+
+## Austin Cox: absolute risk differences ----
+
+results[["outcome_ard"]] <- bind_rows(ard_results) |>
+  exportResult(
+    result_type = "outcome_ard",
+    variable_name = "Absolute risk difference",
+    group = "follow_up_period",
+    additional = c(
+      "outcome_group",
+      "comparator",
+      "reference"
+    ),
+    estimates = c(
+      "risk_mtx",
+      "risk_ssz",
+      "risk_difference",
+      "ci_lower",
+      "ci_upper",
+      "rd_per_1000",
+      "n_boot",
+      "n_boot_success"
+    )
+  )
+
 
 ## Save the Schoenfeld plots ----
 
