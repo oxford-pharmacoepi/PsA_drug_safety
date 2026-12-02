@@ -202,7 +202,7 @@ cdm$platelet_count <- measurementCohort(
       "9444" = c(0, 140 - 1e-10),
       "44777588" = c(0, 140 - 1e-10), # NEW AURUM
       "8848" = c(0, 140 - 1e-10),     # NEW AURUM
-      "8816" = c(0, 140 - 1e-10),
+      "8816" = c(0, 140 - 1e-10)
     )
   )
 ) |>
@@ -211,6 +211,27 @@ cdm$platelet_count <- measurementCohort(
     window = c(0, 0),
     intersections = 0L
   )
+
+
+
+# Condition code for thrombocytopenia caused by drugs
+
+cdm$thrombocytopenia_caused_by_drugs <- conceptCohort(
+  cdm,
+  conceptSet = codelist_outcome[
+    "thrombocytopenia_caused_by_drugs"
+  ],
+  name = "thrombocytopenia_caused_by_drugs",
+  subsetCohort = "tte_study_matched"
+) |>
+  requireConceptIntersect(
+    conceptSet = codelist_exclude[
+      "thrombocytopeniacausedbydrugs_source_code_exclude"
+    ],
+    window = c(0, 0),
+    intersections = 0L
+  )
+
 
 
 cdm <- bind(cdm$platelet_count, cdm$thrombocytopenia_caused_by_drugs, name = "low_platelets")
