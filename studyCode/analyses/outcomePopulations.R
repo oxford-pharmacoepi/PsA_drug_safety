@@ -890,6 +890,12 @@ fitOutcomeARD <- function(
   ci_lower <- apply(boot_rd, 2, get_ci, prob = 0.025)
   ci_upper <- apply(boot_rd, 2, get_ci, prob = 0.975)
 
+  # Do not report confidence intervals if the
+  # original point estimate could not be calculated
+
+  ci_lower[!is.finite(point[, "rd"])] <- NA_real_
+  ci_upper[!is.finite(point[, "rd"])] <- NA_real_
+
   tibble(
     outcome = outcome_name,
     follow_up_period = periods,

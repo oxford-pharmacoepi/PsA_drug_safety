@@ -43,6 +43,7 @@ cdm$alt_exclude <- conceptCohort(
   conceptSet = codelist_exclude["alt_source_code_exclude"],
   name = "alt_exclude",
   useSourceFields = TRUE,
+  table = "measurement", #NEW LINE ADDED - LET CECI KNOW
   exit = "event_start_date",
   subsetCohort = "tte_study_matched"
 )
@@ -77,6 +78,7 @@ cdm$ast_exclude <- conceptCohort(
   conceptSet = codelist_exclude["ast_source_code_exclude"],
   name = "ast_exclude",
   useSourceFields = TRUE,
+  table = "measurement", #NEW LINE ADDED - LET CECI KNOW
   exit = "event_start_date",
   subsetCohort = "tte_study_matched"
 )
@@ -147,6 +149,7 @@ cdm$white_blood_cell_count_exclude <- conceptCohort(
   ],
   name = "white_blood_cell_count_exclude",
   useSourceFields = TRUE,
+  table = "measurement", #NEW LINE ADDED - LET CECI KNOW
   exit = "event_start_date",
   subsetCohort = "tte_study_matched"
 )
@@ -231,6 +234,7 @@ cdm$neutrophil_exclude <- conceptCohort(
   ],
   name = "neutrophil_exclude",
   useSourceFields = TRUE,
+  table = "measurement", #NEW LINE ADDED - LET CECI KNOW
   exit = "event_start_date",
   subsetCohort = "tte_study_matched"
 )
@@ -310,6 +314,7 @@ cdm$platelets_exclude <- conceptCohort(
   ],
   name = "platelets_exclude",
   useSourceFields = TRUE,
+  table = "measurement", #NEW LINE ADDED - LET CECI KNOW
   exit = "event_start_date",
   subsetCohort = "tte_study_matched"
 )
@@ -391,6 +396,7 @@ cdm$lymphocyte_exclude <- conceptCohort(
   ],
   name = "lymphocyte_exclude",
   useSourceFields = TRUE,
+  table = "measurement", #NEW LINE ADDED - LET CECI KNOW
   exit = "event_start_date",
   subsetCohort = "tte_study_matched"
 )
@@ -447,6 +453,7 @@ cdm$haemoglobin_exclude <- conceptCohort(
   ],
   name = "haemoglobin_exclude",
   useSourceFields = TRUE,
+  table = "measurement", #NEW LINE ADDED - LET CECI KNOW
   exit = "event_start_date",
   subsetCohort = "tte_study_matched"
 )
