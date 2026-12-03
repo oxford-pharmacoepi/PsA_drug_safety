@@ -263,9 +263,9 @@ cdm$lymphocyte_count <- measurementCohort(
 
 
 cdm$lymphocytopenia <- conceptCohort(cdm,
-                                 conceptSet = codelist_outcome["lymphocytopenia"],
-                                                      subsetCohort = "tte_study_matched",
-                                                      name = "lymphocytopenia"
+                                     conceptSet = codelist_outcome["lymphocytopenia"],
+                                     subsetCohort = "tte_study_matched",
+                                     name = "lymphocytopenia"
 )
 
 
@@ -275,12 +275,12 @@ cdm$low_lymphocytes <- cdm$low_lymphocytes |> unionCohorts(cohortName = "low_lym
 ### Low haemoglobin ----
 
 cdm$haemoglobin_count <- measurementCohort(cdm,
-                                          conceptSet = codelist_outcome["haemoglobin"],
-                                          name = "haemoglobin_count",
-                                          subsetCohort = "tte_study_matched",
-                                          valueAsNumber = list("haemoglobin<10" = list( "8636" = c(0, 100 - 1e-10),
-                                                                             "8713" = c(0, 10 - 1e-10)
-                                          ))) |>
+                                           conceptSet = codelist_outcome["haemoglobin"],
+                                           name = "haemoglobin_count",
+                                           subsetCohort = "tte_study_matched",
+                                           valueAsNumber = list("haemoglobin<10" = list( "8636" = c(0, 100 - 1e-10),
+                                                                                         "8713" = c(0, 10 - 1e-10)
+                                           ))) |>
   requireConceptIntersect(
     conceptSet = codelist_exclude[
       "haemoglobin_source_code_exclude"
@@ -527,5 +527,4 @@ cdm <- bind(
   cdm$ild,
   name = "long_term_outcomes"
 )
-
 

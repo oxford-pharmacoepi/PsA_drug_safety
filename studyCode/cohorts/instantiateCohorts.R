@@ -186,6 +186,36 @@ codelist_comorbidity_exclude <- importCodelist(
   path = here("codelist", "Comorbidities Exclude")
 )
 
+# Heart failure source-code exclusion cohort
+
+cdm$heart_failure_exclude <- conceptCohort(
+  cdm,
+  conceptSet = codelist_comorbidity_exclude[
+    "heart_failure_source_code_exclude"
+  ],
+  name = "heart_failure_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "csdmard_study_cohorts",
+  subsetCohortId = "any_csdmard"
+)
+
+# Psoriasis source-code exclusion cohort
+
+cdm$psoriasis_exclude <- conceptCohort(
+  cdm,
+  conceptSet = codelist_comorbidity_exclude[
+    "psoriasis_source_code_exclude"
+  ],
+  name = "psoriasis_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "csdmard_study_cohorts",
+  subsetCohortId = "any_csdmard"
+)
+
+# Create comorbidity cohorts and apply exclusions
+
 cdm$com_cohort <- conceptCohort(
   cdm,
   conceptSet = como_codes,
@@ -193,22 +223,20 @@ cdm$com_cohort <- conceptCohort(
   subsetCohort = "csdmard_study_cohorts",
   subsetCohortId = "any_csdmard"
 ) |>
-  requireConceptIntersect(
-    conceptSet = codelist_comorbidity_exclude[
-      "heart_failure_source_code_exclude"
-    ],
+  requireCohortIntersect(
+    targetCohortTable = "heart_failure_exclude",
     cohortId = "heart_failure",
     window = c(0, 0),
     intersections = 0L
   ) |>
-  requireConceptIntersect(
-    conceptSet = codelist_comorbidity_exclude[
-      "psoriasis_source_code_exclude"
-    ],
+  requireCohortIntersect(
+    targetCohortTable = "psoriasis_exclude",
     cohortId = "psoriasis",
     window = c(0, 0),
     intersections = 0L
   )
+
+
 
 
 
@@ -362,13 +390,34 @@ cdm$dyslipidemia <- cdm$dyslipidemia_tmp |>
   )
 
 
+
 # ---- Obesity cohort ----------------------------------------------------------
-#' Generates an obesity cohort based on disease codes.
-#' This cohort contains all entries of obesity disease codes (start date == end_date)
-#' for a subject.
-#'
-obesity_codelist <- importCodelist(path = here::here("codelist", "Comorbidities", "Obesity"), type = "csv")
+
+# Generates an obesity cohort based on disease codes.
+# This cohort contains all entries of obesity disease codes
+# (start date == end date) for a subject.
+
+obesity_codelist <- importCodelist(
+  path = here::here("codelist", "Comorbidities", "Obesity"),
+  type = "csv"
+)
+
 cond_ids <- obesity_codelist["obesity_condition"]
+
+
+# Obesity source-code exclusion cohort ----
+
+cdm$obesity_exclude <- conceptCohort(
+  cdm = cdm,
+  conceptSet = codelist_comorbidity_exclude[
+    "obesity_source_code_exclude"
+  ],
+  name = "obesity_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "csdmard_study_cohorts",
+  subsetCohortId = "any_csdmard"
+)
 
 
 # Obesity condition cohort ----
@@ -381,10 +430,8 @@ cdm$obesity_cond <- conceptCohort(
   subsetCohort = "csdmard_study_cohorts",
   subsetCohortId = "any_csdmard"
 ) |>
-  requireConceptIntersect(
-    conceptSet = codelist_comorbidity_exclude[
-      "obesity_source_code_exclude"
-    ],
+  requireCohortIntersect(
+    targetCohortTable = "obesity_exclude",
     window = c(0, 0),
     intersections = 0L
   )
