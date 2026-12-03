@@ -4,25 +4,52 @@ names(codelist_outcome) <- str_to_snake(gsub("_v[0-9]+$", "", names(codelist_out
 codelist_exclude <- importCodelist(type="csv", path=here("codelist", "Outcome-Exclude"))
 
 
-
 ### Elevated liver transaminases ----
 
+# Abnormal liver function source-code exclusion cohort
+
+cdm$abnormal_liver_function_exclude <- conceptCohort(
+  cdm,
+  conceptSet = codelist_exclude[
+    "abnormal_liver_function_source_code_exclude"
+  ],
+  name = "abnormal_liver_function_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "tte_study_matched"
+)
+
+
 # Condition code for abnormal liver function
+
 cdm$abnormal_liver_function <- conceptCohort(
   cdm,
   conceptSet = codelist_outcome["abnormal_liver_function"],
   subsetCohort = "tte_study_matched",
   name = "abnormal_liver_function"
 ) |>
-  requireConceptIntersect(
-    conceptSet = codelist_exclude[
-      "abnormal_liver_function_source_code_exclude"
-    ],
+  requireCohortIntersect(
+    targetCohortTable = "abnormal_liver_function_exclude",
+    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
 
+
+# ALT source-code exclusion cohort
+
+cdm$alt_exclude <- conceptCohort(
+  cdm,
+  conceptSet = codelist_exclude["alt_source_code_exclude"],
+  name = "alt_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "tte_study_matched"
+)
+
+
 # ALT >100 IU/L
+
 cdm$alt <- measurementCohort(
   cdm,
   conceptSet = codelist_outcome["alt"],
@@ -35,13 +62,28 @@ cdm$alt <- measurementCohort(
     )
   )
 ) |>
-  requireConceptIntersect(
-    conceptSet = codelist_exclude["alt_source_code_exclude"],
+  requireCohortIntersect(
+    targetCohortTable = "alt_exclude",
+    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
 
+
+# AST source-code exclusion cohort
+
+cdm$ast_exclude <- conceptCohort(
+  cdm,
+  conceptSet = codelist_exclude["ast_source_code_exclude"],
+  name = "ast_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "tte_study_matched"
+)
+
+
 # AST >100 IU/L
+
 cdm$ast <- measurementCohort(
   cdm,
   conceptSet = codelist_outcome["ast"],
@@ -54,13 +96,16 @@ cdm$ast <- measurementCohort(
     )
   )
 ) |>
-  requireConceptIntersect(
-    conceptSet = codelist_exclude["ast_source_code_exclude"],
+  requireCohortIntersect(
+    targetCohortTable = "ast_exclude",
+    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
 
+
 # Combine liver toxicity outcomes
+
 cdm <- bind(
   cdm$abnormal_liver_function,
   cdm$alt,
@@ -76,6 +121,7 @@ cdm$liver_toxicity <- cdm$liver_toxicity |>
 ### Low leucocytes or white blood cells ----
 
 # Total leucocyte count <3.5 x 10^9/L
+
 cdm$leucocyte_count <- measurementCohort(
   cdm,
   conceptSet = codelist_outcome["leucocyte"],
@@ -92,7 +138,22 @@ cdm$leucocyte_count <- measurementCohort(
 )
 
 
+# White blood cell count source-code exclusion cohort
+
+cdm$white_blood_cell_count_exclude <- conceptCohort(
+  cdm,
+  conceptSet = codelist_exclude[
+    "whitebloodcellcount_source_code_exclude"
+  ],
+  name = "white_blood_cell_count_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "tte_study_matched"
+)
+
+
 # White blood cell count <3.5 x 10^9/L
+
 cdm$white_blood_cell_count <- measurementCohort(
   cdm,
   conceptSet = codelist_outcome["white_blood_cell_count"],
@@ -107,32 +168,46 @@ cdm$white_blood_cell_count <- measurementCohort(
     )
   )
 ) |>
-  requireConceptIntersect(
-    conceptSet = codelist_exclude[
-      "whitebloodcellcount_source_code_exclude"
-    ],
+  requireCohortIntersect(
+    targetCohortTable = "white_blood_cell_count_exclude",
+    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
 
 
+# Leukopenia source-code exclusion cohort
+
+cdm$leukopenia_exclude <- conceptCohort(
+  cdm,
+  conceptSet = codelist_exclude[
+    "leukopenia_source_code_exclude"
+  ],
+  name = "leukopenia_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "tte_study_matched"
+)
+
+
 # Leukopenia diagnostic codes
+
 cdm$leukopenia_cond <- conceptCohort(
   cdm,
   conceptSet = codelist_outcome["leukopenia"],
   subsetCohort = "tte_study_matched",
   name = "leukopenia_cond"
 ) |>
-  requireConceptIntersect(
-    conceptSet = codelist_exclude[
-      "leukopenia_source_code_exclude"
-    ],
+  requireCohortIntersect(
+    targetCohortTable = "leukopenia_exclude",
+    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
 
 
 # Combine measurement and diagnostic cohorts
+
 cdm <- bind(
   cdm$white_blood_cell_count,
   cdm$leucocyte_count,
@@ -147,6 +222,20 @@ cdm$leukopenia <- cdm$leukopenia |>
 
 ### Low neutrophils ----
 
+# Neutrophil source-code exclusion cohort
+
+cdm$neutrophil_exclude <- conceptCohort(
+  cdm,
+  conceptSet = codelist_exclude[
+    "neutrophil_source_code_exclude"
+  ],
+  name = "neutrophil_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "tte_study_matched"
+)
+
+
 cdm$neutrophil_count <- measurementCohort(
   cdm,
   conceptSet = codelist_outcome["neutrophil"],
@@ -160,26 +249,46 @@ cdm$neutrophil_count <- measurementCohort(
     )
   )
 ) |>
-  requireConceptIntersect(
-    conceptSet = codelist_exclude["neutrophil_source_code_exclude"],
+  requireCohortIntersect(
+    targetCohortTable = "neutrophil_exclude",
+    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
 
+
+# Neutropenia source-code exclusion cohort
+
+cdm$neutropenia_exclude <- conceptCohort(
+  cdm,
+  conceptSet = codelist_exclude[
+    "neutropenia_source_code_exclude"
+  ],
+  name = "neutropenia_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "tte_study_matched"
+)
+
+
 # Neutropenia diagnostic codes
+
 cdm$neutropenia <- conceptCohort(
   cdm,
   conceptSet = codelist_outcome["neutropenia"],
   subsetCohort = "tte_study_matched",
   name = "neutropenia"
 ) |>
-  requireConceptIntersect(
-    conceptSet = codelist_exclude["neutropenia_source_code_exclude"],
+  requireCohortIntersect(
+    targetCohortTable = "neutropenia_exclude",
+    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
 
+
 # Combine laboratory and diagnostic outcomes
+
 cdm <- bind(
   cdm$neutrophil_count,
   cdm$neutropenia,
@@ -191,6 +300,20 @@ cdm$low_neutrophils <- cdm$low_neutrophils |>
 
 
 ### Low platelets ----
+
+# Platelet source-code exclusion cohort
+
+cdm$platelets_exclude <- conceptCohort(
+  cdm,
+  conceptSet = codelist_exclude[
+    "platelets_source_code_exclude"
+  ],
+  name = "platelets_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "tte_study_matched"
+)
+
 
 cdm$platelet_count <- measurementCohort(
   cdm,
@@ -206,12 +329,26 @@ cdm$platelet_count <- measurementCohort(
     )
   )
 ) |>
-  requireConceptIntersect(
-    conceptSet = codelist_exclude["platelets_source_code_exclude"],
+  requireCohortIntersect(
+    targetCohortTable = "platelets_exclude",
+    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
 
+
+# Thrombocytopenia source-code exclusion cohort
+
+cdm$thrombocytopenia_exclude <- conceptCohort(
+  cdm,
+  conceptSet = codelist_exclude[
+    "thrombocytopeniacausedbydrugs_source_code_exclude"
+  ],
+  name = "thrombocytopenia_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "tte_study_matched"
+)
 
 
 # Condition code for thrombocytopenia caused by drugs
@@ -224,21 +361,40 @@ cdm$thrombocytopenia_caused_by_drugs <- conceptCohort(
   name = "thrombocytopenia_caused_by_drugs",
   subsetCohort = "tte_study_matched"
 ) |>
-  requireConceptIntersect(
-    conceptSet = codelist_exclude[
-      "thrombocytopeniacausedbydrugs_source_code_exclude"
-    ],
+  requireCohortIntersect(
+    targetCohortTable = "thrombocytopenia_exclude",
+    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
 
 
+cdm <- bind(
+  cdm$platelet_count,
+  cdm$thrombocytopenia_caused_by_drugs,
+  name = "low_platelets"
+)
 
-cdm <- bind(cdm$platelet_count, cdm$thrombocytopenia_caused_by_drugs, name = "low_platelets")
-cdm$low_platelets <- cdm$low_platelets |> unionCohorts(cohortName = "low_platelets")
+cdm$low_platelets <- cdm$low_platelets |>
+  unionCohorts(cohortName = "low_platelets")
+
 
 
 ### Low lymphocytes ----
+
+# Lymphocyte source-code exclusion cohort
+
+cdm$lymphocyte_exclude <- conceptCohort(
+  cdm,
+  conceptSet = codelist_exclude[
+    "lymphocyte_source_code_exclude"
+  ],
+  name = "lymphocyte_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "tte_study_matched"
+)
+
 
 cdm$lymphocyte_count <- measurementCohort(
   cdm,
@@ -253,50 +409,86 @@ cdm$lymphocyte_count <- measurementCohort(
     )
   )
 ) |>
-  requireConceptIntersect(
-    conceptSet = codelist_exclude[
-      "lymphocyte_source_code_exclude"
-    ],
+  requireCohortIntersect(
+    targetCohortTable = "lymphocyte_exclude",
+    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
 
 
-cdm$lymphocytopenia <- conceptCohort(cdm,
-                                     conceptSet = codelist_outcome["lymphocytopenia"],
-                                     subsetCohort = "tte_study_matched",
-                                     name = "lymphocytopenia"
+cdm$lymphocytopenia <- conceptCohort(
+  cdm,
+  conceptSet = codelist_outcome["lymphocytopenia"],
+  subsetCohort = "tte_study_matched",
+  name = "lymphocytopenia"
 )
 
 
-cdm <- bind(cdm$lymphocyte_count, cdm$lymphocytopenia, name = "low_lymphocytes")
-cdm$low_lymphocytes <- cdm$low_lymphocytes |> unionCohorts(cohortName = "low_lymphocytes")
+cdm <- bind(
+  cdm$lymphocyte_count,
+  cdm$lymphocytopenia,
+  name = "low_lymphocytes"
+)
+
+cdm$low_lymphocytes <- cdm$low_lymphocytes |>
+  unionCohorts(cohortName = "low_lymphocytes")
+
+
 
 ### Low haemoglobin ----
 
-cdm$haemoglobin_count <- measurementCohort(cdm,
-                                           conceptSet = codelist_outcome["haemoglobin"],
-                                           name = "haemoglobin_count",
-                                           subsetCohort = "tte_study_matched",
-                                           valueAsNumber = list("haemoglobin<10" = list( "8636" = c(0, 100 - 1e-10),
-                                                                                         "8713" = c(0, 10 - 1e-10)
-                                           ))) |>
-  requireConceptIntersect(
-    conceptSet = codelist_exclude[
-      "haemoglobin_source_code_exclude"
-    ],
-    window = c(0, 0),
-    intersections = 0L
-  )
-cdm$anaemia <- conceptCohort(cdm,
-                             conceptSet = codelist_outcome["anemia_broad"],
-                             subsetCohort = "tte_study_matched",
-                             name = "anaemia"
+# Haemoglobin source-code exclusion cohort
+
+cdm$haemoglobin_exclude <- conceptCohort(
+  cdm,
+  conceptSet = codelist_exclude[
+    "haemoglobin_source_code_exclude"
+  ],
+  name = "haemoglobin_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "tte_study_matched"
 )
 
 
-cdm <- bind(cdm$haemoglobin_count, cdm$anaemia, name = "low_haemoglobin")
-cdm$low_haemoglobin <- cdm$low_haemoglobin |> unionCohorts(cohortName = "low_haemoglobin")
+cdm$haemoglobin_count <- measurementCohort(
+  cdm,
+  conceptSet = codelist_outcome["haemoglobin"],
+  name = "haemoglobin_count",
+  subsetCohort = "tte_study_matched",
+  valueAsNumber = list(
+    "haemoglobin<10" = list(
+      "8636" = c(0, 100 - 1e-10),
+      "8713" = c(0, 10 - 1e-10)
+    )
+  )
+) |>
+  requireCohortIntersect(
+    targetCohortTable = "haemoglobin_exclude",
+    # targetEndDate = NULL, # Check with Ceci
+    window = c(0, 0),
+    intersections = 0L
+  )
+
+
+cdm$anaemia <- conceptCohort(
+  cdm,
+  conceptSet = codelist_outcome["anemia_broad"],
+  subsetCohort = "tte_study_matched",
+  name = "anaemia"
+)
+
+
+cdm <- bind(
+  cdm$haemoglobin_count,
+  cdm$anaemia,
+  name = "low_haemoglobin"
+)
+
+cdm$low_haemoglobin <- cdm$low_haemoglobin |>
+  unionCohorts(cohortName = "low_haemoglobin")
+
 
 
 
@@ -316,8 +508,9 @@ cdm$platelet_count_100 <- measurementCohort(
     )
   )
 ) |>
-  requireConceptIntersect(
-    conceptSet = codelist_exclude["platelets_source_code_exclude"],
+  requireCohortIntersect(
+    targetCohortTable = "platelets_exclude",
+    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -339,10 +532,9 @@ cdm$white_blood_cell_count_4 <- measurementCohort(
     )
   )
 ) |>
-  requireConceptIntersect(
-    conceptSet = codelist_exclude[
-      "whitebloodcellcount_source_code_exclude"
-    ],
+  requireCohortIntersect(
+    targetCohortTable = "white_blood_cell_count_exclude",
+    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -363,17 +555,19 @@ cdm$neutrophil_count_1_5 <- measurementCohort(
     )
   )
 ) |>
-  requireConceptIntersect(
-    conceptSet = codelist_exclude[
-      "neutrophil_source_code_exclude"
-    ],
+  requireCohortIntersect(
+    targetCohortTable = "neutrophil_exclude",
+    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
 
 
-cdm <- bind(cdm$neutrophil_count_1_5, cdm$white_blood_cell_count_4, name = "neutrophil_count_or_white_blood_cell_count" )
-
+cdm <- bind(
+  cdm$neutrophil_count_1_5,
+  cdm$white_blood_cell_count_4,
+  name = "neutrophil_count_or_white_blood_cell_count"
+)
 
 
 
@@ -402,15 +596,31 @@ cdm$pancytopenia_lab <- cdm$haemoglobin_count |>
 
 
 
+# Pancytopenia source-code exclusion cohort
+
+cdm$pancytopenia_exclude <- conceptCohort(
+  cdm,
+  conceptSet = codelist_exclude[
+    "pancytopenia_source_code_exclude"
+  ],
+  name = "pancytopenia_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "tte_study_matched"
+)
+
+
 # Pancytopenia diagnostic codes
+
 cdm$pancytopenia_cond <- conceptCohort(
   cdm,
   conceptSet = codelist_outcome["pancytopenia"],
   name = "pancytopenia_cond",
   subsetCohort = "tte_study_matched"
 ) |>
-  requireConceptIntersect(
-    conceptSet = codelist_exclude["pancytopenia_source_code_exclude"],
+  requireCohortIntersect(
+    targetCohortTable = "pancytopenia_exclude",
+    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -418,6 +628,7 @@ cdm$pancytopenia_cond <- conceptCohort(
 
 
 # Combine laboratory and diagnostic pancytopenia
+
 cdm <- bind(
   cdm$pancytopenia_lab,
   cdm$pancytopenia_cond,
@@ -429,16 +640,30 @@ cdm$pancytopenia <- cdm$pancytopenia |>
 
 
 
-cdm <- bind(cdm$liver_toxicity, cdm$leukopenia, cdm$low_neutrophils, cdm$low_platelets, cdm$low_lymphocytes, cdm$low_haemoglobin, cdm$pancytopenia, name = "abnormal_blood_test")
+cdm <- bind(
+  cdm$liver_toxicity,
+  cdm$leukopenia,
+  cdm$low_neutrophils,
+  cdm$low_platelets,
+  cdm$low_lymphocytes,
+  cdm$low_haemoglobin,
+  cdm$pancytopenia,
+  name = "abnormal_blood_test"
+)
 
 cdm$abnormal_blood_test <- cdm$abnormal_blood_test |>
-  unionCohorts(cohortId = c("leukopenia", "low_neutrophils", "low_platelets", "low_lymphocytes", "low_haemoglobin", "pancytopenia"),
-               cohortName = "any_abnormal_haem_blood_test",
-               keepOriginalCohorts = TRUE)
-
-
-
-
+  unionCohorts(
+    cohortId = c(
+      "leukopenia",
+      "low_neutrophils",
+      "low_platelets",
+      "low_lymphocytes",
+      "low_haemoglobin",
+      "pancytopenia"
+    ),
+    cohortName = "any_abnormal_haem_blood_test",
+    keepOriginalCohorts = TRUE
+  )
 
 
 # Infections cohorts ----
@@ -447,7 +672,23 @@ codelist_infections <- importCodelist(
   path = here("codelist", "Outcome", "Infections")
 )
 
+
+# GI infection source-code exclusion cohort
+
+cdm$gi_infection_exclude <- conceptCohort(
+  cdm,
+  conceptSet = codelist_exclude[
+    "gi_infection_source_code_exclude"
+  ],
+  name = "gi_infection_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "tte_study_matched"
+)
+
+
 # Create the four infection cohorts
+
 cdm$infections <- conceptCohort(
   cdm,
   conceptSet = codelist_infections,
@@ -455,19 +696,22 @@ cdm$infections <- conceptCohort(
   subsetCohort = "tte_study_matched"
 )
 
+
 # Apply GI infection source-code exclusion
-# Only to gastrointestinal_infection (cohort ID 1)
+# Only to gastrointestinal_infection
+
 cdm$infections <- cdm$infections |>
-  requireConceptIntersect(
-    conceptSet = codelist_exclude[
-      "gi_infection_source_code_exclude"
-    ],
-    cohortId = 1L,
+  requireCohortIntersect(
+    targetCohortTable = "gi_infection_exclude",
+    cohortId = "gastrointestinal_infection",
+    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
 
+
 # Combine all four infection outcomes
+
 cdm$infections <- cdm$infections |>
   unionCohorts(
     cohortName = "any_infection",
@@ -477,10 +721,15 @@ cdm$infections <- cdm$infections |>
 
 # Bind all together ----
 
-cdm <- bind( cdm$abnormal_blood_test, cdm$infections, name = "short_term_outcomes")
+cdm <- bind(
+  cdm$abnormal_blood_test,
+  cdm$infections,
+  name = "short_term_outcomes"
+)
 
-# long term outcomes ----
 
+
+# Long term outcomes ----
 
 codelist_cld <- importCodelist(
   type = "csv",
@@ -492,13 +741,15 @@ codelist_cld <- importCodelist(
 )
 
 
-
 cdm$cld <- conceptCohort(
   cdm = cdm,
   conceptSet = codelist_cld,
   subsetCohort = "tte_study_matched",
-  name = "cld"
+  name = "cld",
+  useSourceFields = TRUE
 )
+
+
 
 
 
@@ -513,13 +764,34 @@ codelist_ild <- importCodelist(
 )
 
 
+# ILD source-code exclusion cohort
+
+cdm$ild_exclude <- conceptCohort(
+  cdm,
+  conceptSet = codelist_exclude[
+    "ild_source_code_exclude"
+  ],
+  name = "ild_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "tte_study_matched"
+)
+
+
+# Interstitial lung disease cohort
+
 cdm$ild <- conceptCohort(
   cdm = cdm,
   conceptSet = codelist_ild,
   subsetCohort = "tte_study_matched",
   name = "ild"
-)
-
+) |>
+  requireCohortIntersect(
+    targetCohortTable = "ild_exclude",
+    # targetEndDate = NULL, # Check with Ceci
+    window = c(0, 0),
+    intersections = 0L
+  )
 
 
 cdm <- bind(
