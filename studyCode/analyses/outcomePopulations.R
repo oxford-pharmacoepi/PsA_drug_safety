@@ -272,15 +272,113 @@ fitOutcomeSurvival <- function(data, outcome_name) {
     mutate(outcome = outcome_name)
 }
 
-# Overall Cox model
 
+
+# Minimum event requirement for HR and ARD ----
+# At least 5 events in each treatment arm
+# Rechecked separately for each follow-up period
+
+hasMinimumEvents <- function(
+    data,
+    event_col = "status",
+    min_events = 5L
+) {
+
+  n_mtx <- sum(
+    data$cohort_name == "methotrexate" &
+      data[[event_col]] == 1L,
+    na.rm = TRUE
+  )
+
+  n_ssz <- sum(
+    data$cohort_name == "sulfasalazine" &
+      data[[event_col]] == 1L,
+    na.rm = TRUE
+  )
+
+  return(
+    n_mtx >= min_events &
+      n_ssz >= min_events
+  )
+}
+
+
+# Check Cox model convergence ----
+# Check with Ceci if this section is required or not
+
+
+# fitCoxSafely <- function(...) {
+#
+#   convergence_warning <- FALSE
+#
+#   fit <- tryCatch(
+#     withCallingHandlers(
+#       survival::coxph(...),
+#
+#       warning = function(w) {
+#
+#         if (grepl(
+#           "converg|infinite|ran out of iterations",
+#           conditionMessage(w),
+#           ignore.case = TRUE
+#         )) {
+#           convergence_warning <<- TRUE
+#         }
+#       }
+#     ),
+#
+#     error = function(e) {
+#       message("Cox model failed: ", conditionMessage(e))
+#       NULL
+#     }
+#   )
+#
+#   if (
+#     is.null(fit) ||
+#     convergence_warning ||
+#     any(!is.finite(stats::coef(fit)))
+#   ) {
+#     return(NULL)
+#   }
+#
+#   return(fit)
+# }
+#
+
+# Overall Cox model
 
 fitOutcomeCox <- function(data, outcome_name, overall_label) {
 
   data <- data |>
     mutate(
-      cohort_name = factor(cohort_name, levels = c("sulfasalazine", "methotrexate"))
+      cohort_name = factor(
+        cohort_name,
+        levels = c("sulfasalazine", "methotrexate")
+      )
     )
+
+  # Minimum 5 events in each treatment arm
+
+  if (!hasMinimumEvents(data)) {
+
+    message(
+      "Overall HR not estimated for ", outcome_name,
+      ": fewer than 5 events in at least one treatment arm."
+    )
+
+    return(tibble(
+      outcome = outcome_name,
+      hazard_ratio = NA_real_,
+      ci_lower = NA_real_,
+      ci_upper = NA_real_,
+      p_value = NA_real_,
+      robust_se = NA_real_,
+      ph_p_value = NA_real_,
+      comparator = "methotrexate",
+      reference = "sulfasalazine",
+      follow_up_period = overall_label
+    ))
+  }
 
   fit <- tryCatch(
     survival::coxph(
@@ -300,10 +398,21 @@ fitOutcomeCox <- function(data, outcome_name, overall_label) {
 
   s <- summary(fit)
 
-  comparator <- sub("&.*$", "", stringr::str_replace(rownames(s$coefficients), "^cohort_name", ""))
-  reference  <- if (comparator == "methotrexate") "sulfasalazine" else "methotrexate"
+  comparator <- sub(
+    "&.*$", "",
+    stringr::str_replace(
+      rownames(s$coefficients), "^cohort_name", ""
+    )
+  )
+
+  reference <- if (comparator == "methotrexate") {
+    "sulfasalazine"
+  } else {
+    "methotrexate"
+  }
 
   # Test of the proportional hazards assumption
+
   ph_p <- tryCatch(
     unname(survival::cox.zph(fit)$table["cohort_name", "p"]),
     error = function(e) NA_real_
@@ -346,6 +455,34 @@ fitOutcomeCoxByPeriod <- function(data, outcome_name) {
 
     d <- split_data |>
       filter(interval == period_id)
+
+
+    # Minimum 5 events in each treatment arm
+    # Rechecked separately for each follow-up period
+
+    if (!hasMinimumEvents(d)) {
+
+      message(
+        "HR not estimated for ", outcome_name,
+        " (", period_label, ")",
+        ": fewer than 5 events in at least one treatment arm."
+      )
+
+      return(tibble(
+        outcome = outcome_name,
+        hazard_ratio = NA_real_,
+        ci_lower = NA_real_,
+        ci_upper = NA_real_,
+        p_value = NA_real_,
+        robust_se = NA_real_,
+        comparator = "methotrexate",
+        reference = "sulfasalazine",
+        follow_up_period = period_label
+      ))
+    }
+
+
+
 
     fit <- tryCatch(
       survival::coxph(
@@ -396,6 +533,21 @@ plotSchoenfeld <- function(data, outcome_name) {
     mutate(
       cohort_name = factor(cohort_name, levels = c("sulfasalazine", "methotrexate"))
     )
+
+
+  # Minimum 5 events in each treatment arm
+  # Only generate plots for eligible overall Cox models
+
+  if (!hasMinimumEvents(data)) {
+
+    message(
+      "Schoenfeld plot not generated for ", outcome_name,
+      ": fewer than 5 events in at least one treatment arm."
+    )
+
+    return(NULL)
+  }
+
 
   # Same weighted Cox model as the main analysis
   fit <- survival::coxph(
@@ -489,6 +641,63 @@ fitOutcomeARD <- function(
     "366 days to end of follow-up"
   )
 
+
+  # Minimum 5 events in each treatment arm
+  # Rechecked separately for each follow-up period
+
+  eligible_periods <- c(
+    overall = hasMinimumEvents(data),
+
+    early = hasMinimumEvents(
+      data |>
+        filter(time <= 365)
+    ),
+
+    late = hasMinimumEvents(
+      data |>
+        filter(time > 365)
+    )
+  )
+
+  for (i in seq_along(periods)) {
+
+    if (!eligible_periods[i]) {
+
+      message(
+        "ARD not estimated for ", outcome_name,
+        " (", periods[i], ")",
+        ": fewer than 5 events in at least one treatment arm."
+      )
+    }
+  }
+
+
+
+  # Skip bootstrapping if no follow-up period
+  # meets the minimum event requirement
+
+  if (!any(eligible_periods)) {
+
+    return(tibble(
+      outcome = outcome_name,
+      follow_up_period = periods,
+      risk_mtx = NA_real_,
+      risk_ssz = NA_real_,
+      risk_difference = NA_real_,
+      ci_lower = NA_real_,
+      ci_upper = NA_real_,
+      rd_per_1000 = NA_real_,
+      n_boot = 0L,
+      n_boot_success = 0L,
+      comparator = "methotrexate",
+      reference = "sulfasalazine"
+    ))
+  }
+
+
+
+
+
   # Estimate survival from one weighted Cox model.
   # Treatment-only model: standardisation across participants
   # gives the same prediction within each treatment arm.
@@ -580,14 +789,53 @@ fitOutcomeARD <- function(
     )
   }
 
+  # Check with Ceci:
+  # Is it appropriate to handle bootstrap model errors separately
+  # for each follow-up period, rather than discard all three
+  # estimates when one model fails?
+  # This may affect the number of successful bootstrap iterations
+  # and the resulting confidence intervals.
+
   estimate_all <- function(d) {
 
-    overall <- predict_interval(d, 0, end_time)
-    early <- predict_interval(d, 0, 365)
-    late <- predict_interval(d, 365, end_time)
+    missing_estimate <- c(
+      risk_mtx = NA_real_,
+      risk_ssz = NA_real_,
+      rd = NA_real_
+    )
+
+    # Handle model errors separately for each follow-up period
+
+    overall <- if (eligible_periods[["overall"]]) {
+      tryCatch(
+        predict_interval(d, 0, end_time),
+        error = function(e) missing_estimate
+      )
+    } else {
+      missing_estimate
+    }
+
+    early <- if (eligible_periods[["early"]]) {
+      tryCatch(
+        predict_interval(d, 0, 365),
+        error = function(e) missing_estimate
+      )
+    } else {
+      missing_estimate
+    }
+
+    late <- if (eligible_periods[["late"]]) {
+      tryCatch(
+        predict_interval(d, 365, end_time),
+        error = function(e) missing_estimate
+      )
+    } else {
+      missing_estimate
+    }
 
     rbind(overall, early, late)
   }
+
 
   # Point estimates
   point <- estimate_all(data)
@@ -702,7 +950,7 @@ for (outcome in infections) {
     data = data,
     outcome_name = outcome,
     end_time = 730,
-    n_boot = 500
+    n_boot = 100 # TEST RUN - change to 500 for final analysis
   )
 
   schoenfeld_plots[[outcome]]   <- tryCatch(
@@ -743,7 +991,7 @@ for (outcome in abnormalities) {
     data = data,
     outcome_name = outcome,
     end_time = 730,
-    n_boot = 500
+    n_boot = 100 # TEST RUN - change to 500 for final analysis
   )
 
   schoenfeld_plots[[outcome]]   <- tryCatch(
@@ -784,7 +1032,7 @@ for (outcome in long_term_outcomes) {
     data = data,
     outcome_name = outcome,
     end_time = 1825,
-    n_boot = 500
+    n_boot = 100 # TEST RUN - change to 500 for final analysis
   )
 
 
