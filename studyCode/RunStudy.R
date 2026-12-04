@@ -1,12 +1,15 @@
 
+
 # Check codeToRun inputs ----
 omopgenerics::validateCdmArgument(cdm,
                                   requiredTables = c("person",
                                                      "observation_period",
                                                      "condition_occurrence",
                                                      "drug_exposure",
+                                                     "measurement",
                                                      "concept"))
 omopgenerics::assertNumeric(min_cell_count)
+
 
 # Create a log file ----
 createLogFile(logFile = tempfile(pattern = "log_{date}_{time}"))
@@ -78,7 +81,7 @@ results <- results |>
   omopgenerics::bind()
 exportSummarisedResult(results,
                        minCellCount = min_cell_count,
-                       fileName = "results_{cdm_name}_{date}.csv",
+                       fileName = "results_TEST_100boot_{cdm_name}_{date}.csv",
                        path = here("Results"))
 
 cli::cli_alert_success("Study finished")
