@@ -64,6 +64,8 @@ measurementShiny/data/raw/*.csv
 
 studyShiny/data/*.RData
 studyShiny/rawData/*.csv
+studyCode/Results/*/*.pdf
+
 library/
 local/
 cellar/

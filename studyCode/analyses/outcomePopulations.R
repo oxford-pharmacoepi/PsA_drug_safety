@@ -1132,8 +1132,8 @@ results[["outcome_ard"]] <- bind_rows(ard_results) |>
 
 ## Save the Schoenfeld plots ----
 
-dir.create("schoenfeld_plots", showWarnings = FALSE)
 
+cdm_name <- cdmName(cdm)
 for (outcome in names(schoenfeld_plots)) {
 
   p <- schoenfeld_plots[[outcome]]
@@ -1141,9 +1141,9 @@ for (outcome in names(schoenfeld_plots)) {
   if (!is.null(p)) {
 
     ggplot2::ggsave(
-      filename = file.path(
-        "schoenfeld_plots",
-        paste0(make.names(outcome), "_schoenfeld.pdf")
+      filename = here("Results",
+        "Schoenfeld plots",
+        paste0(cdm_name, make.names(outcome), "_schoenfeld.pdf")
       ),
       plot = p,
       device = "pdf",
