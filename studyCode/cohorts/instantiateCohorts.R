@@ -219,6 +219,7 @@ cdm$psoriasis_exclude <- conceptCohort(
 cdm$com_cohort <- conceptCohort(
   cdm,
   conceptSet = como_codes,
+  useSourceFields = TRUE,
   name = "com_cohort",
   subsetCohort = "csdmard_study_cohorts",
   subsetCohortId = "any_csdmard"
@@ -249,6 +250,7 @@ names(chd_codelist) <- "chd"
 cdm$chd <- conceptCohort(
   cdm = cdm,
   conceptSet = chd_codelist,
+  useSourceFields = TRUE,
   name = "chd",
   exit = "event_start_date",
   subsetCohort = "csdmard_study_cohorts",
@@ -425,6 +427,7 @@ cdm$obesity_exclude <- conceptCohort(
 cdm$obesity_cond <- conceptCohort(
   cdm = cdm,
   conceptSet = cond_ids,
+  useSourceFields = TRUE,
   name = "obesity_cond",
   exit = "event_start_date",
   subsetCohort = "csdmard_study_cohorts",
@@ -600,11 +603,38 @@ cdm$csdmard_study_cohorts_censored <- cdm$csdmard_study_cohorts |>
   )
 
 # Add characteristics ----
+country_source_values <- cdm$location |> distinct(.data$country_source_value) |> pull()
+if(!all(is.na(country_source_values))) {
+  wales_id <- cdm$location|> dplyr::filter(.data$country_source_value == "Wales") |> dplyr::pull(.data$location_id)
+  scotland_id <- cdm$location|> dplyr::filter(.data$country_source_value == "Scotland") |> dplyr::pull(.data$location_id)
+  ni_id <- cdm$location|> dplyr::filter(.data$country_source_value == "Northern Ireland") |> dplyr::pull(.data$location_id)
+  england_id <- cdm$location|> dplyr::filter(!.data$country_source_value %in% c("Wales", "Scotland", "Northern Ireland")) |> dplyr::pull(.data$location_id)
+} else {
+  england_regions <- c(
+    "East Midlands",
+    "North East",
+    "South East",
+    "West Midlands",
+    "London",
+    "East of England",
+    "North West",
+    "South West",
+    "Yorkshire and The Humber"
+  )
 
-wales_id <- cdm$location|> dplyr::filter(.data$country_source_value == "Wales") |> dplyr::pull(.data$location_id)
-scotland_id <- cdm$location|> dplyr::filter(.data$country_source_value == "Scotland") |> dplyr::pull(.data$location_id)
-ni_id <- cdm$location|> dplyr::filter(.data$country_source_value == "Northern Ireland") |> dplyr::pull(.data$location_id)
-england_id <- cdm$location|> dplyr::filter(!.data$country_source_value %in% c("Wales", "Scotland", "Northern Ireland")) |> dplyr::pull(.data$location_id)
+  wales_id <- c()
+
+  scotland_id <- c()
+
+  ni_id <- cdm$location |>
+    filter(.data$location_source_value == "Northern Ireland") |>
+    pull(.data$location_id)
+
+  england_id <- cdm$location |>
+    filter(.data$location_source_value %in% england_regions) |>
+    pull(.data$location_id)
+}
+
 
 wales_care_sites <- cdm$care_site |> dplyr::filter(location_id %in% wales_id) |> pull(care_site_id)
 scotland_care_sites <- cdm$care_site |> dplyr::filter(location_id %in% scotland_id) |> pull(care_site_id)
@@ -765,3 +795,4 @@ addCohortIntersectDays(
   ) |>
   select(-"cohort_start_date", -"cohort_end_date", -"cohort_definition_id", -"year") |>
   compute(name = "individuals_char")
+

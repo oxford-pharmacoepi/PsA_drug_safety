@@ -30,7 +30,6 @@ cdm$abnormal_liver_function <- conceptCohort(
 ) |>
   requireCohortIntersect(
     targetCohortTable = "abnormal_liver_function_exclude",
-    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -43,7 +42,7 @@ cdm$alt_exclude <- conceptCohort(
   conceptSet = codelist_exclude["alt_source_code_exclude"],
   name = "alt_exclude",
   useSourceFields = TRUE,
-  table = "measurement", #NEW LINE ADDED - LET CECI KNOW
+  table = "measurement",
   exit = "event_start_date",
   subsetCohort = "tte_study_matched"
 )
@@ -65,7 +64,6 @@ cdm$alt <- measurementCohort(
 ) |>
   requireCohortIntersect(
     targetCohortTable = "alt_exclude",
-    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -78,7 +76,7 @@ cdm$ast_exclude <- conceptCohort(
   conceptSet = codelist_exclude["ast_source_code_exclude"],
   name = "ast_exclude",
   useSourceFields = TRUE,
-  table = "measurement", #NEW LINE ADDED - LET CECI KNOW
+  table = "measurement",
   exit = "event_start_date",
   subsetCohort = "tte_study_matched"
 )
@@ -100,7 +98,6 @@ cdm$ast <- measurementCohort(
 ) |>
   requireCohortIntersect(
     targetCohortTable = "ast_exclude",
-    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -149,7 +146,7 @@ cdm$white_blood_cell_count_exclude <- conceptCohort(
   ],
   name = "white_blood_cell_count_exclude",
   useSourceFields = TRUE,
-  table = "measurement", #NEW LINE ADDED - LET CECI KNOW
+  table = "measurement",
   exit = "event_start_date",
   subsetCohort = "tte_study_matched"
 )
@@ -173,7 +170,6 @@ cdm$white_blood_cell_count <- measurementCohort(
 ) |>
   requireCohortIntersect(
     targetCohortTable = "white_blood_cell_count_exclude",
-    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -203,7 +199,6 @@ cdm$leukopenia_cond <- conceptCohort(
 ) |>
   requireCohortIntersect(
     targetCohortTable = "leukopenia_exclude",
-    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -234,7 +229,7 @@ cdm$neutrophil_exclude <- conceptCohort(
   ],
   name = "neutrophil_exclude",
   useSourceFields = TRUE,
-  table = "measurement", #NEW LINE ADDED - LET CECI KNOW
+  table = "measurement",
   exit = "event_start_date",
   subsetCohort = "tte_study_matched"
 )
@@ -255,7 +250,6 @@ cdm$neutrophil_count <- measurementCohort(
 ) |>
   requireCohortIntersect(
     targetCohortTable = "neutrophil_exclude",
-    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -285,7 +279,6 @@ cdm$neutropenia <- conceptCohort(
 ) |>
   requireCohortIntersect(
     targetCohortTable = "neutropenia_exclude",
-    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -314,7 +307,7 @@ cdm$platelets_exclude <- conceptCohort(
   ],
   name = "platelets_exclude",
   useSourceFields = TRUE,
-  table = "measurement", #NEW LINE ADDED - LET CECI KNOW
+  table = "measurement",
   exit = "event_start_date",
   subsetCohort = "tte_study_matched"
 )
@@ -336,7 +329,6 @@ cdm$platelet_count <- measurementCohort(
 ) |>
   requireCohortIntersect(
     targetCohortTable = "platelets_exclude",
-    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -368,7 +360,6 @@ cdm$thrombocytopenia_caused_by_drugs <- conceptCohort(
 ) |>
   requireCohortIntersect(
     targetCohortTable = "thrombocytopenia_exclude",
-    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -396,7 +387,7 @@ cdm$lymphocyte_exclude <- conceptCohort(
   ],
   name = "lymphocyte_exclude",
   useSourceFields = TRUE,
-  table = "measurement", #NEW LINE ADDED - LET CECI KNOW
+  table = "measurement",
   exit = "event_start_date",
   subsetCohort = "tte_study_matched"
 )
@@ -417,7 +408,6 @@ cdm$lymphocyte_count <- measurementCohort(
 ) |>
   requireCohortIntersect(
     targetCohortTable = "lymphocyte_exclude",
-    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -453,7 +443,7 @@ cdm$haemoglobin_exclude <- conceptCohort(
   ],
   name = "haemoglobin_exclude",
   useSourceFields = TRUE,
-  table = "measurement", #NEW LINE ADDED - LET CECI KNOW
+  table = "measurement",
   exit = "event_start_date",
   subsetCohort = "tte_study_matched"
 )
@@ -473,7 +463,6 @@ cdm$haemoglobin_count <- measurementCohort(
 ) |>
   requireCohortIntersect(
     targetCohortTable = "haemoglobin_exclude",
-    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -517,7 +506,6 @@ cdm$platelet_count_100 <- measurementCohort(
 ) |>
   requireCohortIntersect(
     targetCohortTable = "platelets_exclude",
-    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -541,7 +529,6 @@ cdm$white_blood_cell_count_4 <- measurementCohort(
 ) |>
   requireCohortIntersect(
     targetCohortTable = "white_blood_cell_count_exclude",
-    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -564,7 +551,6 @@ cdm$neutrophil_count_1_5 <- measurementCohort(
 ) |>
   requireCohortIntersect(
     targetCohortTable = "neutrophil_exclude",
-    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -627,7 +613,6 @@ cdm$pancytopenia_cond <- conceptCohort(
 ) |>
   requireCohortIntersect(
     targetCohortTable = "pancytopenia_exclude",
-    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -711,7 +696,6 @@ cdm$infections <- cdm$infections |>
   requireCohortIntersect(
     targetCohortTable = "gi_infection_exclude",
     cohortId = "gastrointestinal_infection",
-    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )
@@ -795,7 +779,6 @@ cdm$ild <- conceptCohort(
 ) |>
   requireCohortIntersect(
     targetCohortTable = "ild_exclude",
-    # targetEndDate = NULL, # Check with Ceci
     window = c(0, 0),
     intersections = 0L
   )

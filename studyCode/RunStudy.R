@@ -35,12 +35,13 @@ source(here("analyses", "functions.R"))
 # Instantiate study cohorts ----
 logMessage("Instantiating study cohorts")
 source(here("cohorts", "instantiateCohorts.R"))
+
 logMessage("Study cohorts instantiated")
 
 # Run analyses ----
 logMessage("Run study analyses")
 source(here("analyses", "cohortCharacteristics.R"))
-#source(here("analyses", "cohortSurvival.R"))
+source(here("analyses", "cohortSurvival.R"))
 source(here("analyses", "drugUtilisation.R"))
 
 logMessage("Extract features")
@@ -81,7 +82,7 @@ results <- results |>
   omopgenerics::bind()
 exportSummarisedResult(results,
                        minCellCount = min_cell_count,
-                       fileName = "results_TEST_100boot_{cdm_name}_{date}.csv",
+                       fileName = "results_{cdm_name}_{date}.csv",
                        path = here("Results"))
 
 cli::cli_alert_success("Study finished")

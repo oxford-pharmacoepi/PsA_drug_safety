@@ -603,16 +603,6 @@ fitOutcomeARD <- function(
     seed = 42
 ) {
 
-  required <- c(
-    "time", "status", "cohort_name",
-    "weights", "cluster_id"
-  )
-
-  stopifnot(
-    all(required %in% names(data)),
-    end_time > 365,
-    n_boot >= 2
-  )
 
   data <- data |>
     filter(
@@ -904,7 +894,6 @@ fitOutcomeARD <- function(
     risk_difference = unname(point[, "rd"]),
     ci_lower = ci_lower,
     ci_upper = ci_upper,
-    rd_per_1000 = risk_difference * 1000,
     n_boot = n_boot,
     n_boot_success = successful,
     comparator = "methotrexate",
@@ -1117,7 +1106,7 @@ results[["outcome_cox"]] <- bind_rows( bind_rows(cox_results),  bind_rows(cox_pe
 
 
 
-## Austin Cox: absolute risk differences ----
+## absolute risk differences ----
 
 results[["outcome_ard"]] <- bind_rows(ard_results) |>
   exportResult(
@@ -1135,7 +1124,6 @@ results[["outcome_ard"]] <- bind_rows(ard_results) |>
       "risk_difference",
       "ci_lower",
       "ci_upper",
-      "rd_per_1000",
       "n_boot",
       "n_boot_success"
     )

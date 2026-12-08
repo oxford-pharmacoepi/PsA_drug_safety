@@ -93,7 +93,7 @@ cdm$tte_study_matched_2y <- cdm$tte_study_matched |>
     name = "tte_study_matched_2y"
   ) |>
   mutate(
-    two_years = add_years(cohort_start_date, 2L)
+    two_years = as.Date(add_years(cohort_start_date, 2L))
   ) |>
   exitAtFirstDate(
     dateColumns = c("cohort_end_date", "two_years"),
@@ -108,7 +108,7 @@ cdm$tte_study_matched_2y <- cdm$tte_study_matched |>
 
 cdm$tte_study_matched_5y <- cdm$tte_study_matched |>
   padCohortEnd(days = 7L, name =  "tte_study_matched_5y") |>
-  mutate("five_years" = add_years(.data$cohort_start_date, 5L)) |>
+  mutate("five_years" = as.Date(add_years(.data$cohort_start_date, 5L))) |>
   exitAtFirstDate(dateColumns = c("cohort_end_date", "five_years"),
                   keepDateColumns = FALSE,
                   returnReason = FALSE
