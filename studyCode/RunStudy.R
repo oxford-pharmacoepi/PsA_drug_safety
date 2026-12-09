@@ -66,9 +66,6 @@ source(here("cohorts", "outcomeCohorts.R"))
 logMessage("Create outcome-specific populations")
 source(here("analyses", "outcomePopulations.R"))
 
-logMessage("Diagnostics outcome cohorts")
-# source(here("analyses", "diagnostics.R"))
-
 logMessage("NCO analysis")
 source(here("analyses", "ncoEventCounts.R"))
 logMessage("Analyses finished")
