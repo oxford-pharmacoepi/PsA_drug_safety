@@ -115,3 +115,113 @@ cdm$tte_study_matched_5y <- cdm$tte_study_matched |>
   ) |>
   inner_join(cdm$matched_data, by = c("subject_id" = "person_id")) |>
   compute(name = "tte_study_matched_5y")
+
+
+# ============================================================
+# Intention-to-treat (ITT) sensitivity analysis ----
+# ============================================================
+#
+# Same propensity score-matched population as the
+# actual-treatment analysis.
+#
+# Participants remain in their original treatment group,
+# irrespective of subsequent discontinuation, switching
+# or initiation of another csDMARD.
+#
+# Follow-up ends at the earliest of:
+#   - End of continuous observation
+#   - Death
+#   - Maximum follow-up of 2 or 5 years
+#
+# No seven-day treatment risk-window extension.
+# ============================================================
+
+logMessage("Create intention-to-treat matched cohorts")
+
+
+# Prepare death dates ----
+
+itt_death_dates <- cdm$death |>
+  filter(!is.na(death_date)) |>
+  group_by(person_id) |>
+  summarise(
+    death_date = min(death_date),
+    .groups = "drop"
+  )
+
+
+# ITT matched cohort ----
+
+cdm$tte_study_matched_itt <- cdm$tte_study_matched |>
+  exitAtObservationEnd(
+    persistAcrossObservationPeriods = FALSE,
+    name = "tte_study_matched_itt"
+  ) |>
+  left_join(
+    itt_death_dates,
+    by = c("subject_id" = "person_id")
+  ) |>
+  mutate(
+    cohort_end_date = pmin(
+      cohort_end_date,
+      death_date,
+      na.rm = TRUE
+    )
+  ) |>
+  select(-death_date) |>
+  compute(name = "tte_study_matched_itt") |>
+  newCohortTable()
+
+# Two-year ITT matched follow-up ----
+
+cdm$tte_study_matched_itt_2y <-
+  cdm$tte_study_matched_itt |>
+  mutate(
+    two_years = as.Date(
+      add_years(cohort_start_date, 2L)
+    )
+  ) |>
+  exitAtFirstDate(
+    dateColumns = c("cohort_end_date", "two_years"),
+    keepDateColumns = FALSE,
+    returnReason = FALSE,
+    name = "tte_study_matched_itt_2y"
+  ) |>
+  addCohortName() |>
+  inner_join(
+    cdm$matched_data,
+    by = c(
+      "subject_id" = "person_id",
+      "cohort_name"
+    )
+  ) |>
+  compute(name = "tte_study_matched_itt_2y")
+
+
+# Five-year ITT matched follow-up ----
+
+cdm$tte_study_matched_itt_5y <-
+  cdm$tte_study_matched_itt |>
+  mutate(
+    five_years = as.Date(
+      add_years(cohort_start_date, 5L)
+    )
+  ) |>
+  exitAtFirstDate(
+    dateColumns = c("cohort_end_date", "five_years"),
+    keepDateColumns = FALSE,
+    returnReason = FALSE,
+    name = "tte_study_matched_itt_5y"
+  ) |>
+  addCohortName() |>
+  inner_join(
+    cdm$matched_data,
+    by = c(
+      "subject_id" = "person_id",
+      "cohort_name"
+    )
+  ) |>
+  compute(name = "tte_study_matched_itt_5y")
+
+
+logMessage("ITT matched cohorts created")

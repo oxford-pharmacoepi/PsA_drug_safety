@@ -43,7 +43,8 @@ createOutcomePopulation <- function(
     cohort,
     target_cohort_table,
     outcome_name,
-    washout_window
+    washout_window,
+    table_suffix = ""
 ) {
 
   # Name of the washout flag column, e.g. "<outcome>_washout"
@@ -52,7 +53,11 @@ createOutcomePopulation <- function(
   # Name of the table this function creates, e.g. "<outcome>_population".
   # (Not to be confused with the `cohort_name` column in the data, which holds
   # "sulfasalazine" / "methotrexate".)
-  table_name <- paste0(outcome_name, "_population")
+  table_name <- paste0(
+    outcome_name,
+    "_population",
+    table_suffix
+  )
 
 
   # ---- Step 1: flag prior outcome in the washout window ----------------------
