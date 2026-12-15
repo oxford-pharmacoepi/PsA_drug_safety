@@ -8,3 +8,5 @@ Concept Set ID,Name,Concept ID,Concept Code,Concept Name,Concept Class ID,Domain
 0,BMI (for measurement),44809198,8.52461E+14,Minimum body mass index,Observable Entity,Measurement,SNOMED
 0,BMI (for measurement),37398925,715456008,Percentage median body mass index for age and sex,Observable Entity,Measurement,SNOMED
 0,BMI (for measurement),4087497,248358009,Weight for height,Observable Entity,Measurement,SNOMED
+0,BMI (for measurement),40490382
+0,BMI (for measurement),44807882
