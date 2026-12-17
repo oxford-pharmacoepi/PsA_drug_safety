@@ -1,10 +1,6 @@
-# ============================================================
-# Intention-to-treat (ITT) sensitivity analysis
-# ============================================================
-#
-# Comparative safety of methotrexate versus sulfasalazine
-# in people with incident psoriatic arthritis.
-#
+
+# Intention-to-treat (ITT) sensitivity analysis----------
+
 # Same matched population, initial treatment allocation,
 # outcome definitions and washout criteria as the
 # actual-treatment analysis.
@@ -23,10 +19,7 @@ logMessage("Starting intention-to-treat outcome analysis")
 
 # Number of bootstrap replicates ----
 
-n_boot_itt <- 100L
-
-# TEST RUN - change to 500L for final analysis
-
+n_boot_itt <- 500L
 
 # Initialise separate ITT result lists ----
 
@@ -127,17 +120,8 @@ for (outcome_group in names(itt_outcome_groups)) {
 
     # Kaplan-Meier survival ----
 
-    survival_results_itt[[outcome]] <- tryCatch(
-      fitOutcomeSurvival(data_itt, outcome),
-      error = function(e) {
-        warning(paste(
-          "ITT survival analysis failed:",
-          outcome,
-          e$message
-        ))
-        NULL
-      }
-    )
+    survival_results_itt[[outcome]] <-
+      fitOutcomeSurvival(data_itt, outcome)
 
 
     # Overall hazard ratios ----
@@ -170,24 +154,8 @@ for (outcome_group in names(itt_outcome_groups)) {
 
     # Schoenfeld residual plots ----
 
-    schoenfeld_plots_itt[[outcome]] <- tryCatch(
-
-      plotSchoenfeld(data_itt, outcome),
-
-      error = function(e) {
-
-        warning(
-          paste(
-            "ITT Schoenfeld plot failed for",
-            outcome,
-            e$message
-          )
-        )
-
-        NULL
-      }
-
-    )
+    schoenfeld_plots_itt[[outcome]] <-
+      plotSchoenfeld(data_itt, outcome)
 
   }
 
