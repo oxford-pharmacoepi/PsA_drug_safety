@@ -139,17 +139,6 @@ cdm$tte_study_matched_5y <- cdm$tte_study_matched |>
 logMessage("Create intention-to-treat matched cohorts")
 
 
-# Prepare death dates ----
-
-itt_death_dates <- cdm$death |>
-  filter(!is.na(death_date)) |>
-  group_by(person_id) |>
-  summarise(
-    death_date = min(death_date),
-    .groups = "drop"
-  )
-
-
 # ITT matched cohort ----
 
 cdm$tte_study_matched_itt <- cdm$tte_study_matched |>
@@ -157,9 +146,10 @@ cdm$tte_study_matched_itt <- cdm$tte_study_matched |>
     persistAcrossObservationPeriods = FALSE,
     name = "tte_study_matched_itt"
   ) |>
-  left_join(
-    itt_death_dates,
-    by = c("subject_id" = "person_id")
+  PatientProfiles::addDeathDate(
+    indexDate = "cohort_start_date",
+    censorDate = "cohort_end_date",
+    deathDateName = "death_date"
   ) |>
   mutate(
     cohort_end_date = pmin(
@@ -171,6 +161,7 @@ cdm$tte_study_matched_itt <- cdm$tte_study_matched |>
   select(-death_date) |>
   compute(name = "tte_study_matched_itt") |>
   newCohortTable()
+
 
 # Two-year ITT matched follow-up ----
 
@@ -187,6 +178,7 @@ cdm$tte_study_matched_itt_2y <-
     returnReason = FALSE,
     name = "tte_study_matched_itt_2y"
   ) |>
+  select(-any_of(c("cohort_name", "cluster_id", "weights"))) |>
   addCohortName() |>
   inner_join(
     cdm$matched_data,
@@ -195,7 +187,15 @@ cdm$tte_study_matched_itt_2y <-
       "cohort_name"
     )
   ) |>
-  compute(name = "tte_study_matched_itt_2y")
+  compute(name = "tte_study_matched_itt_2y") |>
+  CohortConstructor::renameCohort(
+    cohortId = "methotrexate",
+    newCohortName = "methotrexate_itt"
+  ) |>
+  CohortConstructor::renameCohort(
+    cohortId = "sulfasalazine",
+    newCohortName = "sulfasalazine_itt"
+  )
 
 
 # Five-year ITT matched follow-up ----
@@ -213,6 +213,7 @@ cdm$tte_study_matched_itt_5y <-
     returnReason = FALSE,
     name = "tte_study_matched_itt_5y"
   ) |>
+  select(-any_of(c("cohort_name", "cluster_id", "weights"))) |>
   addCohortName() |>
   inner_join(
     cdm$matched_data,
@@ -221,7 +222,15 @@ cdm$tte_study_matched_itt_5y <-
       "cohort_name"
     )
   ) |>
-  compute(name = "tte_study_matched_itt_5y")
+  compute(name = "tte_study_matched_itt_5y") |>
+  CohortConstructor::renameCohort(
+    cohortId = "methotrexate",
+    newCohortName = "methotrexate_itt"
+  ) |>
+  CohortConstructor::renameCohort(
+    cohortId = "sulfasalazine",
+    newCohortName = "sulfasalazine_itt"
+  )
 
 
 logMessage("ITT matched cohorts created")

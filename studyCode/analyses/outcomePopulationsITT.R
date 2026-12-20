@@ -100,8 +100,7 @@ for (outcome_group in names(itt_outcome_groups)) {
       cohort = cdm[[cfg$cohort_table]],
       target_cohort_table = cfg$outcome_table,
       outcome_name = outcome,
-      washout_window = cfg$washout_window,
-      table_suffix = "_itt"
+      washout_window = cfg$washout_window
     ) |>
       createOutcomePopulationWithEvent(
         target_cohort_table = cfg$outcome_table,
