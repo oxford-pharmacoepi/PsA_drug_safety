@@ -1,9 +1,0 @@
-"analysis","cohort_name","n_subjects","followup_ended_before_last_collection","followup_reached_last_collection","index_after_last_collection"
-"Actual treatment - 2 years","methotrexate",937,895,42,0
-"Actual treatment - 2 years","sulfasalazine",352,336,16,0
-"Actual treatment - 5 years","methotrexate",937,868,69,0
-"Actual treatment - 5 years","sulfasalazine",352,330,22,0
-"ITT - 2 years","methotrexate",937,790,147,0
-"ITT - 2 years","sulfasalazine",352,305,47,0
-"ITT - 5 years","methotrexate",937,575,362,0
-"ITT - 5 years","sulfasalazine",352,242,110,0
