@@ -173,15 +173,73 @@ attr(cdm$csdmard_study_cohorts, "cohort_codelist") <- attr(cdm$csdmard_study_coh
   dplyr::filter(codelist_type == "index event")
 
 
-# Comorbidities cohorts ----
-como_codes <- importCodelist(here::here("codelist", "Comorbidities", "Comorbidities"), type = "csv")
 
-cdm$com_cohort <- conceptCohort(cdm,
-                                conceptSet = como_codes,
-                                name = "com_cohort",
-                                subsetCohort = "csdmard_study_cohorts",
-                                subsetCohortId = "any_csdmard"
+# Comorbidities cohorts ----
+
+como_codes <- importCodelist(
+  here::here("codelist", "Comorbidities", "Comorbidities"),
+  type = "csv"
 )
+
+codelist_comorbidity_exclude <- importCodelist(
+  type = "csv",
+  path = here("codelist", "Comorbidities Exclude")
+)
+
+# Heart failure source-code exclusion cohort
+
+cdm$heart_failure_exclude <- conceptCohort(
+  cdm,
+  conceptSet = codelist_comorbidity_exclude[
+    "heart_failure_source_code_exclude"
+  ],
+  name = "heart_failure_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "csdmard_study_cohorts",
+  subsetCohortId = "any_csdmard"
+)
+
+# Psoriasis source-code exclusion cohort
+
+cdm$psoriasis_exclude <- conceptCohort(
+  cdm,
+  conceptSet = codelist_comorbidity_exclude[
+    "psoriasis_source_code_exclude"
+  ],
+  name = "psoriasis_exclude",
+  useSourceFields = TRUE,
+  exit = "event_start_date",
+  subsetCohort = "csdmard_study_cohorts",
+  subsetCohortId = "any_csdmard"
+)
+
+# Create comorbidity cohorts and apply exclusions
+
+cdm$com_cohort <- conceptCohort(
+  cdm,
+  conceptSet = como_codes,
+  useSourceFields = TRUE,
+  name = "com_cohort",
+  subsetCohort = "csdmard_study_cohorts",
+  subsetCohortId = "any_csdmard"
+) |>
+  requireCohortIntersect(
+    targetCohortTable = "heart_failure_exclude",
+    cohortId = "heart_failure",
+    window = c(0, 0),
+    intersections = 0L
+  ) |>
+  requireCohortIntersect(
+    targetCohortTable = "psoriasis_exclude",
+    cohortId = "psoriasis",
+    window = c(0, 0),
+    intersections = 0L
+  )
+
+
+
+
 
 # ---- CHD cohort (Coronary Heart Disease composite) ---------------------------
 #' Create a CHD cohort by combining CAD NOS, myocardial infarction,
@@ -192,6 +250,7 @@ names(chd_codelist) <- "chd"
 cdm$chd <- conceptCohort(
   cdm = cdm,
   conceptSet = chd_codelist,
+  useSourceFields = TRUE,
   name = "chd",
   exit = "event_start_date",
   subsetCohort = "csdmard_study_cohorts",
@@ -333,22 +392,54 @@ cdm$dyslipidemia <- cdm$dyslipidemia_tmp |>
   )
 
 
+
 # ---- Obesity cohort ----------------------------------------------------------
-#' Generates an obesity cohort based on disease codes.
-#' This cohort contains all entries of obesity disease codes (start date == end_date)
-#' for a subject.
-#'
-obesity_codelist <- importCodelist(path = here::here("codelist", "Comorbidities", "Obesity"), type = "csv")
+
+# Generates an obesity cohort based on disease codes.
+# This cohort contains all entries of obesity disease codes
+# (start date == end date) for a subject.
+
+obesity_codelist <- importCodelist(
+  path = here::here("codelist", "Comorbidities", "Obesity"),
+  type = "csv"
+)
+
 cond_ids <- obesity_codelist["obesity_condition"]
 
-cdm$obesity_cond <- conceptCohort(
+
+# Obesity source-code exclusion cohort ----
+
+cdm$obesity_exclude <- conceptCohort(
   cdm = cdm,
-  conceptSet = cond_ids,
-  name = "obesity_cond",
+  conceptSet = codelist_comorbidity_exclude[
+    "obesity_source_code_exclude"
+  ],
+  name = "obesity_exclude",
+  useSourceFields = TRUE,
   exit = "event_start_date",
   subsetCohort = "csdmard_study_cohorts",
   subsetCohortId = "any_csdmard"
 )
+
+
+# Obesity condition cohort ----
+
+cdm$obesity_cond <- conceptCohort(
+  cdm = cdm,
+  conceptSet = cond_ids,
+  useSourceFields = TRUE,
+  name = "obesity_cond",
+  exit = "event_start_date",
+  subsetCohort = "csdmard_study_cohorts",
+  subsetCohortId = "any_csdmard"
+) |>
+  requireCohortIntersect(
+    targetCohortTable = "obesity_exclude",
+    window = c(0, 0),
+    intersections = 0L
+  )
+
+
 
 # create BMI cohort from measurement concept IDs
 measurementConceptIds <- unname(unlist(obesity_codelist["obesity_measurement"]))
@@ -419,8 +510,7 @@ fbc_names <- c(
   "Leucocyte_v1",
   "Platelet_v1",
   "Neutrophil_v1",
-  "Lymphocyte_v1",
-  "Eosinophil_v1"
+  "Lymphocyte_v1"
 )
 
 lft_names <- c(
@@ -513,11 +603,38 @@ cdm$csdmard_study_cohorts_censored <- cdm$csdmard_study_cohorts |>
   )
 
 # Add characteristics ----
+country_source_values <- cdm$location |> distinct(.data$country_source_value) |> pull()
+if(!all(is.na(country_source_values))) {
+  wales_id <- cdm$location|> dplyr::filter(.data$country_source_value == "Wales") |> dplyr::pull(.data$location_id)
+  scotland_id <- cdm$location|> dplyr::filter(.data$country_source_value == "Scotland") |> dplyr::pull(.data$location_id)
+  ni_id <- cdm$location|> dplyr::filter(.data$country_source_value == "Northern Ireland") |> dplyr::pull(.data$location_id)
+  england_id <- cdm$location|> dplyr::filter(!.data$country_source_value %in% c("Wales", "Scotland", "Northern Ireland")) |> dplyr::pull(.data$location_id)
+} else {
+  england_regions <- c(
+    "East Midlands",
+    "North East",
+    "South East",
+    "West Midlands",
+    "London",
+    "East of England",
+    "North West",
+    "South West",
+    "Yorkshire and The Humber"
+  )
 
-wales_id <- cdm$location|> dplyr::filter(.data$country_source_value == "Wales") |> dplyr::pull(.data$location_id)
-scotland_id <- cdm$location|> dplyr::filter(.data$country_source_value == "Scotland") |> dplyr::pull(.data$location_id)
-ni_id <- cdm$location|> dplyr::filter(.data$country_source_value == "Northern Ireland") |> dplyr::pull(.data$location_id)
-england_id <- cdm$location|> dplyr::filter(!.data$country_source_value %in% c("Wales", "Scotland", "Northern Ireland")) |> dplyr::pull(.data$location_id)
+  wales_id <- c()
+
+  scotland_id <- c()
+
+  ni_id <- cdm$location |>
+    filter(.data$location_source_value == "Northern Ireland") |>
+    pull(.data$location_id)
+
+  england_id <- cdm$location |>
+    filter(.data$location_source_value %in% england_regions) |>
+    pull(.data$location_id)
+}
+
 
 wales_care_sites <- cdm$care_site |> dplyr::filter(location_id %in% wales_id) |> pull(care_site_id)
 scotland_care_sites <- cdm$care_site |> dplyr::filter(location_id %in% scotland_id) |> pull(care_site_id)
@@ -678,3 +795,4 @@ addCohortIntersectDays(
   ) |>
   select(-"cohort_start_date", -"cohort_end_date", -"cohort_definition_id", -"year") |>
   compute(name = "individuals_char")
+

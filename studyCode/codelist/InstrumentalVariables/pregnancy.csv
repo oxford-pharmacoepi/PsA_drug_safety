@@ -1,0 +1,2 @@
+"concept_id","concept_name","domain_id","vocabulary_id","standard_concept","concept_class_id","concept_code","valid_start_date","valid_end_date","invalid_reason","ancestor_concept_id"
+4299535,"Pregnancy","Condition","SNOMED","S","Clinical Finding","77386006",2002-01-31,2099-12-31,,4299535

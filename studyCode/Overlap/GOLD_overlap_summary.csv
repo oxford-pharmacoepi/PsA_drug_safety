@@ -1,0 +1,4 @@
+"database","population","n_subjects","n_migrating_practices","n_from_migrating_practices","n_from_non_migrating_practices","n_unknown_practice","pct_from_migrating_practices"
+"GOLD","All eligible csDMARD initiators",6436,215,1391,5045,0,21.61
+"GOLD","Eligible MTX/SSZ initiators",6162,215,1315,4847,0,21.34
+"GOLD","Matched MTX/SSZ initiators",5846,214,1289,4557,0,22.05

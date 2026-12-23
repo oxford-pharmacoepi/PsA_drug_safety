@@ -1,12 +1,15 @@
 
+
 # Check codeToRun inputs ----
 omopgenerics::validateCdmArgument(cdm,
                                   requiredTables = c("person",
                                                      "observation_period",
                                                      "condition_occurrence",
                                                      "drug_exposure",
+                                                     "measurement",
                                                      "concept"))
 omopgenerics::assertNumeric(min_cell_count)
+
 
 # Create a log file ----
 createLogFile(logFile = tempfile(pattern = "log_{date}_{time}"))
@@ -32,12 +35,13 @@ source(here("analyses", "functions.R"))
 # Instantiate study cohorts ----
 logMessage("Instantiating study cohorts")
 source(here("cohorts", "instantiateCohorts.R"))
+
 logMessage("Study cohorts instantiated")
 
 # Run analyses ----
 logMessage("Run study analyses")
 source(here("analyses", "cohortCharacteristics.R"))
-#source(here("analyses", "cohortSurvival.R"))
+source(here("analyses", "cohortSurvival.R"))
 source(here("analyses", "drugUtilisation.R"))
 
 logMessage("Extract features")
@@ -61,9 +65,6 @@ source(here("cohorts", "outcomeCohorts.R"))
 
 logMessage("Create outcome-specific populations")
 source(here("analyses", "outcomePopulations.R"))
-
-logMessage("Diagnostics outcome cohorts")
-# source(here("analyses", "diagnostics.R"))
 
 logMessage("NCO analysis")
 source(here("analyses", "ncoEventCounts.R"))

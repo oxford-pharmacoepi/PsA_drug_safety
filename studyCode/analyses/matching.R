@@ -38,7 +38,11 @@ df <- long_data |>
       ),
       as.factor
     )
-  )
+  ) |>
+  dplyr::select(
+    dplyr::where(~ dplyr::n_distinct(.x, na.rm = TRUE) > 1)
+  ) |>
+  droplevels()
 
 dff <- model.matrix(
   ~ .,
